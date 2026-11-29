@@ -578,3 +578,85 @@ html[data-appearance="dark"] body .app #archive-search-results .archive-prayer-o
 html[data-appearance="dark"] body .app #archive-search-results .archive-prayer-topic{
   color:#E8F0E9!important;
 }
+
+/* Settings values stay legible at narrow widths and larger text sizes. */
+body .app #kx-settings .settings-panel-header {
+  position:sticky;
+  top:-16px;
+  z-index:3;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:4px 0;
+  background:var(--settings-surface,#fffefa);
+  border-bottom:1px solid var(--line);
+}
+body .app #kx-settings .settings-panel-header .settings-close {
+  position:static !important;
+  flex:none;
+}
+body .app #kx-settings[open] .settings-panel-body {
+  scroll-padding-block:64px 110px;
+}
+body .app #kx-settings .settings-preview-label {
+  margin:12px 0 4px;
+  color:var(--sub);
+  font-size:calc(12px * var(--kona-ui-scale,1));
+}
+body .app #kx-settings .display-reading-preview {
+  font-size:var(--settings-preview-size,13.5px) !important;
+}
+body .app #kx-settings .settings-apply-confirmation {
+  margin:4px 0;
+  color:var(--ink);
+  font-size:calc(12px * var(--kona-ui-scale,1));
+}
+body .app #kx-settings .settings-apply-confirmation:empty,
+body .app #kx-settings .settings-apply-actions[hidden] {
+  display:none !important;
+}
+body .app #kx-settings[open] .settings-apply-actions {
+  bottom:-16px;
+  background:var(--settings-surface,#fffefa);
+}
+body .app #kx-settings[open] .settings-full-value {
+  flex-direction:column;
+  align-items:flex-start;
+  gap:6px;
+}
+body .app #kx-settings[open] .settings-full-value > select {
+  width:100% !important;
+  max-width:100% !important;
+}
+body .app #kx-settings[open] :is(#reviewBackupStatus,.review-entry-actions,.review-reset-link) {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  gap:6px;
+}
+body .app #kx-settings[open] :is(#reviewBackupStatus,.review-entry-actions,.review-reset-link) button {
+  min-height:44px;
+  white-space:normal !important;
+  overflow-wrap:anywhere;
+}
+body .app #kx-settings[open] #openAppReset {
+  margin-top:8px;
+}
+@media(max-width:390px) {
+  :root[data-ui-enlarged=true] body .app #kx-settings[open] label:has(>select) {
+    flex-direction:column;
+    align-items:flex-start;
+    gap:6px;
+  }
+  :root[data-ui-enlarged=true] body .app #kx-settings[open] label > select {
+    width:100% !important;
+    max-width:100% !important;
+  }
+}
+body .app #kx-settings[open] label:has(>input[type=checkbox]) {
+  flex-wrap:nowrap !important;
+  align-items:center !important;
+}
+body .app #kx-settings[open] label:has(>input[type=checkbox]) > span {
+  flex:1 1 auto !important;
+}
