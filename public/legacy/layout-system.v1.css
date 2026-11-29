@@ -1,0 +1,55 @@
+/* Layout rhythm: shared tokens, first applied to Write only.
+   Legacy components have important geometry overrides; keep this layer scoped.
+   No color, type, storage, DOM, or visibility changes. */
+:root {
+  --onharu-layout-inset: 16px;
+  --onharu-layout-section-gap: 20px;
+  --onharu-layout-row-gap: 8px;
+}
+@media (max-width:359px) {
+  :root { --onharu-layout-inset:12px; --onharu-layout-section-gap:16px; }
+}
+/* Two rails: existing page edges; common internal content inset.
+   Subordinate icon/text rows retain their semantic indentation. */
+html body .app #page-capture #konaCarryToday.day-signature {
+  padding-inline:var(--onharu-layout-inset)!important;
+  margin-bottom:var(--onharu-layout-section-gap)!important;
+}
+html body .app #page-capture #qc-v2 {
+  box-sizing:border-box!important;
+  padding-inline:var(--onharu-layout-inset)!important;
+  margin-block:0!important;
+}
+html body .app #page-capture #sm-write-cue {
+  box-sizing:border-box!important;
+  margin-block:var(--onharu-layout-section-gap)!important;
+  padding-inline:var(--onharu-layout-inset)!important;
+  gap:var(--onharu-layout-row-gap)!important;
+  text-align:start;
+}
+html body .app #page-capture .capture-home {
+  margin-block:0 10px!important;
+  gap:var(--onharu-layout-section-gap)!important;
+}
+html body .app #page-capture .capture-tasks {
+  box-sizing:border-box!important;
+  padding-inline:var(--onharu-layout-inset)!important;
+}
+html body .app #page-capture .capture-tasks .capture-recent-head {
+  padding-inline:0!important;
+  align-items:center!important;
+  gap:var(--onharu-layout-row-gap)!important;
+}
+html body .app #page-capture .capture-tasks .done-tasks > summary {
+  padding-inline:0!important;
+}
+html body .app #page-capture .capture-recent .capture-recent-head {
+  align-items:center!important;
+  gap:var(--onharu-layout-row-gap)!important;
+}
+html body .app #page-capture .capture-recent .capture-recent-note {
+  box-sizing:border-box!important;
+  padding-inline:var(--onharu-layout-inset)!important;
+}
+/* Preserve existing responsive tag grid, picker positioning, nav, theme,
+   input text size and enlarged-text behavior. Those need rendered QA. */
