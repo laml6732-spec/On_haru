@@ -653,3 +653,10 @@ body .app #kx-settings[open] #openAppReset {
     max-width:100% !important;
   }
 }
+body .app #kx-settings[open] label:has(>input[type=checkbox]) {
+  flex-wrap:nowrap !important;
+  align-items:center !important;
+}
+body .app #kx-settings[open] label:has(>input[type=checkbox]) > span {
+  flex:1 1 auto !important;
+}
