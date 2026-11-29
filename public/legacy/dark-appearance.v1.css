@@ -187,3 +187,28 @@ html[data-appearance="dark"] body .app #page-capture #qc-v2 #konaCaptureTagTray 
   outline: 2px solid var(--dark-accent);
   outline-offset: -2px;
 }
+
+html[data-appearance="dark"] body .app #kx-settings {
+  --settings-surface:var(--dark-raised);
+}
+html[data-appearance="dark"] body .app #kx-settings[open] :is(#backupStatusText,.settings-help) {
+  color:var(--sub) !important;
+}
+html[data-appearance="dark"] body .app #kx-settings[open] #reviewBackupStatus :is(#backupNow,#restoreNow) {
+  background:var(--surface) !important;
+  color:var(--ink) !important;
+  border-color:var(--line) !important;
+}
+html[data-appearance="dark"] body .app #kx-settings[open] #openAppReset {
+  color:#f2b9b9 !important;
+  border-color:#896063 !important;
+}
+html[data-appearance="dark"] body .app #page-today.kona-plan-schedule-first #konaScheduleMore > .kona-more-panel {
+  background:var(--dark-raised) !important;
+  border-color:var(--line) !important;
+}
+html[data-appearance="dark"] body .app #page-today.kona-plan-schedule-first #konaScheduleMore > .kona-more-panel > button {
+  background:var(--surface) !important;
+  color:var(--ink) !important;
+  border-color:var(--line) !important;
+}

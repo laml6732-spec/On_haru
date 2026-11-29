@@ -204,7 +204,7 @@ const KDAY=[KonaI18n.t("Sun"),KonaI18n.t("Mon"),KonaI18n.t("Tue"),KonaI18n.t("We
 const PHASES=['morning','noon','evening','night'];
 const PNAME={morning:'🌅',noon:'☀️',evening:'🌃',night:'✍️'};
 // Display-only rename. Keep the saved `evening` phase and all legacy data stable.
-const checkinReflectionName=()=>KonaI18n.language==='ko'?'돌아보기':'Reflection';
+const checkinReflectionName=()=>KonaI18n.language==='ko'?'하루 마무리':'Reflection';
 const SLOT={morning:390,noon:720,evening:1020,night:1260}; // 타임라인 위치: 06:00 / 12:00 / 17:00
 const PHASE_WINDOW={morning:[390,720],noon:[720,1020],evening:[1020,1260],night:[1260,1320]};
 const phaseAt=t=>t>=390&&t<720?'morning':t>=720&&t<1020?'noon':t>=1020&&t<1260?'evening':t>=1260&&t<1320?'night':null;
@@ -616,7 +616,7 @@ function renderFooter(){
   const requestDate=db.settings.lastBackup?short(db.settings.lastBackup):'–';
   $('storageNote').textContent=KonaI18n.language==='ko'?persistState+' · 마지막 백업 요청 '+requestDate:KonaI18n.format("⟪0⟫ · Last backup requested ⟪1⟫",[persistState,requestDate],false);
   const last=db.settings.lastBackup,age=last?Math.floor((parseDay(nowLocal())-parseDay(last))/864e5):Infinity;
-  $('backupStatusText').textContent=KonaI18n.language==='ko'?'마지막 백업 다운로드 요청: '+(last?fmt(last):'없음'):'Last backup download requested: '+(last?fmt(last):KonaI18n.t("never"));
+  $('backupStatusText').textContent=KonaI18n.language==='ko'?'마지막 다운로드 요청 · '+(last?fmt(last):'없음'):'Last backup download requested: '+(last?fmt(last):KonaI18n.t("never"));
   $('reviewBackupStatus').classList.toggle('stale',age>7);
 }
 
@@ -634,7 +634,8 @@ function renderToday(){
   h.placeholder=tutorialPractice&&guidedTourActive&&guidedIndex===1?tourStory.anchor:normalizeDailyHeadline(sug)||KonaI18n.t("One-line note for today",true);h.classList.toggle('suggest',!!sug);
   $('useSuggest').classList.toggle('hidden',!sug||!!h.value);
   $('todayTasksHeading').textContent=date===nowLocal()?KonaI18n.t("Today's tasks"):KonaI18n.t("Selected day's tasks");
-  $('todayScheduleHeading').textContent=date===nowLocal()?KonaI18n.t("Today's schedule"):KonaI18n.t("Selected day's schedule");
+  const today=date===nowLocal();
+  $('todayScheduleHeading').textContent=KonaI18n.language==='ko'?(today?'오늘':fmt(date)):today?'Today':fmt(date);
   renderHero();renderActiveSessionBanner();renderPins();renderWeekLecture();$('todayTaskCard').hidden=!taskExpanded;
   const tl=$('todayTaskList');tl.replaceChildren();const tasks=itemsDue(date);
   const pinnedDaily=t=>t.repeat==='daily'&&isTaskImportant(t);
@@ -890,7 +891,7 @@ function classReviewForDate(d){
  return dayEvents(d).some(e=>e.category==='lecture')||classReviewHasContent(db.days[d]?.checkins?.noon);
 }
 function middayCheckinLabel(d){
- return classReviewForDate(d)?KonaI18n.t("Class review"):(KonaI18n.language==='ko'?'오후 체크인':'Midday Check-in');
+ return classReviewForDate(d)?KonaI18n.t("Class review"):(KonaI18n.language==='ko'?'잠깐 멈춤':'Midday Check-in');
 }
 function noonCheckinRecorded(c){
  return classReviewHasContent(c)||hasCheck(c)||Number.isInteger(c?.noonEnergy)||Number.isInteger(c?.noonHappiness);
@@ -1134,7 +1135,9 @@ function updateClock(){
  $('timerStatus').textContent=sess.started?(sess.awaitingSave?state:sess.paused?KonaI18n.t("Paused"):kind==='prayer'?KonaI18n.t("Praying now"):kind==='devotion'?KonaI18n.t("Reflecting now"):KonaI18n.t("Focusing now")):state;$('focusHint').textContent=sess.started?KonaI18n.t("Recorded ")+clockText(actual):cfg.hint;
  const st=$('focusStart');st.textContent=sess.awaitingSave?KonaI18n.t("Finish & Save"):sess.running?KonaI18n.t("Pause"):sess.paused?KonaI18n.t("Resume"):({prayer:KonaI18n.t("Start prayer"),devotion:KonaI18n.t("Start devotion"),focus:KonaI18n.t("Start focus")})[kind];st.setAttribute('aria-label',st.textContent);
  const progress=$('timerProgress');progress.hidden=!(sess.started?sess.dur:sessDurMin);progress.max=100;progress.value=sess.started&&sess.dur?Math.min(100,actual/sess.dur*100):0;
- $('focusEnd').hidden=!!sess.awaitingSave;
+ const finish=$('focusEnd'),finishLabel=KonaI18n.language==='ko'&&kind==='prayer'?'기도 종료':KonaI18n.t("Finish");
+ if(finish.textContent!==finishLabel)finish.textContent=finishLabel;
+ finish.hidden=!!sess.awaitingSave;
  $('focusAlarm').hidden=!(page==='focus'&&(sess.goalReached||sess.awaitingSave)&&!sess.alarmDismissed);if(sess.goalReached)$('focusAlarmText').textContent=KonaI18n.t("Goal reached · recording continues. Finish when ready.");else if(sess.awaitingSave)$('focusAlarmText').textContent=KonaI18n.t("Time is up. Add a note, then finish to save.");
 }
 function startSession(){
@@ -1177,7 +1180,7 @@ function offerMorningPrayerCompletion(d,id){
  const scriptureLabel=ko?(today?'오늘의 말씀 읽기':'이날의 말씀 읽기'):(today?'Read today’s Scripture':'Read Scripture for this day');
  const choices=[
   {label:ko?anchorLabel+(saved?' 보기·수정':' 남기기'):(saved?'View or edit: ':'Write: ')+anchorLabel,
-   sub:ko?'기도하며 마음에 남은 말씀이나 방향을 적어보세요.':'Keep a verse or thought from prayer to return to during the day.',
+   sub:ko?'오늘 품고 갈 마음을 한 문장으로 남겨 보세요.':'Keep a verse or thought from prayer to return to during the day.',
    fn:()=>{
     if(date!==d)changeDate(d);
     morningPrayerAnchorDate=d;
@@ -1210,7 +1213,7 @@ function commitTimerSession(markDone=false){
   if(sess.kind==='prayer'&&sess.prayerId){const p=db.prayers.find(p=>p.id===sess.prayerId);if(p)markPrayed(p,d)}
  }
  if(!tutorialPractice&&!save()){db=JSON.parse(before);toast('Could not save. Your timer and note are kept; try again or back up.');return false}
- const kind=sess.kind,fromMorningCheckin=kind==='prayer'&&sess.origin==='morning-checkin';sessKind=kind;sessDurMin=sess.dur/60;timerDraft(kind).note='';rememberTimer();sess=idleSess();storeActiveSession();afterTaskKey=null;if(date!==d)changeDate(d);else render();toast(KonaI18n.t("Session saved"));if(fromMorningCheckin){if(tutorialPractice&&guidedTourActive&&guidedIndex===0){guidedVisited.add(0);offerMorningPrayerCompletion(d,id);refreshGuidedStep()}else if(!tutorialPractice)offerMorningPrayerCompletion(d,id);}return true;
+ const kind=sess.kind,fromMorningCheckin=kind==='prayer'&&sess.origin==='morning-checkin';sessKind=kind;sessDurMin=sess.dur/60;timerDraft(kind).note='';rememberTimer();sess=idleSess();storeActiveSession();afterTaskKey=null;if(date!==d)changeDate(d);else render();toast(KonaI18n.language==='ko'&&kind==='prayer'?'기록을 저장했어요.':KonaI18n.t("Session saved"));if(fromMorningCheckin){if(tutorialPractice&&guidedTourActive&&guidedIndex===0){guidedVisited.add(0);offerMorningPrayerCompletion(d,id);refreshGuidedStep()}else if(!tutorialPractice)offerMorningPrayerCompletion(d,id);}return true;
 }
 async function cancelTimer(){if(!sess.started)return;if((elapsed()>0||(sess.note||'').trim())&&!await onHaruConfirm(KonaI18n.t("Discard this session without saving its time or note?")))return;timerDraft(sess.kind).note='';save();sess=idleSess();storeActiveSession();renderFocus()}
 function tick(){if(sess.started&&page==='focus')updateClock();else if(sess.started)expireTimer()}
@@ -1978,16 +1981,16 @@ const tourStory={
 const guidedSteps=[
  {tab:tourCopy('아침기도','Morning prayer'),page:'checkin',selector:'#morningPrayerPrompt button',runningSelector:'#focusEnd',
   title:tourCopy('눈을 뜨면, 기도부터','Wake up and start with prayer'),
-  copy:tourCopy('눈을 뜨자마자 오후 약속이 떠올랐어요. 아직 이불 속인데 마음은 벌써 바쁘네요. 온하루에서 아침 체크인을 열고 ‘기도로 아침 시작하기’를 눌러 보세요. 기도를 마치면 ‘종료’를 눌러요.',`Your afternoon appointment comes to mind as soon as you open your eyes. You're still under the covers, and your mind is already busy. Open Morning Check-in in On_HARU and start your morning prayer. Take a moment with God, and when you finish praying, tap Finish.`),
+  copy:tourCopy('눈을 뜨자마자 오후 약속이 떠올랐어요. 아직 이불 속인데 마음은 벌써 바쁘네요. 온하루에서 ‘하루 열기’를 선택하고 ‘기도로 아침 시작하기’를 눌러 보세요. 기도를 마치면 ‘기도 종료’를 눌러요.',`Your afternoon appointment comes to mind as soon as you open your eyes. You're still under the covers, and your mind is already busy. Open Morning Check-in in On_HARU and start your morning prayer. Take a moment with God, and when you finish praying, tap Finish.`),
   setupCopy:tourCopy('기도할 시간을 고르고 시작해 보세요.','Choose how long you’d like to pray, then tap Start.'),
-  runningCopy:tourCopy('기도를 마치면 ‘종료’를 눌러요.','Take a moment with God, and when you finish praying, tap Finish.'),useApp:true,done:()=>guidedVisited.has(0),feedback:tourCopy('기도를 마쳤어요.','Prayer complete.'),next:tourCopy('오늘의 한 줄 남기기','Write today’s one-line note')},
+  runningCopy:tourCopy('기도를 마치면 ‘기도 종료’를 눌러요.','Take a moment with God, and when you finish praying, tap Finish.'),useApp:true,done:()=>guidedVisited.has(0),feedback:tourCopy('기도를 마쳤어요.','Prayer complete.'),next:tourCopy('오늘의 한 줄 남기기','Write today’s one-line note')},
  {tab:tourCopy('쓰기','Write'),page:'capture',selector:'#dayHeadline',inlineBefore:'.day-signature',
   title:tourCopy('오늘 품고 갈 한 줄','Carry one line into your day'),
   copy:tourCopy('‘오늘의 한 줄 남기기’를 눌러, 하나님이 기도하는 중에 마음에 주신 말씀이나 생각을 적어 보세요. “마음이 급해질 때, 잠깐 멈추고 하나님을 떠올리자.” 오늘은 이 마음을 품고 하루를 살아가요. ‘오늘의 말씀 읽기’를 누르면 성경 한 구절이 열려요. 읽다가 마음에 남은 생각은 ‘묵상 남기기’로 적어 보세요.',`When you finish praying, write down a verse or thought God brought to mind. "When I feel rushed, I'll pause and turn my thoughts back to God." Carry that thought with you today. Then open Today's Scripture to read a verse and save a reflection if something stays with you.`),
-  next:tourCopy('아침 체크인','Morning check-in')},
+  next:tourCopy('하루 열기','Morning check-in')},
  {tab:tourCopy('체크인','Check-in'),page:'checkin',selector:'#moodGrid',
   title:tourCopy('지금 내 마음은 어떤가요?','How are you feeling now?'),
-  copy:tourCopy('기도를 마친 지금, 아침 체크인에서 기분과 에너지를 골라 보세요. 마음이 조금 차분해졌을 수도, 아직 분주할 수도 있어요. 지금 느끼는 그대로 남겨요.',`Back in Morning Check-in, choose how you're feeling and how much energy you have. You might feel a little calmer, or your mind might still be busy. Check in as you are.`),
+  copy:tourCopy('기도를 마친 지금, ‘하루 열기’에서 기분과 에너지를 골라 보세요. 마음이 조금 차분해졌을 수도, 아직 분주할 수도 있어요. 지금 느끼는 그대로 남겨요.',`Back in Morning Check-in, choose how you're feeling and how much energy you have. You might feel a little calmer, or your mind might still be busy. Check in as you are.`),
   next:tourCopy('계획 열기','Open Plan')},
  {tab:tourCopy('계획','Plan'),page:'today',selector:'#pinRow .task-overview-actions button:first-child',formSelector:'#taskSave',
   title:tourCopy('오늘 할 수 있는 것 하나','Make room for one small thing'),
@@ -2098,7 +2101,7 @@ function completeGuidedTour(){
  clearGuidedTarget();guidedTourActive=false;restorePractice();guidedFinished=true;
  db.settings.guidedTourSeen=true;db.settings.guidedTourComplete=guidedVisited.size===guidedSteps.length;db.settings.guidedTourRevision=5;save();
  guidedText('tourCount',KonaI18n.t("Practice finished"));guidedText('tourHeading',tourCopy('내 하루 시작하기','Start my own day'));
- guidedText('tourCopy',tourCopy('내일 아침, 눈을 뜨면 아침 체크인부터 눌러 보세요. 하나님이 마음에 주시는 한 줄을 품고 하루를 시작해요.','Tomorrow, open Morning Check-in when you wake up. Start with prayer and carry into the day what God brings to mind.'));
+ guidedText('tourCopy',tourCopy('내일 아침, 눈을 뜨면 ‘하루 열기’부터 시작해 보세요. 하나님이 마음에 주시는 한 줄을 품고 하루를 시작해요.','Tomorrow, open Morning Check-in when you wake up. Start with prayer and carry into the day what God brings to mind.'));
  $('tourFeedback').hidden=false;
  guidedText('tourFeedback',tourCopy('설정 → 도움말과 앱 소개에서 다시 볼 수 있어요.','Reopen this guide in Settings → Help & About.'));
  $('guidedTour').hidden=false;$('guidedTour').dataset.position='bottom';$('tourNext').hidden=false;$('tourNext').disabled=false;guidedText('tourNext',tourCopy('내 하루 시작하기','Start my own day'));['tourSkip','tourBack','tourExit'].forEach(id=>$(id).hidden=true);
@@ -3802,7 +3805,7 @@ function sync(){
  summary.replaceChildren();
  // Keep the original colorful Plan/Notes experience discoverable in the default Plan screen.
  // Do not fork data: use the same event ids, stored notes, editors and existing preview.
- document.getElementById('todayScheduleHeading').textContent=KonaI18n.t("Today’s plan");const intro=document.createElement('div');intro.className='kona-rich-intro';
+ const intro=document.createElement('div');intro.className='kona-rich-intro';
  const lane=document.createElement('div');lane.className='kona-rich-lane';
  for(const label of [KonaI18n.t("Schedule"),KonaI18n.t("Notes")]){const t=document.createElement('span');t.textContent=label;lane.append(t)}
  const allNotes=document.createElement('button');allNotes.type='button';allNotes.className='kona-notes-open-all';allNotes.textContent=KonaI18n.t("All notes ↗");
@@ -4020,8 +4023,9 @@ const actionLabel=document.createElement('label');actionLabel.id='classActionLab
 const legacy=document.createElement('details');legacy.id='legacyMiddayCheckin';const legacyTitle=document.createElement('summary');legacyTitle.textContent=KonaI18n.t("Previous midday check-in");const legacyMood=document.createElement('p');legacyMood.id='legacyMiddayMood';legacy.append(legacyTitle,legacyMood);checkRoot.append(legacy);
 const time=document.createElement('details');time.id='checkTimeDetails';const ts=document.createElement('summary');time.append(ts,checkRoot.querySelector('.recorded-time-row'));checkRoot.append(time);
 const retry=document.createElement('button');retry.id='checkFlowRetry';retry.type='button';retry.textContent=KonaI18n.t("Retry save");retry.hidden=true;retry.onclick=()=>{const draft=readCheckFlowDraft(),ok=commitCheckinPatch(db,date,phase,draft,()=>save()||!!tutorialPractice);if(ok)checkFlowDrafts.delete(date+'|'+phase);setCheckFlowStatus(ok?(tutorialPractice?KonaI18n.t("Practice only · not saved"):KonaI18n.t("Saved on this device")):KonaI18n.t("Not saved · retry or back up"));retry.hidden=ok};heading.after(retry);
-function checkLayout(){if(page!=='checkin')return;const cls=phase==='noon'&&classReviewForDate(date),midday=phase==='noon'&&!cls,morning=phase==='morning',c=check(date,phase),draft=readCheckFlowDraft(),status=checkFlowSaveStates.get(date+'|'+phase);const screenTitle=cls?KonaI18n.t("Class review"):midday?middayCheckinLabel(date):morning?KonaI18n.t("Morning check-in"):checkinReflectionName();byId('checkFlowTitle').textContent=screenTitle;byId('pageTitle').textContent=screenTitle;checkRoot.dataset.reviewMode=cls?'class':morning?'morning':'evening';const feeling=byId('checkFeelingSummary');if(feeling){heading.append(feeling);feeling.hidden=cls}
- for(const b of phases.querySelectorAll('button')){if(b.dataset.phase==='morning')b.setAttribute('aria-label',KonaI18n.t("Morning check-in",true));else if(b.dataset.phase==='noon')b.setAttribute('aria-label',middayCheckinLabel(date));else if(b.dataset.phase==='evening')b.setAttribute('aria-label',checkinReflectionName())}
+function checkLayout(){if(page!=='checkin')return;const cls=phase==='noon'&&classReviewForDate(date),midday=phase==='noon'&&!cls,morning=phase==='morning',c=check(date,phase),draft=readCheckFlowDraft(),status=checkFlowSaveStates.get(date+'|'+phase);const morningLabel=KonaI18n.language==='ko'?'하루 열기':KonaI18n.t("Morning check-in");const screenTitle=cls?KonaI18n.t("Class review"):midday?middayCheckinLabel(date):morning?morningLabel:checkinReflectionName();byId('checkFlowTitle').textContent=screenTitle;byId('pageTitle').textContent=screenTitle;checkRoot.dataset.reviewMode=cls?'class':morning?'morning':'evening';const feeling=byId('checkFeelingSummary');if(feeling){heading.append(feeling);feeling.hidden=cls}
+ for(const b of phases.querySelectorAll('button')){if(b.dataset.phase==='morning')b.setAttribute('aria-label',morningLabel);else if(b.dataset.phase==='noon')b.setAttribute('aria-label',middayCheckinLabel(date));else if(b.dataset.phase==='evening')b.setAttribute('aria-label',checkinReflectionName())}
+ if(KonaI18n.language==='ko')phases.querySelector('[data-phase="morning"] small').textContent=morningLabel;
  phases.querySelector('[data-phase="noon"] small').textContent=middayCheckinLabel(date);
  phases.querySelector('[data-phase="evening"] small').textContent=checkinReflectionName();
  byId('morningPrayerPrompt').hidden=!morning;
