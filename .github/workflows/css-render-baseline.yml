@@ -59,3 +59,45 @@ jobs:
           name: css-parity-${{ matrix.width }}
           path: test-results/css-parity/
           retention-days: 14
+
+  review-edit-control:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright-core@1.56.1
+      - run: npx playwright-core install --with-deps chromium
+      - name: Start isolated local server
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory public > /tmp/onharu-review-control.log 2>&1 &
+          for i in {1..15}; do curl -fsS http://127.0.0.1:8080/legacy/ > /dev/null && exit 0; sleep 1; done
+          exit 1
+      - name: Compare unchanged review regression against baseline and candidate
+        run: |
+          set -euo pipefail
+          base=49d2467cfd825ff4101c70f769db8d4a39df5918
+          files=(public/legacy/app.7cb1b71d4eb6.css public/legacy/index.html public/legacy/sw.js)
+          trap 'git restore --source=HEAD -- "${files[@]}"' EXIT
+          mkdir -p test-results/review-control
+          for f in "${files[@]}"; do git show "$base:$f" > "$f"; done
+          baseline_status=0
+          node scripts/qa-review-edit-capture-order.mjs || baseline_status=$?
+          mv test-results/review-edit-capture-order test-results/review-control/baseline
+          git restore --source=HEAD -- "${files[@]}"
+          candidate_status=0
+          node scripts/qa-review-edit-capture-order.mjs || candidate_status=$?
+          mv test-results/review-edit-capture-order test-results/review-control/candidate
+          printf '{"baseline_exit":%s,"candidate_exit":%s}\n' "$baseline_status" "$candidate_status" | tee test-results/review-control/status.json
+          if [ "$baseline_status" -ne 0 ] || [ "$candidate_status" -ne 0 ]; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review-edit-baseline-candidate
+          path: test-results/review-control/
+          retention-days: 14
