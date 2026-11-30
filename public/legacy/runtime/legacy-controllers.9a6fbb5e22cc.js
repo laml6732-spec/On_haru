@@ -715,7 +715,7 @@ function renderPins(){
  const heading=el('div','important-head');heading.append(el('strong','pinned-label',KonaI18n.format("Important · ⟪0⟫",[pinned.length],false)));
  heading.append(btn('important-add','＋',KonaI18n.t("Add an important task"),()=>{clearTaskForm();pinNewTask=true;$('taskImportant').checked=true;openSheet('taskFormModal')}));if(pinned.length)row.append(heading);
  const list=el('div','pinned-list');
- pinned.sort((a,b)=>Number(isTaskDone(a,date))-Number(isTaskDone(b,date))).forEach(task=>{const item=el('div','pinned-item'),done=isTaskDone(task,date),key=taskKey(task,date),cb=btn('task-check'+(done?' completed':''),'',done?KonaI18n.t("Mark task incomplete"):KonaI18n.t("Mark task complete"),()=>{if(guardedMutation(()=>{if(done)delete db.checks[key];else db.checks[key]={date,time:new Date().toISOString()}},KonaI18n.t("Task status was not saved.")))render()});cb.setAttribute('role','checkbox');cb.setAttribute('aria-checked',String(done));const title=btn('pinned-title important-open important'+(done?' done':''),KonaI18n.format("<span class=\"task-name\"><span class=\"task-highlight-ink\">⟪0⟫</span></span><span class=\"important-mark\">Important</span>",[escapeHTML(task.title)],false),KonaI18n.t("Edit ")+task.title,()=>beginEditTask(task));bindImportantPress(title,task,date,()=>beginEditTask(task));item.append(cb,title);if(priorityTaskStaysVisible(task,date)){priority.append(item);priority.hidden=false}else list.append(item)});
+ pinned.sort((a,b)=>Number(isTaskDone(a,date))-Number(isTaskDone(b,date))).forEach(task=>{const item=el('div','pinned-item'),done=isTaskDone(task,date),key=taskKey(task,date),cb=btn('task-check'+(done?' completed':''),'',done?KonaI18n.t("Mark task incomplete"):KonaI18n.t("Mark task complete"),()=>{if(guardedMutation(()=>{if(done)delete db.checks[key];else db.checks[key]={date,time:new Date().toISOString()}},KonaI18n.t("Task status was not saved.")))render()});cb.setAttribute('role','checkbox');cb.setAttribute('aria-checked',String(done));const title=btn('pinned-title important-open important'+(done?' done':''),KonaI18n.format("<span class=\"task-name\"><span class=\"task-highlight-ink\">⟪0⟫</span></span><span class=\"important-mark\">Important</span>",[escapeHTML(task.title)],false),KonaI18n.t("Edit ")+task.title,()=>beginEditTask(task));bindImportantPress(title,task,date);item.append(cb,title);if(priorityTaskStaysVisible(task,date)){priority.append(item);priority.hidden=false}else list.append(item)});
  if(list.children.length)row.append(list);
  const completed=due.filter(t=>isTaskDone(t,date)).length;
  const overview=el('div','tasks-overview');overview.append(btn('task-fold',KonaI18n.format("Tasks · ⟪0⟫/⟪1⟫ ⟪2⟫",[completed,due.length,taskExpanded?'⌃':'⌄'],false),taskExpanded?KonaI18n.t("Collapse tasks"):KonaI18n.t("Expand tasks"),()=>{taskExpanded=!taskExpanded;renderToday()}));if(!taskExpanded)overview.append(btn('task-add',KonaI18n.t("＋ Add task"),KonaI18n.t("Add task"),()=>{clearTaskForm();openSheet('taskFormModal')}));row.append(overview);
@@ -731,7 +731,7 @@ function setTaskImportant(task,d){
  },KonaI18n.t("Important status was not saved.")))return false;
  render();return true;
 }
-function bindImportantPress(target,task,d,onTap){
+function bindImportantPress(target,task,d){
  const isMarked=isTaskImportant(task);
  let timer=null,longPressed=false,suppressClick=false,firstTapTimer=null,lastTapAt=0;
  target.style.touchAction='manipulation'; // Prevent double-tap viewport zoom on mobile.
@@ -742,13 +742,12 @@ function bindImportantPress(target,task,d,onTap){
  target.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;longPressed=false;timer=setTimeout(()=>{timer=null;longPressed=true;suppressClick=true;setTaskImportant(task,d)},520)});
  ['pointerup','pointerleave','pointercancel'].forEach(type=>target.addEventListener(type,clear));
  target.addEventListener('contextmenu',e=>{e.preventDefault();if(!longPressed){clear();longPressed=true;suppressClick=true;setTaskImportant(task,d)}});
- const tap=()=>{if(onTap)onTap();else setTaskImportant(task,d)};
  target.onclick=e=>{
   if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false;return}
   // A Capture double-click/double-tap toggles the existing important ink,
   // including the pinned task after it moves above the editor. Other tabs
   // keep their original instant single-click editing behavior.
-  if(!target.closest('#page-capture')||e.detail===0){tap();return}
+  if(!target.closest('#page-capture')||e.detail===0){beginEditTask(task);return}
   const now=performance.now();
   if(e.detail>=2||(lastTapAt&&now-lastTapAt<340)){
    if(firstTapTimer){clearTimeout(firstTapTimer);firstTapTimer=null}
@@ -757,7 +756,13 @@ function bindImportantPress(target,task,d,onTap){
   }else{
    lastTapAt=now;
    if(firstTapTimer)clearTimeout(firstTapTimer);
-   firstTapTimer=setTimeout(()=>{firstTapTimer=null;lastTapAt=0;if(target.isConnected)tap()},340);
+   firstTapTimer=setTimeout(()=>{
+    firstTapTimer=null;lastTapAt=0;
+    if(page!=='capture'||date!==d||document.querySelector('.modal-under:not([hidden])'))return;
+    // Capture can replace task rows while the double-tap window is open.
+    const current=itemsDue(d).find(item=>item.id===task.id);
+    if(current)beginEditTask(current);
+   },340);
   }
  };
  target.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();setTaskImportant(task,d)}});
@@ -768,7 +773,7 @@ function taskRow(t,d,{focusButton=false}={}){
   const overdue=t.repeat==='none'&&t.due&&t.due<d&&!done;
   const meta=t.repeat!=='none'?(t.repeat==='daily'?KonaI18n.t("Daily"):KonaI18n.t("Weekly · ")+t.days.map(x=>KDAY[x]).join(', ')):t.due?(overdue?'⚠ '+short(t.due):short(t.due)):'–';
   row.append(el('span','task-meta '+(overdue?'overdue':''),meta));
-  const title=btn('task-title'+(done?' done':'')+(pinned?' important':''),KonaI18n.format("<span class=\"task-name\"><span class=\"task-highlight-ink\">⟪0⟫</span></span>⟪1⟫",[escapeHTML(t.title),pinned?KonaI18n.markup("<span class=\"important-mark\">Important</span>"):''],false),KonaI18n.t("Edit ")+t.title+KonaI18n.t(" · hold to mark Important"),()=>beginEditTask(t));bindImportantPress(title,t,d,()=>beginEditTask(t));
+  const title=btn('task-title'+(done?' done':'')+(pinned?' important':''),KonaI18n.format("<span class=\"task-name\"><span class=\"task-highlight-ink\">⟪0⟫</span></span>⟪1⟫",[escapeHTML(t.title),pinned?KonaI18n.markup("<span class=\"important-mark\">Important</span>"):''],false),KonaI18n.t("Edit ")+t.title+KonaI18n.t(" · hold to mark Important"),()=>beginEditTask(t));bindImportantPress(title,t,d);
   const checkButton=btn('task-check'+(done?' completed':''),KonaI18n.format("<img src=\"./assets/hibiscus-task-⟪0⟫.png\" alt=\"\">",[done?'done':'off'],false),done?KonaI18n.t("Mark task incomplete"):KonaI18n.t("Mark task complete"),()=>{if(guardedMutation(()=>{if(done)delete db.checks[key];else db.checks[key]={date:d,time:new Date().toISOString()}},KonaI18n.t("Task status was not saved.")))render()});checkButton.setAttribute('role','checkbox');checkButton.setAttribute('aria-checked',String(done));row.prepend(checkButton,title);
   if(overdue)row.append(btn('mini',KonaI18n.t("Snooze"),KonaI18n.t("Move due date to tomorrow"),()=>{if(guardedMutation(()=>{t.due=dayAdd(nowLocal(),1)},KonaI18n.t("Due date not saved."))){render();toast(KonaI18n.t("Moved to tomorrow"))}}));
   if(focusButton)row.append(btn('mini-btn task-start-btn','>',KonaI18n.t("Start focus"),()=>nav('focus',{kind:'focus',taskKey:key})));

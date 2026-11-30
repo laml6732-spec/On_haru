@@ -111,9 +111,12 @@ try {
    row.steps.push('double-click-unmark');
    const unmarked=page.locator('#page-capture .capture-task-row').filter({hasText:'QA Double tap task'}).locator('.task-title');
    await unmarked.waitFor({state:'visible'});
+   await unmarked.evaluate(node=>node.addEventListener('click',()=>{
+    // Repaint just after the click, as the Capture minute tick can do.
+    setTimeout(()=>render(),0);
+   },{once:true}));
    await unmarked.click({force:true});
-   await page.waitForTimeout(390);
-   ensure(await page.locator('#taskFormModal').isVisible(),'Single click must still edit task');
+   await page.locator('#taskFormModal').waitFor({state:'visible',timeout:1500});
    row.steps.push('single-click-edit');
    ensure(row.errors.length===0,'Browser runtime errors',row.errors);
    row.ok=true;console.log('REVIEW_CAPTURE_QA_PASS',cfg.width,cfg.theme,cfg.lang,row.steps.join(','));
