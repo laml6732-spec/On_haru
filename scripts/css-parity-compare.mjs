@@ -3,7 +3,9 @@ import fs from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 const dir=process.env.ONHARU_PARITY_DIR||'test-results/css-parity';
 const read=async side=>JSON.parse(await fs.readFile(dir+'/'+side+'/report.json','utf8'));
-const before=await read('before'),after=await read('after');
+const side=process.env.ONHARU_COMPARE_SIDE||'after';
+if(!['after','control'].includes(side))throw Error('Invalid comparison side');
+const before=await read('before'),after=await read(side);
 const byName=new Map(after.map(r=>[r.name,r]));
 const hash=async path=>createHash('sha256').update(await fs.readFile(path)).digest('hex');
 const differences=[];let compared=0,identicalScreens=0,identicalGeometry=0;
@@ -15,7 +17,7 @@ for(const a of before){
   const y=b.screens[tab];if(!y){differences.push({name:a.name,tab,reason:'missing screen'});continue;}
   compared++;
   const geometryEqual=JSON.stringify(x.geometry)===JSON.stringify(y.geometry);
-  const screenshotEqual=await hash(dir+'/before/'+x.file)===await hash(dir+'/after/'+y.file);
+  const screenshotEqual=await hash(dir+'/before/'+x.file)===await hash(dir+'/'+side+'/'+y.file);
   if(geometryEqual)identicalGeometry++;
   else differences.push({name:a.name,tab,reason:'computed geometry/style changed',before:x.geometry.filter((v,i)=>JSON.stringify(v)!==JSON.stringify(y.geometry[i])),after:y.geometry.filter((v,i)=>JSON.stringify(v)!==JSON.stringify(x.geometry[i]))});
   if(screenshotEqual)identicalScreens++;
@@ -23,7 +25,7 @@ for(const a of before){
  }
 }
 if(compared!==56)differences.push({reason:'expected 56 comparisons',compared});
-const report={compared,identicalGeometry,identicalScreens,differences};
-await fs.writeFile(dir+'/parity-report.json',JSON.stringify(report,null,2));
-console.log(JSON.stringify({compared,identicalGeometry,identicalScreens,differences:differences.map(({name,tab,reason})=>({name,tab,reason}))}));
+const report={side,compared,identicalGeometry,identicalScreens,differences};
+await fs.writeFile(dir+'/parity-'+side+'-report.json',JSON.stringify(report,null,2));
+console.log(JSON.stringify({side,compared,identicalGeometry,identicalScreens,differences:differences.map(({name,tab,reason})=>({name,tab,reason}))}));
 if(differences.length)process.exitCode=1;
