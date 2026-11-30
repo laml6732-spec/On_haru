@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   capture:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -16,11 +16,15 @@ jobs:
         width: [320, 360, 390, 430, 768, 1024]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright-core@1.56.1
-      - run: npx playwright-core install --with-deps chromium
+      - name: Install Chromium if system Chrome is absent
+        run: |
+          if command -v google-chrome >/dev/null; then echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"; else npx playwright-core install --with-deps chromium; fi
       - name: Start isolated local server
         run: |
           python3 -m http.server 8080 --bind 127.0.0.1 --directory public > /tmp/onharu-server.log 2>&1 &
