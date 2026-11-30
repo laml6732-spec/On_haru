@@ -82,23 +82,28 @@ try{;/* Settings: existing tools plus persisted Review preferences. */
  const actions=document.createElement('div');actions.className='settings-apply-actions';
  const status=document.createElement('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  const apply=document.createElement('button');apply.type='button';apply.className='solid';apply.id='konaApplySettings';apply.textContent=t('Apply settings');apply.disabled=true;
+ const categories=document.createElement('section');categories.className='kona-settings-section';
+ const categoryTitle=document.createElement('h2');categoryTitle.textContent=KonaI18n.language==='ko'?'일정 분류':'Schedule categories';
+ categories.append(categoryTitle);body.append(categories);
+ const categoryEditor=scheduleCategories.editor(categories,changed);
  actions.append(status,apply);body.append(actions);let baseline=new Map();
  const value=f=>f.type==='checkbox'?f.checked:f.value;
- function capture(){baseline=new Map(fields().map(f=>[f,value(f)]));apply.disabled=true;status.textContent=''}
- function changed(){apply.disabled=!fields().some(f=>value(f)!==baseline.get(f));status.textContent=apply.disabled?'':t('Changes are not applied yet.');}
+ function capture(){baseline=new Map(fields().map(f=>[f,value(f)]));changed()}
+ function changed(){apply.disabled=!categoryEditor.changed()&&!fields().some(f=>value(f)!==baseline.get(f));status.textContent=apply.disabled?'':t('Changes are not applied yet.');}
  panel.addEventListener('change',e=>{if(!e.target.matches('[data-kona-setting]'))return;e.stopImmediatePropagation();changed()},true);
  // Reset changes the draft; Apply is still required.
  panel.addEventListener('click',e=>{if(!e.target.closest('.display-settings-reset'))return;e.preventDefault();e.stopImmediatePropagation();for(const f of fields()){const defaults={theme:'system',size:'13.5',spacing:'compact',motion:false};if(f.dataset.konaSetting in defaults){if(f.type==='checkbox')f.checked=defaults[f.dataset.konaSetting];else f.value=defaults[f.dataset.konaSetting]}}changed()},true);
- panel.addEventListener('toggle',()=>{if(panel.open){capture()}else{for(const [f,v]of baseline){if(f.type==='checkbox')f.checked=v;else f.value=v}apply.disabled=true;status.textContent=''}});
+ panel.addEventListener('toggle',()=>{if(panel.open){capture()}else{categoryEditor.reset();for(const [f,v]of baseline){if(f.type==='checkbox')f.checked=v;else f.value=v}apply.disabled=true;status.textContent=''}});
  apply.onclick=()=>{
   if(tutorialPractice){status.textContent=t('Exit practice to change settings.');return}
   if(sess.started){status.textContent=t('End the timer before applying settings.');return}
   if(window.konaCanChangeLanguage&&!window.konaCanChangeLanguage())return;
   const selected=Object.fromEntries(fields().map(f=>[f.dataset.konaSetting,value(f)]));
   if(!['en','ko'].includes(selected.language)||!['13.5','15','17','19'].includes(selected.size)||!['system','light','dark'].includes(selected.theme)||!['compact','standard','relaxed'].includes(selected.spacing)||![0,2,3,5].includes(Number(selected.reviewPreviewLines))||!ZONES.some(z=>z.id===selected.zone)){status.textContent=t('Settings could not be saved. Please retry.');return}
+  let categorySettings;try{categorySettings=categoryEditor.value()}catch(error){status.textContent=error.message;return}
   const store=window.localStorage,keys=['kona.legacy.v1.dayframe','kona.legacy.v1.kona.display.v1',KonaI18n.key],oldSettings={...db.settings};let before;try{before=keys.map(k=>store.getItem(k))}catch{status.textContent=t('Settings could not be saved. Please retry.');return}
   try{
-   db.settings={...db.settings,zone:selected.zone,reviewShowTimes:selected.reviewShowTimes,reviewShowEmpty:selected.reviewShowEmpty,reviewPreviewLines:Number(selected.reviewPreviewLines)};
+   db.settings={...db.settings,scheduleCategories:categorySettings,zone:selected.zone,reviewShowTimes:selected.reviewShowTimes,reviewShowEmpty:selected.reviewShowEmpty,reviewPreviewLines:Number(selected.reviewPreviewLines)};
    if(!save())throw Error('record settings');
    store.setItem(keys[1],JSON.stringify({theme:selected.theme,size:selected.size,spacing:selected.spacing,motion:selected.motion}));store.setItem(keys[2],selected.language);
    if(store.getItem(keys[1])!==JSON.stringify({theme:selected.theme,size:selected.size,spacing:selected.spacing,motion:selected.motion})||store.getItem(keys[2])!==selected.language)throw Error('verification');
