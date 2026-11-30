@@ -27,8 +27,8 @@ try{
  // Do not send metrics, font requests, or any app traffic to real services.
  await context.route('**/*',r=>new URL(r.request().url()).origin===new URL(url).origin?r.continue():r.abort());
  page.on('pageerror',e=>row.errors.push(String(e)));
- const prefs={theme,size,spacing:'compact',motion:false};
- await context.addInitScript(({prefs})=>{if(!localStorage.getItem('kona.legacy.v1.kona.display.v1'))localStorage.setItem('kona.legacy.v1.kona.display.v1',JSON.stringify(prefs));if(!localStorage.getItem('kona.display.v1'))localStorage.setItem('kona.display.v1',JSON.stringify(prefs));},{prefs});
+ const prefs={theme,size,spacing:'compact',motion:true};
+ await context.addInitScript(({prefs})=>{let seed=123456789;Math.random=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296};if(!localStorage.getItem('kona.legacy.v1.kona.display.v1'))localStorage.setItem('kona.legacy.v1.kona.display.v1',JSON.stringify(prefs));if(!localStorage.getItem('kona.display.v1'))localStorage.setItem('kona.display.v1',JSON.stringify(prefs));},{prefs});
  const cdp=await context.newCDPSession(page),sheets=new Map();
  cdp.on('CSS.styleSheetAdded',({header})=>sheets.set(header.styleSheetId,header));
  try{
@@ -50,18 +50,32 @@ try{
  async function capture(tab){
   await page.evaluate(async()=>{document.activeElement?.blur();await document.fonts.ready;window.scrollTo(0,0);});
   await page.mouse.move(0,0);
+  // Allow delayed tab repaint, image decoding and input feedback to settle.
+  await page.waitForTimeout(700);
+  await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].filter(i=>i.complete&&i.naturalWidth).map(i=>i.decode().catch(()=>{})));});
+  // Compare multiple captures of the same state; do not silently accept unstable images.
+  let previous=await page.screenshot({animations:'disabled',caret:'hide'});
+  let stable=false;
+  for(let retry=0;retry<4;retry++){
+   await page.waitForTimeout(120);
+   const next=await page.screenshot({animations:'disabled',caret:'hide'});
+   if(previous.equals(next)){stable=true;break}previous=next;
+  }
+  row.checks.push({name:tab+' stable screenshot',ok:stable});
   const file=name+'-'+tab+'.png';
-  await page.screenshot({path:dir+'/'+file,animations:'disabled',caret:'hide'});
+  await fs.writeFile(dir+'/'+file,previous);
   const selectors=[...targets[tab.split('-')[0]],'header.pagehead','.brand-name','#dock .tabs'];
   const geometry=await page.evaluate(sel=>({viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,items:sel.map(selector=>{let e=document.querySelector(selector);if(!e)return {selector,missing:true};let r=e.getBoundingClientRect(),s=getComputedStyle(e);return {selector,visible:!!(r.width&&r.height),x:r.x,y:r.y,w:r.width,h:r.height,styles:Object.fromEntries(['display','position','box-sizing','padding-left','padding-right','margin-top','margin-bottom','gap','align-items','font-family','font-size','line-height','color','background-color','border-color','border-radius','grid-template-columns'].map(p=>[p,s.getPropertyValue(p)]))}})}),selectors);
-  const doc=await cdp.send('DOM.getDocument',{depth:0}),matched={};
+  const matched={};
   for(const target of geometry.items.filter(x=>x.visible)){
-   try{
-    const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:target.selector});if(!nodeId)continue;
+   for(let retry=0;retry<3;retry++)try{
+    const doc=await cdp.send('DOM.getDocument',{depth:0});
+    const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:target.selector});if(!nodeId)throw Error('Node not found during CSS inspection');
     const {matchedCSSRules=[],inlineStyle,attributesStyle,inherited=[]}=await cdp.send('CSS.getMatchedStylesForNode',{nodeId});
     const compact=({rule,matchingSelectors})=>({source:sheets.get(rule.styleSheetId)?.sourceURL||'inline/UA',selector:rule.selectorList.text,matchingSelectors,line:rule.style.range?.startLine,origin:rule.origin,media:rule.media?.map(x=>x.text),properties:rule.style.cssProperties.filter(p=>p.parsedOk!==false&&!p.disabled&&p.range).map(p=>({name:p.name,value:p.value,important:!!p.important}))});
     matched[target.selector]={inlineStyle:inlineStyle?.cssText,attributesStyle:attributesStyle?.cssText,rules:matchedCSSRules.map(compact),inherited:inherited.map(x=>({inlineStyle:x.inlineStyle?.cssText,rules:x.matchedCSSRules?.map(compact)}))};
-   }catch(e){matched[target.selector]={error:String(e)};row.errors.push('CSS inspection '+target.selector+': '+String(e))}
+    break;
+   }catch(e){if(retry===2){matched[target.selector]={error:String(e)};row.errors.push('CSS inspection '+target.selector+': '+String(e))}else await page.waitForTimeout(100);}
   }
   await fs.writeFile(dir+'/'+name+'-'+tab+'.json',JSON.stringify({geometry,matched},null,2));
   row.screens[tab]={file,geometry:geometry.items};
