@@ -32,7 +32,16 @@ const edit=async(page,clickTarget,field,edited,checkValue)=>{
  await modal.waitFor({state:'visible'});
  const editFields=modal.locator('.sheet > label > textarea');
  const entry=field==='Memorable words'?editFields.first():editFields.last();
+ const hasTitle=field==='Note'&&(await editFields.count())===2;
+ const titleBefore=hasTitle?await editFields.first().inputValue():null;
+ if(hasTitle){
+  // The asynchronous sheet autofocus must not move focus from the intended note to the title.
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  ensure(await entry.evaluate(el=>document.activeElement===el),'Review editor lost focus to another field');
+ }
  await entry.fill(edited);
+ ensure(await entry.inputValue()===edited,'Edited field did not receive the intended value',{field});
+ if(hasTitle)ensure(await editFields.first().inputValue()===titleBefore,'Editing a note changed its title');
  await modal.locator('.rv-edit-actions button.solid').click();
  await modal.waitFor({state:'detached'});
  const value=await page.evaluate(checkValue);
@@ -79,6 +88,7 @@ try {
    await edit(page,x.locator('.review-session-record .rv-note-preview').first(),'Note','QA session updated',()=>day(date).sessions.find(x=>x.id==='qa-prayer-session').note);
    row.steps.push('session-edit');
    await edit(page,x.locator('.review-record').filter({hasText:'QA capture original'}).first().locator('.rv-note-preview'),'Note','QA captured updated',()=>day(date).quickCaptureEntries.find(q=>q.id==='qa-review-capture').text);
+   ensure(await page.evaluate(()=>day(date).quickCaptureEntries.find(q=>q.id==='qa-review-capture').title)==='QA Capture title','Capture title changed during note edit');
    row.steps.push('capture-edit');
    await edit(page,x.locator('.review-record').filter({hasText:'QA free note original'}).first().locator('.rv-daily-inferred-title'),'Note','QA free updated',()=>day(date).timeNotes['15'].free.text);
    row.steps.push('free-edit');
