@@ -1,0 +1,293 @@
+{
+  "ref": "4c0777769dfa6764333e32aa8acaa4cc0eb68457",
+  "parts": [
+    {
+      "name": "plan-manage-compact.v1.css",
+      "chars": 8604,
+      "rules": 35,
+      "important": 151,
+      "repeated": 0,
+      "identicalExtra": 0,
+      "conflictGroups": 0
+    },
+    {
+      "name": "checkin-auto-midday.v1.css",
+      "chars": 454,
+      "rules": 1,
+      "important": 1,
+      "repeated": 0,
+      "identicalExtra": 0,
+      "conflictGroups": 0
+    },
+    {
+      "name": "morning-prayer-anchor.v1.css",
+      "chars": 48843,
+      "rules": 182,
+      "important": 720,
+      "repeated": 18,
+      "identicalExtra": 1,
+      "conflictGroups": 15
+    },
+    {
+      "name": "ios-keyboard.v1.css",
+      "chars": 2138,
+      "rules": 8,
+      "important": 12,
+      "repeated": 0,
+      "identicalExtra": 0,
+      "conflictGroups": 0
+    },
+    {
+      "name": "dark-appearance.v1.css",
+      "chars": 8388,
+      "rules": 40,
+      "important": 60,
+      "repeated": 0,
+      "identicalExtra": 0,
+      "conflictGroups": 0
+    }
+  ],
+  "candidates": [
+    {
+      "source": "morning-prayer-anchor.v1.css",
+      "selector": "body .app #page-checkin #morningPrayerPrompt button",
+      "context": "",
+      "locations": [
+        48,
+        712
+      ],
+      "changed": [
+        "min-height",
+        "height",
+        "font-size",
+        "font-weight"
+      ]
+    },
+    {
+      "source": "morning-prayer-anchor.v1.css",
+      "selector": "body .app #page-checkin #morningPrayerPrompt button img",
+      "context": "",
+      "locations": [
+        74,
+        721
+      ],
+      "changed": [
+        "width",
+        "height",
+        "flex"
+      ]
+    },
+    {
+      "source": "morning-prayer-anchor.v1.css",
+      "selector": "body.focus-immersive.morning-prayer-running .app #page-focus #morningPrayerListeningMessage",
+      "context": "",
+      "locations": [
+        221,
+        320,
+        375
+      ],
+      "changed": [
+        "display",
+        "width",
+        "font-family",
+        "font-size",
+        "line-height",
+        "letter-spacing",
+        "color",
+        "text-shadow",
+        "padding-inline",
+        "margin-bottom"
+      ]
+    },
+    {
+      "source": "morning-prayer-anchor.v1.css",
+      "selector": "body .app #page-capture #qc-v2 .qc-bottom",
+      "context": "",
+      "locations": [
+        485,
+        600
+      ],
+      "changed": [
+        "grid-template-columns",
+        "grid-template-rows"
+      ]
+    },
+    {
+      "source": "morning-prayer-anchor.v1.css",
+      "selector": "body .app #page-capture #qc-v2 #captureScheduleLink",
+      "context": "",
+      "locations": [
+        499,
+        614
+      ],
+      "changed": [
+        "width",
+        "min-width",
+        "align-self"
+      ]
+    },
+    {
+      "source": "morning-prayer-anchor.v1.css",
+      "selector": "body .app #page-capture #qc-v2 #captureScheduleLink summary",
+      "context": "",
+      "locations": [
+        510,
+        628
+      ],
+      "changed": [
+        "justify-content",
+        "width",
+        "min-width",
+        "padding"
+      ]
+    },
+    {
+      "source": "morning-prayer-anchor.v1.css",
+      "selector": "body .app #page-capture #qc-v2 #captureScheduleLink summary span",
+      "context": "",
+      "locations": [
+        523,
+        652
+      ],
+      "changed": [
+        "display"
+      ]
+    },
+    {
+      "source": "morning-prayer-anchor.v1.css",
+      "selector": "body .app #page-capture #qc-v2 #captureScheduleLink summary img",
+      "context": "",
+      "locations": [
+        527,
+        644
+      ],
+      "changed": [
+        "width",
+        "height",
+        "max-width",
+        "flex",
+        "opacity"
+      ]
+    },
+    {
+      "source": "morning-prayer-anchor.v1.css",
+      "selector": "body .app #page-capture #qc-v2 #qc-state-group, body .app #page-capture #qc-v2 #qc-state-group.has-feedback",
+      "context": "",
+      "locations": [
+        535,
+        672
+      ],
+      "changed": [
+        "grid-column",
+        "grid-row",
+        "align-items",
+        "min-height",
+        "width",
+        "padding"
+      ]
+    },
+    {
+      "source": "morning-prayer-anchor.v1.css",
+      "selector": "body .app #page-capture #qc-v2 #qc-state-group:not(.has-feedback)",
+      "context": "",
+      "locations": [
+        548,
+        687
+      ],
+      "changed": []
+    },
+    {
+      "source": "morning-prayer-anchor.v1.css",
+      "selector": "body .app #page-capture #qc-v2 #qc-state",
+      "context": "",
+      "locations": [
+        549,
+        690
+      ],
+      "changed": [
+        "line-height"
+      ]
+    },
+    {
+      "source": "morning-prayer-anchor.v1.css",
+      "selector": "body .app #page-capture #qc-v2 .qc-save-action",
+      "context": "",
+      "locations": [
+        565,
+        703
+      ],
+      "changed": [
+        "grid-column",
+        "grid-row"
+      ]
+    },
+    {
+      "source": "morning-prayer-anchor.v1.css",
+      "selector": "html body .app #page-capture #qc-v2 .kona-tag-tray-toggle::before",
+      "context": "",
+      "locations": [
+        886,
+        939
+      ],
+      "changed": []
+    },
+    {
+      "source": "morning-prayer-anchor.v1.css",
+      "selector": "html body .app #page-capture #qc-v2 #captureScheduleLink summary",
+      "context": "",
+      "locations": [
+        970,
+        987
+      ],
+      "changed": []
+    },
+    {
+      "source": "morning-prayer-anchor.v1.css",
+      "selector": ":root[data-ui-enlarged=\"true\"] body .app #page-capture #qc-v2 .qc-bottom",
+      "context": "@media(max-width:359px)",
+      "locations": [
+        994,
+        1231
+      ],
+      "changed": [
+        "grid-template-rows"
+      ]
+    },
+    {
+      "source": "morning-prayer-anchor.v1.css",
+      "selector": ":root[data-ui-enlarged=\"true\"] body .app #page-capture #qc-v2 #captureScheduleLink",
+      "context": "@media(max-width:359px)",
+      "locations": [
+        1001,
+        1235
+      ],
+      "changed": [
+        "grid-column"
+      ]
+    },
+    {
+      "source": "morning-prayer-anchor.v1.css",
+      "selector": ":root[data-ui-enlarged=\"true\"] body .app #page-capture #qc-v2 .qc-save-action",
+      "context": "@media(max-width:359px)",
+      "locations": [
+        1012,
+        1239
+      ],
+      "changed": [
+        "grid-row"
+      ]
+    },
+    {
+      "source": "morning-prayer-anchor.v1.css",
+      "selector": "html body .app #page-capture #qc-v2 #captureScheduleLink .capture-schedule-option",
+      "context": "",
+      "locations": [
+        1064,
+        1172
+      ],
+      "changed": [
+        "gap"
+      ]
+    }
+  ]
+}
