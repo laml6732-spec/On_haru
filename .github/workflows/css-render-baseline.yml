@@ -41,9 +41,12 @@ jobs:
           trap 'git restore --source=HEAD -- "${files[@]}"' EXIT
           for f in "${files[@]}"; do git show "$base:$f" > "$f"; done
           ONHARU_ARTIFACTS=test-results/css-parity/before node scripts/css-render-baseline.mjs
+          # A/A negative control: repeat the unmodified baseline to isolate test noise.
+          ONHARU_ARTIFACTS=test-results/css-parity/control node scripts/css-render-baseline.mjs
           git restore --source=HEAD -- "${files[@]}"
           ONHARU_ARTIFACTS=test-results/css-parity/after node scripts/css-render-baseline.mjs
           node scripts/css-parity-compare.mjs
+          ONHARU_COMPARE_SIDE=control node scripts/css-parity-compare.mjs
       - name: Verify candidate structure
         if: always()
         run: node scripts/verify-ui-static.mjs
