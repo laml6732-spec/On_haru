@@ -45,8 +45,11 @@ jobs:
           ONHARU_ARTIFACTS=test-results/css-parity/control node scripts/css-render-baseline.mjs
           git restore --source=HEAD -- "${files[@]}"
           ONHARU_ARTIFACTS=test-results/css-parity/after node scripts/css-render-baseline.mjs
-          node scripts/css-parity-compare.mjs
-          ONHARU_COMPARE_SIDE=control node scripts/css-parity-compare.mjs
+          candidate_status=0
+          control_status=0
+          node scripts/css-parity-compare.mjs || candidate_status=$?
+          ONHARU_COMPARE_SIDE=control node scripts/css-parity-compare.mjs || control_status=$?
+          if [ "$candidate_status" -ne 0 ] || [ "$control_status" -ne 0 ]; then exit 1; fi
       - name: Verify candidate structure
         if: always()
         run: node scripts/verify-ui-static.mjs
