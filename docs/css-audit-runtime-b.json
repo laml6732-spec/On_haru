@@ -1,0 +1,37 @@
+{
+  "ref": "4c0777769dfa6764333e32aa8acaa4cc0eb68457",
+  "result": [
+    {
+      "source": "runtime/plan-manage-compact.v1.js",
+      "styleAccess": 0,
+      "setProperty": 0,
+      "styleAttr": 0,
+      "styleElement": 0,
+      "cssText": 0
+    },
+    {
+      "source": "runtime/settings.58b48f87b05a.js",
+      "styleAccess": 10,
+      "setProperty": 6,
+      "styleAttr": 0,
+      "styleElement": 0,
+      "cssText": 0
+    },
+    {
+      "source": "runtime/scripture-memory.v1.js",
+      "styleAccess": 3,
+      "setProperty": 0,
+      "styleAttr": 0,
+      "styleElement": 0,
+      "cssText": 0
+    },
+    {
+      "source": "runtime/ios-keyboard.v1.js",
+      "styleAccess": 6,
+      "setProperty": 3,
+      "styleAttr": 0,
+      "styleElement": 0,
+      "cssText": 0
+    }
+  ]
+}
