@@ -1,0 +1,141 @@
+{
+  "ref": "4c0777769dfa6764333e32aa8acaa4cc0eb68457",
+  "parts": [
+    {
+      "name": "app.7cb1b71d4eb6.css",
+      "chars": 639715,
+      "rules": 4657,
+      "important": 6635,
+      "repeated": 707,
+      "identicalExtra": 26,
+      "conflictGroups": 584
+    },
+    {
+      "name": "index.html#onharu-launch-edge-fix",
+      "chars": 1599,
+      "rules": 6,
+      "important": 13,
+      "repeated": 0,
+      "identicalExtra": 0,
+      "conflictGroups": 0
+    },
+    {
+      "name": "index.html#onharu-capture-sheep-visibility",
+      "chars": 1150,
+      "rules": 4,
+      "important": 18,
+      "repeated": 0,
+      "identicalExtra": 0,
+      "conflictGroups": 0
+    },
+    {
+      "name": "index.html#onharu-review-session-spacing",
+      "chars": 728,
+      "rules": 3,
+      "important": 9,
+      "repeated": 0,
+      "identicalExtra": 0,
+      "conflictGroups": 0
+    },
+    {
+      "name": "index.html#onharu-review-type-hierarchy",
+      "chars": 7143,
+      "rules": 36,
+      "important": 115,
+      "repeated": 0,
+      "identicalExtra": 0,
+      "conflictGroups": 0
+    },
+    {
+      "name": "index.html#onharu-archive-mood-calendar",
+      "chars": 7450,
+      "rules": 40,
+      "important": 147,
+      "repeated": 0,
+      "identicalExtra": 0,
+      "conflictGroups": 0
+    },
+    {
+      "name": "index.html#onharu-review-mood-palette-v1",
+      "chars": 1359,
+      "rules": 6,
+      "important": 15,
+      "repeated": 0,
+      "identicalExtra": 0,
+      "conflictGroups": 0
+    },
+    {
+      "name": "index.html#onharu-2026-touch-targets",
+      "chars": 3594,
+      "rules": 15,
+      "important": 42,
+      "repeated": 2,
+      "identicalExtra": 0,
+      "conflictGroups": 0
+    },
+    {
+      "name": "index.html#onharu-capture-pin-grid-fix",
+      "chars": 4910,
+      "rules": 23,
+      "important": 77,
+      "repeated": 0,
+      "identicalExtra": 0,
+      "conflictGroups": 0
+    },
+    {
+      "name": "index.html#onharu-checkin-archive-tap-polish-2026-11",
+      "chars": 1982,
+      "rules": 8,
+      "important": 32,
+      "repeated": 0,
+      "identicalExtra": 0,
+      "conflictGroups": 0
+    },
+    {
+      "name": "index.html#onharu-review-schedule-tags-unified-v1",
+      "chars": 1769,
+      "rules": 3,
+      "important": 22,
+      "repeated": 0,
+      "identicalExtra": 0,
+      "conflictGroups": 0
+    },
+    {
+      "name": "index.html#onharu-archive-mood-info-tooltip-v1",
+      "chars": 2589,
+      "rules": 9,
+      "important": 58,
+      "repeated": 0,
+      "identicalExtra": 0,
+      "conflictGroups": 0
+    },
+    {
+      "name": "index.html#onharu-review-date-and-archive-hierarchy-v1",
+      "chars": 8148,
+      "rules": 32,
+      "important": 141,
+      "repeated": 0,
+      "identicalExtra": 0,
+      "conflictGroups": 0
+    },
+    {
+      "name": "index.html#onharu-archive-semantic-groups",
+      "chars": 863,
+      "rules": 4,
+      "important": 0,
+      "repeated": 0,
+      "identicalExtra": 0,
+      "conflictGroups": 0
+    },
+    {
+      "name": "index.html#onharu-onboarding-refinement",
+      "chars": 4078,
+      "rules": 19,
+      "important": 53,
+      "repeated": 0,
+      "identicalExtra": 0,
+      "conflictGroups": 0
+    }
+  ],
+  "inlineStyleAttributes": 57
+}
