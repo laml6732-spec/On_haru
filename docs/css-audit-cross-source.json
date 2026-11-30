@@ -1,0 +1,510 @@
+{
+  "ref": "4c0777769dfa6764333e32aa8acaa4cc0eb68457",
+  "uniqueAcrossSources": 4369,
+  "crossSourceGroups": 61,
+  "group": {
+    "Shared/other": 1863,
+    "Plan": 460,
+    "Focus": 216,
+    "Review": 1172,
+    "Check-in": 196,
+    "Write": 403,
+    "Settings": 59
+  },
+  "candidates": [
+    {
+      "context": "",
+      "selector": "body .app #page-capture #qc-v2",
+      "sources": [
+        "app.7cb1b71d4eb6.css",
+        "review-hierarchy.v1.css",
+        "morning-prayer-anchor.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-capture #qc-v2 .kona-capture-tag-row",
+      "sources": [
+        "app.7cb1b71d4eb6.css",
+        "index.html#onharu-2026-touch-targets",
+        "index.html#onharu-capture-pin-grid-fix"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search #archive-search-status",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "archive-records.v1.css",
+        "index.html#onharu-review-date-and-archive-hierarchy-v1"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search .archive-search-row",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "archive-records.v1.css",
+        "index.html#onharu-review-date-and-archive-hierarchy-v1"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search .archive-mood-heading",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "index.html#onharu-archive-mood-calendar",
+        "index.html#onharu-archive-mood-info-tooltip-v1"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search .archive-mood-arrow",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "index.html#onharu-archive-mood-calendar",
+        "index.html#onharu-checkin-archive-tap-polish-2026-11"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "#launchScreen",
+      "sources": [
+        "app.7cb1b71d4eb6.css",
+        "index.html#onharu-launch-edge-fix"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "#focusLibraryModal .prayer-card",
+      "sources": [
+        "app.7cb1b71d4eb6.css",
+        "prayer-linked.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-capture #konaCarryToday.day-signature",
+      "sources": [
+        "app.7cb1b71d4eb6.css",
+        "typography-preview.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-capture #qc-v2 .qc-bottom",
+      "sources": [
+        "app.7cb1b71d4eb6.css",
+        "morning-prayer-anchor.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-capture #konaCarryToday .carry-label",
+      "sources": [
+        "app.7cb1b71d4eb6.css",
+        "typography-preview.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #new-reflect-page .review-check-record>.rv-entry-body",
+      "sources": [
+        "app.7cb1b71d4eb6.css",
+        "index.html#onharu-review-type-hierarchy"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-checkin #morningPrayerPrompt",
+      "sources": [
+        "app.7cb1b71d4eb6.css",
+        "morning-prayer-anchor.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-capture #qc-v2 #konaCaptureTagTray",
+      "sources": [
+        "app.7cb1b71d4eb6.css",
+        "index.html#onharu-capture-pin-grid-fix"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records .review-note-followup",
+      "sources": [
+        "app.7cb1b71d4eb6.css",
+        "typography-preview.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "#tutorialModal #tutorialLanguage h2",
+      "sources": [
+        "app.7cb1b71d4eb6.css",
+        "index.html#onharu-onboarding-refinement"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "#tutorialModal #tutorialLanguage .tutorial-language-actions",
+      "sources": [
+        "app.7cb1b71d4eb6.css",
+        "index.html#onharu-onboarding-refinement"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "#tutorialModal #tutorialLanguage .tutorial-language-actions button",
+      "sources": [
+        "app.7cb1b71d4eb6.css",
+        "index.html#onharu-onboarding-refinement"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "#tutorialModal #tutorialLanguage .tutorial-language-actions button:hover",
+      "sources": [
+        "app.7cb1b71d4eb6.css",
+        "index.html#onharu-onboarding-refinement"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "#tutorialModal #tutorialWelcome #tutorialHeading",
+      "sources": [
+        "app.7cb1b71d4eb6.css",
+        "index.html#onharu-onboarding-refinement"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #new-reflect-page .rv-timeline .rv-daily-record.review-is-important",
+      "sources": [
+        "app.7cb1b71d4eb6.css",
+        "review-hierarchy.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-capture .capture-tasks .capture-task-row .task-title",
+      "sources": [
+        "app.7cb1b71d4eb6.css",
+        "typography-preview.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-capture #konaPriorityTask",
+      "sources": [
+        "app.7cb1b71d4eb6.css",
+        "typography-preview.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search .archive-mood-view-switch",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "index.html#onharu-archive-mood-calendar"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search-results .archive-search-result",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "index.html#onharu-review-date-and-archive-hierarchy-v1"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search #archive-search-input",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "index.html#onharu-review-date-and-archive-hierarchy-v1"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search #archive-search-input::placeholder",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "index.html#onharu-review-date-and-archive-hierarchy-v1"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search .archive-mood-open-daily",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "index.html#onharu-archive-mood-calendar"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search-results .archive-record-schedule-title",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "index.html#onharu-archive-semantic-groups"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #new-reflect-page .review-weekly-records .weekly-day",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "index.html#onharu-review-date-and-archive-hierarchy-v1"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search .archive-search-row .archive-search-input-wrap",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "archive-records.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search .archive-search-row .archive-search-input-wrap #archive-search-input",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "archive-records.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search .archive-search-row .archive-search-input-wrap #archive-search-clear",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "archive-records.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search .archive-search-row>.archive-filter-disclosure",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "archive-records.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search .archive-search-row>.archive-filter-disclosure>summary",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "archive-records.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search .archive-search-row>.archive-filter-disclosure[open]",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "archive-records.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search .archive-search-row>.archive-filter-disclosure[open]>.archive-filter-row",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "archive-records.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search .archive-active-filters",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "index.html#onharu-review-date-and-archive-hierarchy-v1"
+      ]
+    },
+    {
+      "context": "@media(max-width:360px)",
+      "selector": "body .app #page-records #archive-search .archive-search-row",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "archive-records.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search .archive-mood-view-switch>button",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "index.html#onharu-archive-mood-calendar"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search .archive-mood-detail",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "index.html#onharu-archive-mood-calendar"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search .archive-mood-detail>h3",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "index.html#onharu-archive-mood-calendar"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search .archive-mood-heading strong",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "index.html#onharu-archive-mood-calendar"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search .archive-mood-dots",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "index.html#onharu-archive-mood-calendar"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search .archive-mood-empty",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "index.html#onharu-archive-mood-calendar"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search-results .archive-search-result-wrap",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "archive-records.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search-results .archive-search-result-wrap>.archive-search-result",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "archive-records.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search-results .archive-save-toggle[aria-pressed=\"true\"]",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "archive-records.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "html[data-appearance=\"dark\"] body .app #page-records #archive-search-results .archive-save-toggle[aria-pressed=\"true\"]",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "archive-records.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #new-reflect-page .rv-seven-toolbar",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "typography-preview.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #new-reflect-page :is(.rv-seven-toolbar-left,.rv-seven-toolbar-center,.rv-seven-toolbar-right)",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "typography-preview.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #new-reflect-page .rv-seven-toolbar .rv-seven-arrow",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "typography-preview.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #new-reflect-page .rv-seven-toolbar .rv-seven-range",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "typography-preview.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #new-reflect-page .rv-seven-toolbar .review-write-reflection",
+      "sources": [
+        "review-hierarchy.v1.css",
+        "typography-preview.v1.css"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search-results .archive-search-result .archive-search-preview",
+      "sources": [
+        "archive-records.v1.css",
+        "index.html#onharu-review-date-and-archive-hierarchy-v1"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search .archive-mood-weekdays",
+      "sources": [
+        "index.html#onharu-archive-mood-calendar",
+        "index.html#onharu-checkin-archive-tap-polish-2026-11"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search .archive-mood-day",
+      "sources": [
+        "index.html#onharu-archive-mood-calendar",
+        "index.html#onharu-checkin-archive-tap-polish-2026-11"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-records #archive-search .archive-mood-legend",
+      "sources": [
+        "index.html#onharu-archive-mood-calendar",
+        "index.html#onharu-checkin-archive-tap-polish-2026-11"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-capture #qc-v2 .kona-tag-tray-toggle",
+      "sources": [
+        "index.html#onharu-2026-touch-targets",
+        "index.html#onharu-capture-pin-grid-fix"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "body .app #page-capture #qc-v2 .kona-tag-tray-toggle::before",
+      "sources": [
+        "index.html#onharu-2026-touch-targets",
+        "index.html#onharu-capture-pin-grid-fix"
+      ]
+    },
+    {
+      "context": "",
+      "selector": "html[data-appearance=\"dark\"] body .app #page-capture #qc-v2 .kona-tag-tray-toggle[aria-expanded=\"true\"]::before",
+      "sources": [
+        "index.html#onharu-2026-touch-targets",
+        "dark-appearance.v1.css"
+      ]
+    }
+  ]
+}
