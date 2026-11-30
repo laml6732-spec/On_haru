@@ -68,6 +68,9 @@ try{
  row.checks.push({name:'language matches',ok:row.appearance.lang.toLowerCase().startsWith(language)});
  if(paired)for(const side of Object.keys(sideRows)){sideRows[side].appearance=row.appearance;sideRows[side].checks=[...row.checks];}
  async function capture(tab,captureRow=row,captureDir=dir){
+  // The saved-message toast expires after 1.8s. Capture a comparable settled UI,
+  // rather than treating a transient confirmation as a CSS difference.
+  await page.waitForFunction(()=>!document.querySelector('#toast.show'));
   await page.evaluate(async()=>{document.activeElement?.blur();await document.fonts.ready;window.scrollTo(0,0);});
   await page.mouse.move(0,0);
   // Allow delayed tab repaint, image decoding and input feedback to settle.
