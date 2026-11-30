@@ -1,0 +1,38 @@
+name: CSS rendered baseline
+on:
+  pull_request:
+    branches: [main]
+    paths: ['scripts/css-render-baseline.mjs', '.github/workflows/css-render-baseline.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [320, 360, 390, 430, 768, 1024]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright-core@1.56.1
+      - run: npx playwright-core install --with-deps chromium
+      - name: Start isolated local server
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory public > /tmp/onharu-server.log 2>&1 &
+          for i in {1..15}; do curl -fsS http://127.0.0.1:8080/legacy/ > /dev/null && exit 0; sleep 1; done
+          exit 1
+      - name: Capture baseline
+        env:
+          ONHARU_WIDTH: ${{ matrix.width }}
+        run: node scripts/css-render-baseline.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: css-baseline-${{ matrix.width }}
+          path: test-results/css-render-baseline/
+          retention-days: 14
