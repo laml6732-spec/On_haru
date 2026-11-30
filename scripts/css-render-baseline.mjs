@@ -1,0 +1,80 @@
+// Read-only rendered CSS baseline. Local server and isolated fake records only.
+import fs from 'node:fs/promises';
+import {existsSync} from 'node:fs';
+import {chromium} from 'playwright-core';
+const dir=process.env.ONHARU_ARTIFACTS||'test-results/css-render-baseline';
+const url=process.env.ONHARU_URL||'http://127.0.0.1:8080/legacy/';
+if(!['127.0.0.1','localhost'].includes(new URL(url).hostname))throw Error('Use a local test server only');
+const widths=process.env.ONHARU_WIDTH?[Number(process.env.ONHARU_WIDTH)]:[320,360,390,430,768,1024];
+await fs.mkdir(dir,{recursive:true});
+const executablePath=[process.env.CHROME_PATH,chromium.executablePath(),'/usr/bin/google-chrome','/usr/bin/chromium'].find(p=>p&&existsSync(p));
+const browser=await chromium.launch({headless:true,executablePath,args:['--no-sandbox','--disable-dev-shm-usage']});
+const targets={
+ capture:['#konaCarryToday','#qc-v2','#qc-note-title','#qc-text','.kona-capture-tag-row','.kona-tag-tray-toggle','#sm-write-cue','.capture-tasks','.capture-recent','.capture-recent-note'],
+ today:['#page-today','#quickAddEvent','#quickAddTask','#pinRow','#kx-summary'],
+ checkin:['#page-checkin','#morningPrayerPrompt','#checkFeelingSummary'],
+ focus:['#page-focus','#focusTarget','#focusDurations','#focusStart','.focus-clock-area'],
+ records:['#page-records','#new-reflect-page','#archive-search','.rv-daily-book-card'],
+ settings:['#kx-settings','.settings-panel-body','.display-settings','#konaApplySettings']
+};
+const results=[];
+try{
+ for(const width of widths)for(const theme of ['light','dark'])for(const language of ['en','ko'])for(const size of ['13.5','19']){
+ const name=[width,theme,language,size].join('-');
+ const context=await browser.newContext({viewport:{width,height:844},isMobile:width<600,hasTouch:width<600,deviceScaleFactor:1,locale:language==='ko'?'ko-KR':'en-US',colorScheme:theme,timezoneId:'Pacific/Honolulu',serviceWorkers:'block',reducedMotion:'reduce'});
+ const row={name,width,theme,language,size,screens:{},errors:[],checks:[]};results.push(row);
+ const page=await context.newPage();page.setDefaultTimeout(12000);
+ // Do not send metrics, font requests, or any app traffic to real services.
+ await context.route('**/*',r=>new URL(r.request().url()).origin===new URL(url).origin?r.continue():r.abort());
+ page.on('pageerror',e=>row.errors.push(String(e)));
+ const prefs={theme,size,spacing:'compact',motion:false};
+ await context.addInitScript(({prefs})=>{if(!localStorage.getItem('kona.legacy.v1.kona.display.v1'))localStorage.setItem('kona.legacy.v1.kona.display.v1',JSON.stringify(prefs));if(!localStorage.getItem('kona.display.v1'))localStorage.setItem('kona.display.v1',JSON.stringify(prefs));},{prefs});
+ const cdp=await context.newCDPSession(page),sheets=new Map();
+ cdp.on('CSS.styleSheetAdded',({header})=>sheets.set(header.styleSheetId,header));
+ try{
+ await page.clock.setFixedTime(new Date('2026-11-25T09:30:00-10:00'));
+ await cdp.send('DOM.enable');await cdp.send('CSS.enable');
+ await page.goto(url,{waitUntil:'domcontentloaded'});
+ await page.locator('.tabs [data-page="capture"]').waitFor({state:'attached'});
+ await page.evaluate(()=>document.querySelector('#launchScreen')?.remove());
+ await page.locator(language==='ko'?'#tutorialChooseKo':'#tutorialChooseEn').click();
+ await page.locator('#welcomeSkip').click();
+ await page.locator('.tabs [data-page="capture"]').click();
+ await page.locator('#qc-text').fill('QA baseline sample — 테스트 기록');
+ await page.locator('#qc-submit').click();
+ await page.locator('.capture-recent-body').first().waitFor({state:'visible'});
+ row.checks.push({name:'sample saved',ok:(await page.locator('.capture-recent-body').first().innerText()).includes('QA baseline sample')});
+ row.appearance=await page.evaluate(()=>({theme:document.documentElement.dataset.appearance,enlarged:document.documentElement.dataset.uiEnlarged,scale:getComputedStyle(document.documentElement).getPropertyValue('--kona-ui-scale'),lang:document.documentElement.lang,release:document.querySelector('meta[name=kona-release]')?.content}));
+ row.checks.push({name:'theme and scale match',ok:row.appearance.theme===theme&&Math.abs(Number(row.appearance.scale)-Number(size)/13.5)<.01});
+ row.checks.push({name:'language matches',ok:row.appearance.lang.toLowerCase().startsWith(language)});
+ async function capture(tab){
+  await page.evaluate(async()=>{document.activeElement?.blur();await document.fonts.ready;window.scrollTo(0,0);});
+  await page.mouse.move(0,0);
+  const file=name+'-'+tab+'.png';
+  await page.screenshot({path:dir+'/'+file,animations:'disabled',caret:'hide'});
+  const selectors=[...targets[tab.split('-')[0]],'header.pagehead','.brand-name','#dock .tabs'];
+  const geometry=await page.evaluate(sel=>({viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,items:sel.map(selector=>{let e=document.querySelector(selector);if(!e)return {selector,missing:true};let r=e.getBoundingClientRect(),s=getComputedStyle(e);return {selector,visible:!!(r.width&&r.height),x:r.x,y:r.y,w:r.width,h:r.height,styles:Object.fromEntries(['display','position','box-sizing','padding-left','padding-right','margin-top','margin-bottom','gap','align-items','font-family','font-size','line-height','color','background-color','border-color','border-radius','grid-template-columns'].map(p=>[p,s.getPropertyValue(p)]))}})}),selectors);
+  const doc=await cdp.send('DOM.getDocument',{depth:0}),matched={};
+  for(const target of geometry.items.filter(x=>x.visible)){
+   try{
+    const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:target.selector});if(!nodeId)continue;
+    const {matchedCSSRules=[],inlineStyle,attributesStyle,inherited=[]}=await cdp.send('CSS.getMatchedStylesForNode',{nodeId});
+    const compact=({rule,matchingSelectors})=>({source:sheets.get(rule.styleSheetId)?.sourceURL||'inline/UA',selector:rule.selectorList.text,matchingSelectors,line:rule.style.range?.startLine,origin:rule.origin,media:rule.media?.map(x=>x.text),properties:rule.style.cssProperties.filter(p=>p.parsedOk!==false&&!p.disabled&&p.range).map(p=>({name:p.name,value:p.value,important:!!p.important}))});
+    matched[target.selector]={inlineStyle:inlineStyle?.cssText,attributesStyle:attributesStyle?.cssText,rules:matchedCSSRules.map(compact),inherited:inherited.map(x=>({inlineStyle:x.inlineStyle?.cssText,rules:x.matchedCSSRules?.map(compact)}))};
+   }catch(e){matched[target.selector]={error:String(e)};row.errors.push('CSS inspection '+target.selector+': '+String(e))}
+  }
+  await fs.writeFile(dir+'/'+name+'-'+tab+'.json',JSON.stringify({geometry,matched},null,2));
+  row.screens[tab]={file,geometry:geometry.items};
+  row.checks.push({name:tab+' no horizontal overflow',ok:geometry.scrollWidth<=geometry.viewport+2});
+ }
+ for(const tab of ['capture','today','checkin','focus','records','settings']){
+  if(tab==='settings'){await page.locator('.app-settings-shortcut').click();await page.locator('#kx-settings').waitFor({state:'visible'});}
+  else {await page.locator('.tabs [data-page="'+tab+'"]').click();await page.locator('#page-'+tab).waitFor({state:'visible'});}
+  await capture(tab);
+  if(tab==='capture'){await page.locator('#qc-v2 .kona-tag-tray-toggle').click();await capture('capture-expanded');await page.locator('#qc-v2 .kona-tag-tray-toggle').click();}
+ }
+ }catch(e){row.errors.push(String(e));try{await page.screenshot({path:dir+'/'+name+'-error.png'});}catch{}}
+ finally{await context.close();console.log(JSON.stringify({name,appearance:row.appearance,checks:row.checks,errors:row.errors,screens:Object.keys(row.screens)}));}
+ }
+}finally{await browser.close();await fs.writeFile(dir+'/report.json',JSON.stringify(results,null,2));}
+if(results.some(r=>r.errors.length||r.checks.some(c=>!c.ok)||Object.keys(r.screens).length!==7))process.exitCode=1;
