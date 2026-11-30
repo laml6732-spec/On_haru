@@ -537,7 +537,12 @@ const hasDevotion=d=>(db.days[d]?.sessions||[]).some(s=>s.kind==='devotion'||s.k
 function dayHasData(d){const v=db.days[d];return !!(v&&(v.headline||v.emoji||Object.values(v.meals||{}).some(x=>String(x||'').trim())||Object.values(v.eventNoteTitles||{}).some(Boolean)||Object.values(v.timeNotes||{}).some(slot=>Object.values(slot).some(n=>n?.text?.trim()))||PHASES.some(p=>hasCheck(v.checkins?.[p]))||classReviewHasContent(v.checkins?.noon)||(v.sessions||[]).length))}
 const answeredOn=d=>db.prayers.filter(p=>p.answered===d);
 const dayEvents=d=>db.events.filter(e=>e.since<=d&&(!e.until||e.until>=d)&&!db.skip[e.id+'|'+d]&&(e.repeat==='daily'||e.repeat==='weekly'&&(e.days||[]).includes(weekday(d))||e.repeat==='none'&&e.since===d))
-  .map(e=>{const o=db.overrides[e.id+'|'+d];return o?{...e,...o,overridden:true}:e})
+  .map(e=>{
+   const override=db.overrides[e.id+'|'+d];
+   if(!override)return e;
+   const scheduleCategory=override.scheduleCategory??(Object.hasOwn(override,'category')?'':e.scheduleCategory);
+   return {...e,...override,scheduleCategory,overridden:true};
+  })
   .sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end));
 const itemsDue=d=>db.tasks.filter(t=>t.since<=d&&(!t.until||t.until>=d)&&(t.repeat==='daily'||t.repeat==='weekly'&&(t.days||[]).includes(weekday(d))||t.repeat==='none'&&(!db.checks[t.id+'|single']||db.checks[t.id+'|single'].date>=d))).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
 const taskKey=(t,d)=>t.id+'|'+(t.repeat==='none'?'single':d);
@@ -693,7 +698,7 @@ function renderHero(){
   const upcoming=isToday?es.filter(x=>mins(x.start)>n):es;
   let lbl=KonaI18n.t("Now"),title,meta='',pct=0,nextLbl=KonaI18n.t("Up next"),left='';
   if(isToday){
-    if(cur){title=`${CATEGORY[cur.category]?.emoji||'•'} ${cur.title}`;meta=KonaI18n.format("⟪0⟫–⟪1⟫ · ⟪2⟫분 남음",[cur.start,cur.end,mins(cur.end)-n],false);pct=(n-mins(cur.start))/(mins(cur.end)-mins(cur.start))*100}
+    if(cur){title=`${scheduleCategories.eventMeta(cur).emoji||'•'} ${cur.title}`;meta=KonaI18n.format("⟪0⟫–⟪1⟫ · ⟪2⟫분 남음",[cur.start,cur.end,mins(cur.end)-n],false);pct=(n-mins(cur.start))/(mins(cur.end)-mins(cur.start))*100}
     else{title=KonaI18n.t("Free time");meta=upcoming[0]?KonaI18n.format("⟪0⟫ until next event",[gapText(mins(upcoming[0].start)-n)],false):''}
     left='';
   }else{lbl=KonaI18n.t("This day");title=es.length?KonaI18n.t("Review the schedule"):KonaI18n.t("No scheduled events");meta='';nextLbl=KonaI18n.t("First event")}
@@ -1242,13 +1247,29 @@ function weekdayMarkup(rootId,prefix,selected=[1,2,3,4,5]){const root=$(rootId);
 const weekdayValues=rootId=>$$('input:checked',$(rootId)).map(x=>+x.value);
 const REPEATS=[['none',KonaI18n.t("Does not repeat")],['daily',KonaI18n.t("Daily")],['weekly',KonaI18n.t("Weekly")]];
 function chipRow(rootId,items,value,onPick){const root=$(rootId);root.replaceChildren();for(const [v,label,color] of items){const on=v===value,b=el('button','chip'+(on?' active':''),label);b.type='button';if(on&&color){b.style.background=tint(color,.28);b.style.boxShadow=KonaI18n.format("inset 0 0 0 1.5px ⟪0⟫",[color],false)}b.onclick=()=>onPick(v);root.append(b)}}
+function renderScheduleCategoryChips(){
+ const select=$('eventCategory'),root=$('catChips');
+ const focusId=root.contains(document.activeElement)?document.activeElement.dataset.categoryId:null;
+ const chips=scheduleCategories.ids(db.settings,select.value).map(id=>{
+  const meta=scheduleCategories.get(id)||scheduleCategories.get('none'),active=id===select.value;
+  const chip=el('button','chip'+(active?' active':''));
+  chip.type='button';chip.dataset.categoryId=id;
+  chip.textContent=[meta.emoji,meta.name].filter(Boolean).join(' ');
+  chip.setAttribute('aria-pressed',String(active));
+  if(active){const color=CAT_HEX[meta.cls];chip.style.background=tint(color,.28);chip.style.boxShadow=`inset 0 0 0 1.5px ${color}`;}
+  chip.onclick=()=>{select.value=id;renderScheduleCategoryChips();};
+  return chip;
+ });
+ root.replaceChildren(...chips);
+ if(focusId)chips.find(chip=>chip.dataset.categoryId===focusId)?.focus({preventScroll:true});
+}
 function updateRepeatUI(){
   const er=$('eventRepeat').value,tr=$('taskRepeat').value,none=$('taskDueNone').checked;
   $('eventWeekdaysWrap').classList.toggle('hidden',er!=='weekly');$('eventUntilRow').classList.toggle('hidden',er==='none');$('eventUntil').disabled=er==='none';
   $('eventSinceLabel').textContent=er==='none'?KonaI18n.t("날짜"):KonaI18n.t("시작 날짜");
   $('taskWeekdaysWrap').classList.toggle('hidden',tr!=='weekly');$('taskDueWrap').classList.toggle('hidden',tr!=='none');$('taskUntilWrap').classList.toggle('hidden',tr==='none');
   $('taskDue').classList.toggle('hidden',none);$('taskDue').disabled=none;$('taskDueNone').closest('.chip').classList.toggle('active',none);
-  chipRow('catChips',Object.entries(CATEGORY).map(([k,c])=>[k,`${c.emoji} ${c.name}`,CAT_HEX[c.cls]]),$('eventCategory').value,v=>{$('eventCategory').value=v;updateRepeatUI()});
+  renderScheduleCategoryChips();
   chipRow('eventRepeatChips',REPEATS,er,v=>{$('eventRepeat').value=v;updateRepeatUI()});
   chipRow('taskRepeatChips',REPEATS,tr,v=>{$('taskRepeat').value=v;updateRepeatUI()});
 }
@@ -1266,7 +1287,7 @@ function renderSchedule(){
   $('eventSince').value||=date;$('taskSince').value||=date;updateRepeatUI();
   const es=dayEvents(date),root=$('eventManageList');root.replaceChildren();$('eventCount').textContent=KonaI18n.format("⟪0⟫ · ⟪1⟫ events",[fmt(date),es.length],false);
   for(const e of es){
-    const c=CATEGORY[e.category]||CATEGORY.personal;
+    const c=scheduleCategories.eventMeta(e);
     const item=el('div','record-item tap',KonaI18n.format("<span class=\"cat-bar\" style=\"background:⟪0⟫\"></span><span class=\"time\">⟪1⟫</span><span class=\"grow\"><span class=\"ellip\" style=\"display:block;font-weight:700\">⟪2⟫</span><span class=\"sub\">Until ⟪3⟫⟪4⟫</span></span>",[CAT_HEX[c.cls],e.start,escapeHTML(KonaI18n.eventLabel(e)),e.end,e.overridden?KonaI18n.t(" · Changed for this day"):''],false)),b=el('div','buttons');
     b.append(btn('mini-btn',KonaI18n.t("Edit"),KonaI18n.t("Edit ")+e.title,ev=>{ev.stopPropagation();openEditOptions()}),btn('mini-btn event-delete-btn',KonaI18n.t("Delete"),KonaI18n.t("Delete ")+e.title,ev=>{ev.stopPropagation();openDeleteSheet(e)}));
     item.setAttribute('role','button');item.tabIndex=0;item.setAttribute('aria-label',KonaI18n.format("Edit options for ⟪0⟫",[e.title],true));
@@ -1301,8 +1322,8 @@ function openDeleteSheet(e){
   }else items.push({label:KonaI18n.t("Delete"),sub:`${fmt(date)} ${base.start}–${base.end}`,danger:true,fn:removeAll});
   openChoices(base.title,items);
 }
-function clearEventForm(){editEvent=null;$('eventShortNameDetails').open=false;$('eventScopeHelp').hidden=true;$('eventForm').reset();$('eventStart').value='18:30';$('eventEnd').value='20:30';$('eventRepeat').value='none';$('eventSince').value=date;$('eventUntil').value='';weekdayMarkup('eventWeekdays','event');$('eventFormHeading').textContent=KonaI18n.t("New event");$('eventCancel').classList.add('hidden');updateRepeatUI();renderShortPreview()}
-function beginEditEvent(e){if(!e)return;$('eventShortNameDetails').open=false;editEvent=e.id;editFrom=date;$('eventTitle').value=e.title;$('eventShortTitle').value=e.shortTitle||'';$('eventStart').value=e.start;$('eventEnd').value=e.end;$('eventCategory').value=e.category;$('eventRepeat').value=e.repeat;$('eventSince').value=e.since;$('eventUntil').value=e.until||'';weekdayMarkup('eventWeekdays','event',e.days||[]);$('eventFormHeading').textContent=e.repeat==='none'?KonaI18n.t("Edit event"):KonaI18n.t("Edit recurring event");$('eventScopeHelp').hidden=false;$('eventScopeHelp').textContent=e.repeat==='none'?KonaI18n.t("This event only."):KonaI18n.t("Choose when changes apply: from a date onward or to the whole series. Existing notes stay with their dates.");updateRepeatUI();renderShortPreview();openSheet('eventFormModal')}
+function clearEventForm(){editEvent=null;$('eventShortNameDetails').open=false;$('eventScopeHelp').hidden=true;$('eventForm').reset();$('allScheduleCategories').open=false;scheduleCategories.fill($('eventCategory'),'none');$('eventStart').value='18:30';$('eventEnd').value='20:30';$('eventRepeat').value='none';$('eventSince').value=date;$('eventUntil').value='';weekdayMarkup('eventWeekdays','event');$('eventFormHeading').textContent=KonaI18n.t("New event");$('eventCancel').classList.add('hidden');updateRepeatUI();renderShortPreview()}
+function beginEditEvent(e){if(!e)return;$('eventShortNameDetails').open=false;editEvent=e.id;editFrom=date;$('eventTitle').value=e.title;$('eventShortTitle').value=e.shortTitle||'';$('eventStart').value=e.start;$('eventEnd').value=e.end;$('allScheduleCategories').open=false;scheduleCategories.fill($('eventCategory'),scheduleCategories.eventId(e));$('eventRepeat').value=e.repeat;$('eventSince').value=e.since;$('eventUntil').value=e.until||'';weekdayMarkup('eventWeekdays','event',e.days||[]);$('eventFormHeading').textContent=e.repeat==='none'?KonaI18n.t("Edit event"):KonaI18n.t("Edit recurring event");$('eventScopeHelp').hidden=false;$('eventScopeHelp').textContent=e.repeat==='none'?KonaI18n.t("This event only."):KonaI18n.t("Choose when changes apply: from a date onward or to the whole series. Existing notes stay with their dates.");updateRepeatUI();renderShortPreview();openSheet('eventFormModal')}
 let pinNewTask=false;
 function clearTaskForm(){editTask=null;pinNewTask=false;$('taskForm').reset();$('taskKind').value='task';$('taskRepeat').value='none';$('taskSince').value=date;$('taskUntil').value='';$('taskDueNone').checked=true;$('taskDue').value='';weekdayMarkup('taskWeekdays','task');$('taskFormHeading').textContent=KonaI18n.t("New task");$('taskCancel').classList.add('hidden');updateRepeatUI()}
 function beginEditTask(t){editTask=t.id;pinNewTask=false;$('taskImportant').checked=isTaskImportant(t);$('taskTitle').value=t.title;$('taskKind').value=t.kind||'task';$('taskSince').value=t.since;$('taskRepeat').value=t.repeat;$('taskDueNone').checked=!t.due;$('taskDue').value=t.due||'';$('taskUntil').value=t.until||'';weekdayMarkup('taskWeekdays','task',t.days||[]);$('taskFormHeading').textContent=KonaI18n.t("Edit task");updateRepeatUI();openSheet('taskFormModal')}
@@ -1324,7 +1345,7 @@ function openEventMemo(e){
   renderEventCheckin(e);
   const lec=e.category==='lecture';$('lectureBox').classList.toggle('hidden',!lec);
   if(lec){const info=v?.eventInfo?.[e.id]||{};$('evSpeaker').value=info.speaker||'';$('evTopic').value=info.topic||'';$('evApplyScope').value='day';$('evApplyScope').querySelector('[value=morningWeek]').disabled=!isMorningLecture(e);renderApplySummary()}
-  $('ovBox').classList.remove('hidden');$('ovStart').value=e.start;$('ovEnd').value=e.end;$('ovTitle').value=e.title;$('ovShortTitle').value=e.shortTitle||'';$('ovCategory').value=e.category;
+  $('ovBox').classList.remove('hidden');$('ovStart').value=e.start;$('ovEnd').value=e.end;$('ovTitle').value=e.title;$('ovShortTitle').value=e.shortTitle||'';scheduleCategories.fill($('ovCategory'),scheduleCategories.eventId(e));
   $('evPray').classList.toggle('hidden',e.category!=='worship');updateEvPray();
   $('eventModal').hidden=false;
 }
@@ -1359,9 +1380,9 @@ function renderApplySummary(){
 function weekDatesWith(id){const m=monday(date);return Array.from({length:5},(_,i)=>dayAdd(m,i)).filter(d=>dayEvents(d).some(x=>x.id===id))}
 function saveEventModal(){
   const e=selectedEvent;if(!e)return;const snapshot=JSON.stringify(db),previousLectureUndo=lectureUndo,base=db.events.find(x=>x.id===e.id)||e;
-  const start=$('ovStart').value,end=$('ovEnd').value,title=$('ovTitle').value.trim(),category=$('ovCategory').value;
+  const start=$('ovStart').value,end=$('ovEnd').value,title=$('ovTitle').value.trim();
   if(!title||!start||!end||mins(start)>=mins(end)){toast(KonaI18n.t("Check the event name, start, and end times."));return}
-  const key=e.id+'|'+date,override={title,start,end,category,shortTitle:$('ovShortTitle').value.trim()};
+  const key=e.id+'|'+date,override={title,start,end,...scheduleCategories.eventFields($('ovCategory').value,e),shortTitle:$('ovShortTitle').value.trim()};
   if(Object.entries(override).some(([k,v])=>v!==(base[k]||'')))db.overrides[key]=override;else delete db.overrides[key];
   setEventNoteTitle(date,e.id,$('eventNoteTitle').value);
   const dv=day(date);dv.legacyMergedIds??=[];if(!dv.legacyMergedIds.includes(e.id))dv.legacyMergedIds.push(e.id);
@@ -1580,7 +1601,7 @@ function exportWeek(){
     const d=dayAdd(start,i),v=db.days[d]||{},sug=headlineSuggest(d);
     out.push('',`[${d} ${KDAY[weekday(d)]}] ${v.emoji||''} ${v.headline||(sug?sug+' (suggested)':'–')}`,'-'.repeat(44),KonaI18n.t("◆ Events"));
     const es=dayEvents(d);if(!es.length)out.push('  –');
-    es.forEach(e=>{const info=v.eventInfo?.[e.id];out.push(`  ${e.start}–${e.end} ${CATEGORY[e.category]?.emoji||''} ${e.title}${e.overridden?KonaI18n.t(" (this day only)"):''}${info?.speaker?KonaI18n.t(" | Speaker ")+info.speaker:''}${info?.topic?KonaI18n.t(" | Topic ")+info.topic:''}${eventNoteTitle(d,e.id)?KonaI18n.t(" | Title ")+eventNoteTitle(d,e.id):''}${v.eventNotes?.[e.id]?KonaI18n.t(" | Note ")+v.eventNotes[e.id]:''}`)});
+    es.forEach(e=>{const info=v.eventInfo?.[e.id];out.push(`  ${e.start}–${e.end} ${scheduleCategories.eventMeta(e).emoji||''} ${e.title}${e.overridden?KonaI18n.t(" (this day only)"):''}${info?.speaker?KonaI18n.t(" | Speaker ")+info.speaker:''}${info?.topic?KonaI18n.t(" | Topic ")+info.topic:''}${eventNoteTitle(d,e.id)?KonaI18n.t(" | Title ")+eventNoteTitle(d,e.id):''}${v.eventNotes?.[e.id]?KonaI18n.t(" | Note ")+v.eventNotes[e.id]:''}`)});
     out.push(KonaI18n.t("◆ Check-ins"));
     for(const p of PHASES){const c=v.checkins?.[p]||{},m=moodOf(c);out.push(`  ${PNAME[p]} ${hasCheck(c)?'✓':'–'}${m?` | ${konaFeelingSummary(m.e,m.v)}`:''}`);if(c.note)out.push('    [Check-in] '+c.note.replace(/\n/g,'\n    '))}
     const morningEnergy=v.checkins?.morning?.morningEnergy;if(Number.isInteger(morningEnergy))out.push(KonaI18n.t("  [Morning energy] ")+konaEnergyLabel(morningEnergy));
@@ -1674,7 +1695,7 @@ async function initPersist(){
 }
 
 /* ===== 이벤트 연결 ===== */
-$('eventCategory').innerHTML=Object.entries(CATEGORY).map(([k,c])=>KonaI18n.format("<option value=\"⟪0⟫\">⟪1⟫ ⟪2⟫</option>",[k,c.emoji,c.name],false)).join('');
+$('allScheduleCategoriesLabel').textContent=KonaI18n.language==='ko'?'모든 분류':'All categories';
 $$('.tabs [data-page]').forEach(b=>b.onclick=()=>nav(b.dataset.page));
 document.addEventListener('click',e=>{const link=e.target.closest('.review-nav a');if(!link)return;e.preventDefault();const target=document.getElementById(link.getAttribute('href').slice(1));const scroll=()=>target?.scrollIntoView({behavior:'instant',block:'start'});if(page!=='records'){nav('records');requestAnimationFrame(()=>setTimeout(scroll,0))}else scroll()},true);
 $$('[data-go]').forEach(b=>b.onclick=()=>nav(b.dataset.go,{sub:b.dataset.sub||undefined}));
@@ -1756,6 +1777,7 @@ $('mealLogClear').onclick=()=>{$('mealLogText').value='';$('mealLogText').focus(
 $('checkPrayerBtn').onclick=()=>{const p=todayPrayer();if(p)togglePrayed(p)};
 $$('[data-schedulesub]').forEach(b=>b.onclick=()=>{scheduleSub=b.dataset.schedulesub;renderHeader();renderSchedule()});
 weekdayMarkup('eventWeekdays','event');weekdayMarkup('taskWeekdays','task');clearEventForm();clearTaskForm();
+$('eventCategory').onchange=renderScheduleCategoryChips;
 $('eventRepeat').onchange=updateRepeatUI;$('taskRepeat').onchange=updateRepeatUI;$('taskDueNone').onchange=updateRepeatUI;
 $('eventCancel').onclick=clearEventForm;$('taskCancel').onclick=clearTaskForm;
 $('eventForm').onsubmit=e=>{
@@ -1764,7 +1786,7 @@ $('eventForm').onsubmit=e=>{
   if(repeat==='weekly'&&!days.length){toast(KonaI18n.t("Choose at least one repeat day."));return}
   const since=$('eventSince').value,until=repeat==='none'?'':$('eventUntil').value;if(until&&until<since){toast(KonaI18n.t("Check the end date."));return}
   const prev=editEvent?db.events.find(x=>x.id===editEvent):null;
-  const obj={id:prev?.id||uid(),title:$('eventTitle').value.trim(),shortTitle:$('eventShortTitle').value.trim(),start,end,category:$('eventCategory').value,repeat,days,since,until,base:false};if(!obj.title)return;
+  const obj={id:prev?.id||uid(),title:$('eventTitle').value.trim(),shortTitle:$('eventShortTitle').value.trim(),start,end,...scheduleCategories.eventFields($('eventCategory').value,prev),repeat,days,since,until,base:false};if(!obj.title)return;
   const snapshot=JSON.stringify(db);
   const done=()=>{if($('shortTitleScope').value==='sameName')for(const item of db.events)if(item.title===obj.title)item.shortTitle=obj.shortTitle;
     if(!save()&&!tutorialPractice){db=JSON.parse(snapshot);toast(KonaI18n.t("Schedule not saved. Retry or export a backup."));return}
@@ -1793,7 +1815,7 @@ $('taskForm').onsubmit=e=>{
   if(isNew&&page==='today')requestAnimationFrame(()=>{const row=[...$('todayTaskList').querySelectorAll('[data-task-id]')].find(n=>n.dataset.taskId===obj.id);row?.scrollIntoView({block:'nearest',behavior:'smooth'})});
 };
 $('eventDeleteOptions').onclick=()=>{if(!selectedEvent)return;const event=selectedEvent;$('eventModal').hidden=true;openDeleteSheet(event)};$('saveEventMemo').onclick=saveEventModal;$('evPray').onclick=toggleEventPrayer;
-$('ovReset').onclick=()=>{const b=db.events.find(x=>x.id===selectedEvent?.id);if(b){$('ovStart').value=b.start;$('ovEnd').value=b.end;$('ovTitle').value=b.title;$('ovShortTitle').value=b.shortTitle||'';$('ovCategory').value=b.category}};
+$('ovReset').onclick=()=>{const b=db.events.find(x=>x.id===selectedEvent?.id);if(b){$('ovStart').value=b.start;$('ovEnd').value=b.end;$('ovTitle').value=b.title;$('ovShortTitle').value=b.shortTitle||'';scheduleCategories.fill($('ovCategory'),scheduleCategories.eventId(b))}};
 $$('[data-close]').forEach(b=>b.onclick=()=>{const modal=b.closest('.modal-under');modal.hidden=true;if(modal.id==='timeNotesModal'&&page==='today')renderTimeline()});
 document.addEventListener('keydown',e=>{if(e.key==="Escape"){const shown=konaVisibleSheets();if(shown.length){closeSheet(shown.at(-1).id);e.preventDefault()}}});
 $$('.modal-under').forEach(root=>root.onclick=e=>{if(e.target===root)root.hidden=true});
@@ -3823,17 +3845,17 @@ function sync(){
  const shown=showAllRows?grouping.visible:grouping.visible.slice(0,DEFAULT_VISIBLE_ROWS);
  for(const event of shown){
    const row=document.createElement('div');row.className='kona-rich-row';
-   const category=(typeof CATEGORY==='object'&&CATEGORY[event.category])||(typeof CATEGORY==='object'&&CATEGORY.personal)||{emoji:'📌',cls:'personal'};
+   const category=scheduleCategories.eventMeta(event);
    row.dataset.category=event.category||'personal';row.dataset.eventId=event.id;
    const plan=document.createElement('button');plan.type='button';
    plan.className='kona-rich-event kona-event-visible';
    const planTop=document.createElement('span');planTop.className='kona-event-line';
-   const symbol=document.createElement('span');symbol.className='kona-event-emoji';symbol.textContent=category.emoji||'📌';symbol.setAttribute('aria-hidden','true');
+   const symbol=document.createElement('span');symbol.className='kona-event-emoji';symbol.textContent=category.emoji||'•';symbol.setAttribute('aria-hidden','true');
    const title=document.createElement('strong');title.className='kona-event-name';title.textContent=event.shortTitle||KonaI18n.eventLabel(event);
    planTop.append(symbol,title);
    const time=document.createElement('small');time.textContent=KonaI18n.t("Until ")+event.end;
    plan.append(planTop,time);
-   const planLabel=KonaI18n.t("Edit ")+event.title+' schedule, '+event.start+' to '+event.end;
+   const planLabel=KonaI18n.t("Edit ")+event.title+' schedule, '+event.start+' to '+event.end+(event.scheduleCategory?', '+category.name:'');
    plan.setAttribute('aria-label',planLabel);
    plan.dataset.baseLabel=planLabel;plan.dataset.start=event.start;plan.dataset.end=event.end;
    plan.onclick=()=>openEventMemo(event);

@@ -5373,3 +5373,17 @@ html[data-appearance=dark] body .app #page-checkin #checkFeelingSummary.onharu-m
 body .app #page-checkin #checkFeelingSummary .check-feeling-emoji{font-size:1em!important;line-height:1!important}
 body .app #page-checkin #checkFeelingSummary:empty,
 body .app #page-checkin #checkFeelingSummary[hidden]{display:none!important}
+
+/* The category editor shares the existing settings panel and form controls. */
+.schedule-category-editor{margin-top:10px}
+.schedule-category-editor:not([open]) > :not(summary){display:none}
+.settings-panel-body:has(.schedule-category-editor[open]) .settings-apply-actions{position:static}
+.schedule-category-editor summary,#allScheduleCategories summary{cursor:pointer;padding:8px 0;overflow-wrap:anywhere}
+.schedule-category-list,.schedule-category-row{display:grid;gap:8px;margin-top:8px}
+.schedule-category-row{grid-template-columns:minmax(0,1fr) minmax(56px,4em);padding:8px 0;border-bottom:1px solid var(--line)}
+.schedule-category-row .schedule-category-actions{grid-column:1/-1}
+.schedule-category-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-block:6px}
+.schedule-category-actions > select{flex:1 1 120px;width:auto;min-width:0}
+.schedule-category-actions > button{min-height:44px;min-width:44px}
+.schedule-category-actions > span{overflow-wrap:anywhere}
+#catChips button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
