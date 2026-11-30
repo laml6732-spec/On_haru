@@ -2,7 +2,7 @@ name: CSS dedup parity
 on:
   pull_request:
     branches: [main]
-    paths: ['scripts/css-render-baseline.mjs', '.github/workflows/css-render-baseline.yml']
+    paths: ['public/legacy/**', 'scripts/css-render-baseline.mjs', 'scripts/css-parity-compare.mjs', '.github/workflows/css-render-baseline.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,9 +23,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright-core@1.56.1
-      - name: Install Chromium if system Chrome is absent
-        run: |
-          if command -v google-chrome >/dev/null; then echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"; else npx playwright-core install --with-deps chromium; fi
+      - name: Install pinned Playwright Chromium
+        run: npx playwright-core install --with-deps chromium
       - name: Ensure Korean glyph coverage in isolated browser
         run: |
           sudo apt-get update -q

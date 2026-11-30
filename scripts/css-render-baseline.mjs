@@ -8,7 +8,7 @@ if(!['127.0.0.1','localhost'].includes(new URL(url).hostname))throw Error('Use a
 const widths=process.env.ONHARU_WIDTH?[Number(process.env.ONHARU_WIDTH)]:[320,360,390,430,768,1024];
 await fs.mkdir(dir,{recursive:true});
 const executablePath=[process.env.CHROME_PATH,chromium.executablePath(),'/usr/bin/google-chrome','/usr/bin/chromium'].find(p=>p&&existsSync(p));
-const browser=await chromium.launch({headless:true,executablePath,args:['--no-sandbox','--disable-dev-shm-usage']});
+const browser=await chromium.launch({headless:true,executablePath,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--disable-gpu-compositing','--num-raster-threads=1','--disable-skia-runtime-opts']});
 const targets={
  capture:['#konaCarryToday','#qc-v2','#qc-note-title','#qc-text','.kona-capture-tag-row','.kona-tag-tray-toggle','#sm-write-cue','.capture-tasks','.capture-recent','.capture-recent-note'],
  today:['#page-today','#quickAddEvent','#quickAddTask','#pinRow','#kx-summary'],
@@ -66,6 +66,14 @@ try{
   await fs.writeFile(dir+'/'+file,previous);
   const selectors=[...targets[tab.split('-')[0]],'header.pagehead','.brand-name','#dock .tabs'];
   const geometry=await page.evaluate(sel=>({viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,items:sel.map(selector=>{let e=document.querySelector(selector);if(!e)return {selector,missing:true};let r=e.getBoundingClientRect(),s=getComputedStyle(e);return {selector,visible:!!(r.width&&r.height),x:r.x,y:r.y,w:r.width,h:r.height,styles:Object.fromEntries(['display','position','box-sizing','padding-left','padding-right','margin-top','margin-bottom','gap','align-items','font-family','font-size','line-height','color','background-color','border-color','border-radius','grid-template-columns'].map(p=>[p,s.getPropertyValue(p)]))}})}),selectors);
+  // Compare resolved custom properties at all sampled visible nodes, including scoped theme tokens.
+  const tokens=await page.evaluate(sel=>{
+   const nodes=[[':root',document.documentElement],['body',document.body],['.app',document.querySelector('.app')],...sel.map(s=>[s,document.querySelector(s)])];
+   return Object.fromEntries(nodes.filter(([,e])=>e&&(e===document.documentElement||e===document.body||e.getClientRects().length)).map(([s,e])=>{
+    const style=getComputedStyle(e);
+    return [s,Object.fromEntries(Array.from(style).filter(p=>p.startsWith('--')).sort().map(p=>[p,style.getPropertyValue(p).trim()]))];
+   }));
+  },selectors);
   const matched={};
   for(const target of geometry.items.filter(x=>x.visible)){
    for(let retry=0;retry<3;retry++)try{
@@ -77,8 +85,8 @@ try{
     break;
    }catch(e){if(retry===2){matched[target.selector]={error:String(e)};row.errors.push('CSS inspection '+target.selector+': '+String(e))}else await page.waitForTimeout(100);}
   }
-  await fs.writeFile(dir+'/'+name+'-'+tab+'.json',JSON.stringify({geometry,matched},null,2));
-  row.screens[tab]={file,geometry:geometry.items};
+  await fs.writeFile(dir+'/'+name+'-'+tab+'.json',JSON.stringify({geometry,tokens,matched},null,2));
+  row.screens[tab]={file,geometry:geometry.items,tokens};
   row.checks.push({name:tab+' no horizontal overflow',ok:geometry.scrollWidth<=geometry.viewport+2});
  }
  for(const tab of ['capture','today','checkin','focus','records','settings']){
