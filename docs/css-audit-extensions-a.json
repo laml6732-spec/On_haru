@@ -1,0 +1,379 @@
+{
+  "ref": "4c0777769dfa6764333e32aa8acaa4cc0eb68457",
+  "parts": [
+    {
+      "name": "review-hierarchy.v1.css",
+      "chars": 60020,
+      "rules": 281,
+      "important": 951,
+      "repeated": 15,
+      "identicalExtra": 0,
+      "conflictGroups": 11
+    },
+    {
+      "name": "archive-records.v1.css",
+      "chars": 19585,
+      "rules": 75,
+      "important": 364,
+      "repeated": 2,
+      "identicalExtra": 0,
+      "conflictGroups": 1
+    },
+    {
+      "name": "typography-preview.v1.css",
+      "chars": 22161,
+      "rules": 80,
+      "important": 329,
+      "repeated": 9,
+      "identicalExtra": 0,
+      "conflictGroups": 4
+    },
+    {
+      "name": "scripture-memory.v1.css",
+      "chars": 11646,
+      "rules": 100,
+      "important": 5,
+      "repeated": 1,
+      "identicalExtra": 0,
+      "conflictGroups": 1
+    },
+    {
+      "name": "prayer-linked.v1.css",
+      "chars": 12946,
+      "rules": 86,
+      "important": 36,
+      "repeated": 0,
+      "identicalExtra": 0,
+      "conflictGroups": 0
+    }
+  ],
+  "candidates": [
+    {
+      "source": "review-hierarchy.v1.css",
+      "selector": "body .app #page-records #new-review-switch",
+      "context": "",
+      "locations": [
+        1,
+        987
+      ],
+      "changed": []
+    },
+    {
+      "source": "review-hierarchy.v1.css",
+      "selector": "body .app #page-records #archive-search .archive-toolbar",
+      "context": "",
+      "locations": [
+        39,
+        305
+      ],
+      "changed": [
+        "display",
+        "gap",
+        "margin"
+      ]
+    },
+    {
+      "source": "review-hierarchy.v1.css",
+      "selector": "body .app #page-records #archive-search .archive-toolbar>.review-saved-filters",
+      "context": "",
+      "locations": [
+        46,
+        311
+      ],
+      "changed": [
+        "gap"
+      ]
+    },
+    {
+      "source": "review-hierarchy.v1.css",
+      "selector": "body .app #page-records #archive-search .archive-toolbar>.review-saved-filters>button",
+      "context": "",
+      "locations": [
+        50,
+        316
+      ],
+      "changed": [
+        "min-height",
+        "padding"
+      ]
+    },
+    {
+      "source": "review-hierarchy.v1.css",
+      "selector": "body .app #page-records #archive-search .archive-mood-view-switch",
+      "context": "",
+      "locations": [
+        86,
+        423
+      ],
+      "changed": [
+        "margin"
+      ]
+    },
+    {
+      "source": "review-hierarchy.v1.css",
+      "selector": "body .app #page-records #archive-search .archive-mood-open-daily",
+      "context": "",
+      "locations": [
+        126,
+        611
+      ],
+      "changed": []
+    },
+    {
+      "source": "review-hierarchy.v1.css",
+      "selector": "body .app #page-records #archive-search .archive-mood-compact .archive-mood-weekdays",
+      "context": "",
+      "locations": [
+        374,
+        532
+      ],
+      "changed": [
+        "margin"
+      ]
+    },
+    {
+      "source": "review-hierarchy.v1.css",
+      "selector": "body .app #page-records #archive-search .archive-mood-calendar-toggle",
+      "context": "",
+      "locations": [
+        385,
+        579
+      ],
+      "changed": [
+        "width",
+        "margin",
+        "padding",
+        "border",
+        "border-radius",
+        "background"
+      ]
+    },
+    {
+      "source": "review-hierarchy.v1.css",
+      "selector": "body .app #page-records #archive-search .archive-mood-compact .archive-mood-detail",
+      "context": "",
+      "locations": [
+        400,
+        627
+      ],
+      "changed": [
+        "margin",
+        "padding"
+      ]
+    },
+    {
+      "source": "review-hierarchy.v1.css",
+      "selector": "body .app #page-records #archive-search .archive-mood-compact .archive-mood-detail>h3",
+      "context": "",
+      "locations": [
+        403,
+        633
+      ],
+      "changed": []
+    },
+    {
+      "source": "review-hierarchy.v1.css",
+      "selector": "body .app #page-records #new-reflect-page .rv-seven-toolbar",
+      "context": "",
+      "locations": [
+        784,
+        896
+      ],
+      "changed": [
+        "display",
+        "align-items",
+        "gap",
+        "min-height",
+        "margin"
+      ]
+    },
+    {
+      "source": "review-hierarchy.v1.css",
+      "selector": "body .app #page-records #new-reflect-page .rv-seven-day.is-today .rv-seven-number",
+      "context": "",
+      "locations": [
+        829,
+        973
+      ],
+      "changed": [
+        "color",
+        "font-weight"
+      ]
+    },
+    {
+      "source": "review-hierarchy.v1.css",
+      "selector": "html[data-appearance=\"dark\"] body .app #page-records #new-reflect-page .rv-seven-day.is-today .rv-seven-number",
+      "context": "",
+      "locations": [
+        832,
+        976
+      ],
+      "changed": [
+        "color"
+      ]
+    },
+    {
+      "source": "review-hierarchy.v1.css",
+      "selector": "body .app #page-records #new-reflect-page .rv-seven-toolbar-left",
+      "context": "",
+      "locations": [
+        912,
+        1013
+      ],
+      "changed": []
+    },
+    {
+      "source": "review-hierarchy.v1.css",
+      "selector": "body .app #page-records #new-reflect-page .rv-seven-toolbar .rv-moment-count",
+      "context": "",
+      "locations": [
+        915,
+        1004
+      ],
+      "changed": [
+        "padding",
+        "font-weight",
+        "color"
+      ]
+    },
+    {
+      "source": "archive-records.v1.css",
+      "selector": "body .app #page-records #archive-search-results .archive-record-extra",
+      "context": "",
+      "locations": [
+        152,
+        248
+      ],
+      "changed": []
+    },
+    {
+      "source": "archive-records.v1.css",
+      "selector": "html[data-appearance=\"dark\"] body .app #page-records #archive-search-results .archive-record-anchor-body",
+      "context": "",
+      "locations": [
+        215,
+        262
+      ],
+      "changed": [
+        "color"
+      ]
+    },
+    {
+      "source": "typography-preview.v1.css",
+      "selector": "body .app #page-capture #konaCarryToday .carry-label",
+      "context": "",
+      "locations": [
+        1,
+        140
+      ],
+      "changed": []
+    },
+    {
+      "source": "typography-preview.v1.css",
+      "selector": "body .app #page-capture #konaCarryToday textarea#dayHeadline",
+      "context": "",
+      "locations": [
+        12,
+        143
+      ],
+      "changed": []
+    },
+    {
+      "source": "typography-preview.v1.css",
+      "selector": "body .app #page-capture #konaPriorityTask",
+      "context": "",
+      "locations": [
+        25,
+        160,
+        366,
+        494
+      ],
+      "changed": [
+        "gap",
+        "align-items"
+      ]
+    },
+    {
+      "source": "typography-preview.v1.css",
+      "selector": "body .app #page-capture #konaPriorityTask .pinned-item",
+      "context": "",
+      "locations": [
+        34,
+        170,
+        378
+      ],
+      "changed": [
+        "display",
+        "flex"
+      ]
+    },
+    {
+      "source": "typography-preview.v1.css",
+      "selector": "body .app #page-capture #konaPriorityTask .task-check",
+      "context": "",
+      "locations": [
+        41,
+        179,
+        383
+      ],
+      "changed": [
+        "padding"
+      ]
+    },
+    {
+      "source": "typography-preview.v1.css",
+      "selector": "body .app #page-capture #konaPriorityTask .task-check img",
+      "context": "",
+      "locations": [
+        45,
+        191
+      ],
+      "changed": []
+    },
+    {
+      "source": "typography-preview.v1.css",
+      "selector": "body .app #page-capture #konaPriorityTask .pinned-title",
+      "context": "",
+      "locations": [
+        49,
+        197
+      ],
+      "changed": []
+    },
+    {
+      "source": "typography-preview.v1.css",
+      "selector": "body .app #page-capture #konaPriorityTask .pinned-title .task-name",
+      "context": "",
+      "locations": [
+        57,
+        209
+      ],
+      "changed": []
+    },
+    {
+      "source": "typography-preview.v1.css",
+      "selector": "html[data-appearance=\"dark\"] body .app #page-capture #konaPriorityTask .pinned-title.important .task-name",
+      "context": "",
+      "locations": [
+        77,
+        523
+      ],
+      "changed": [
+        "background"
+      ]
+    },
+    {
+      "source": "scripture-memory.v1.css",
+      "selector": ".sm-foot-actions",
+      "context": "",
+      "locations": [
+        112,
+        180
+      ],
+      "changed": [
+        "display",
+        "gap"
+      ]
+    }
+  ]
+}
