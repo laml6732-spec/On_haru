@@ -2,17 +2,63 @@
 
 
 :root{
+  /* Canonical unconditional design tokens; scoped theme and component overrides remain separate. */
   --font-ui:'Pretendard','Pretendard Variable','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
-  --font-hand:'Gowun Dodum','Pretendard','Apple SD Gothic Neo',sans-serif;
-  --font-brand:'Jua','Pretendard',sans-serif;
-  /* H1 라군 & 히비스커스 (팬톤 근사값) */
-  --bg:#F0EEE9;--surface:#FFFFFF;
-  --ink:#1D2B36;--sub:#6B7680;--faint:#A6A39C;--line:#E2DED6;
-  --hero:#4DB6AC;--hero-ink:#0E3B37;
-  --pray:#D8365F;--pray-soft:#FBEBEF;
-  --devo:#00539C;--solid:#00539C;--soft:#E3F3F1;
-  --dock-h:66px;
-  font-family:var(--font-ui);color:var(--ink);background:var(--bg);font-synthesis:none;
+  --font-hand:var(--font-ui);
+  --font-brand:'Pacifico','Gaegu','Pretendard','Apple SD Gothic Neo',sans-serif;
+  --bg:#FAF7F2;
+  --surface:#FFFFFF;
+  --ink:#294651;
+  --sub:#536B5F;
+  --faint:#536B5F;
+  --line:var(--p3-line);
+  --hero:#DCEFE8;
+  --hero-ink:#1F3A2C;
+  --pray:#A83F5D;
+  --pray-soft:#FBECEF;
+  --devo:#386FA8;
+  --solid:#1F3A2C;
+  --soft:#DCE9F2;
+  --dock-h:76px;
+  --radius-s:10px;
+  --radius-m:14px;
+  --ui-text:15px;
+  --ui-min:13px;
+  --sun:#F5CB45;
+  --mustard:#D69A22;
+  --sky:#DCE9F2;
+  --wave:#6A98C6;
+  --leaf:#4A8359;
+  --deep:#1F3A2C;
+  --hibiscus:#E67A3C;
+  --p3-ink:#263D37;
+  --p3-sub:#445B51;
+  --p3-muted:#52655B;
+  --p3-line:#CBD9CE;
+  --p3-focus:#176D5C;
+  --p3-surface:#FFFEFA;
+  --font-display:'Gaegu','Pretendard','Apple SD Gothic Neo',sans-serif;
+  --type-display:24px;
+  --type-title:16px;
+  --type-body:14px;
+  --type-label:13px;
+  --type-meta:12px;
+  --type-caption:11px;
+  --kona-ink:#294651;
+  --kona-muted:#5a6f66;
+  --kona-green:#315f4f;
+  --kona-green-dark:#244d40;
+  --kona-green-wash:#eaf2eb;
+  --kona-paper:#faf8f4;
+  --kona-line:#dce6de;
+  --kona-yellow:#f8e8ae;
+  --kona-copy-size:14px;
+  --kona-meta-size:11px;
+  --kona-touch:44px;
+  --kona-accessible-muted:#586f5d;
+  --reading-size:13.5px;
+  --reading-line:1.225;
+  font-family:var(--font-ui);color:var(--ink);background:var(--bg);font-synthesis:none
 }
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;scroll-behavior:smooth}
@@ -332,24 +378,7 @@ details.more summary{color:var(--solid)}
    Design: calm editorial / crisp interactive surfaces
    Gmarket Sans only on brand; all functional logic preserved.
    ═══════════════════════════════════════════════════════ */
-:root {
-  --font-brand:'Pretendard', 'Pretendard', system-ui, sans-serif;
-  --bg:#F7F8F5;
-  --surface:#FFFFFF;
-  --ink:#20332F;
-  --sub:#6A7B75;
-  --faint:#64776D;
-  --line:#E4EAE4;
-  --hero:#DFEFE8;
-  --hero-ink:#1D6155;
-  --pray:#C65F79;
-  --pray-soft:#F9EDF0;
-  --devo:#386FA8;
-  --solid:#246C61;
-  --soft:#E6F3EE;
-  --radius-s:10px;
-  --radius-m:14px;
-}
+
 html, body{background:var(--bg);scrollbar-color:#D7E4DE transparent}
 body{font-size:calc((14px) * var(--kona-ui-scale,1));-webkit-tap-highlight-color:transparent}
 .app{padding:0 14px calc(var(--dock-h) + 34px);max-width:470px}
@@ -556,10 +585,7 @@ body{font-size:calc((14px) * var(--kona-ui-scale,1));-webkit-tap-highlight-color
 
 
 /* v6.4: three-perspective mobile UX / visual / accessibility audit */
-:root{
- --bg:#F9FAF7;--ink:#1D332D;--sub:#526A5F;--faint:#687E73;--line:#DCE5DD;
- --hero:#E0F0E9;--hero-ink:#185F50;--solid:#176D5C;--pray:#B34967;
-}
+
 .app{padding-bottom:calc(var(--dock-h) + 23px)}
 .pagehead{padding:12px 0 11px;margin-bottom:11px;background:rgba(249,250,247,.98)}
 .brand-name{font-family:'Pretendard',var(--font-ui);font-size:calc((21px) * var(--kona-ui-scale,1));letter-spacing:-.85px;color:#175A4B}
@@ -662,7 +688,7 @@ button:focus-visible,[role="button"]:focus-visible{outline:2px solid var(--solid
 
 
 /* v6.5 – proportional visual size and touch geometry, user-reviewed */
-:root{--ui-text:15px;--ui-min:13px}
+
 body{font-size:calc((15px) * var(--kona-ui-scale,1));line-height:1.45}
 /* Stronger visible controls, not merely invisible padding */
 .pagehead{padding-top:10px;padding-bottom:10px}
@@ -842,7 +868,7 @@ body{font-size:calc((15px) * var(--kona-ui-scale,1));line-height:1.45}
 #emojiModal .sheet>.row{position:sticky;bottom:0;background:var(--surface);padding-top:8px;padding-bottom:8px}#useCustomEmoji{font-size:calc((12px) * var(--kona-ui-scale,1));white-space:nowrap;min-width:64px}
 
 /* Lagoon, sand and hibiscus: compact journal theme */
-:root{--bg:#F6F1E7;--ink:#243330;--solid:#146C65;--hero-ink:#146C65;--hero:#DCEFE8;--soft:#DCEFE8;--line:#DDDCD2;--pray:#A83F5D;--pray-soft:#FBECEF;--font-brand:var(--font-ui)}
+
 .pagehead{background:rgba(246,241,231,.97)}
 .brand-name{font-family:var(--font-ui);color:var(--solid)}
 .hero{background:var(--hero);border-color:#BED8CE;color:var(--solid)}
@@ -859,7 +885,7 @@ body{font-size:calc((15px) * var(--kona-ui-scale,1));line-height:1.45}
 .daycell .rb{font-size:calc((9px) * var(--kona-ui-scale,1));flex-shrink:0}
 .daycell .caption{-webkit-line-clamp:3;font-family:var(--font-ui);font-size:calc((10.5px) * var(--kona-ui-scale,1));line-height:calc((12.5px) * var(--kona-ui-scale,1));color:#465B50}
 /* Softer lemon canvas and a quiet weekly lecture control */
-:root{--bg:#FFFBE8;--line:#E4E4D6}
+
 .pagehead{background:rgba(255,251,232,.97)}
 .week-lecture{gap:6px;padding:7px 10px;background:#FFFEF8}
 .week-lecture small{font-size:calc((10px) * var(--kona-ui-scale,1));line-height:calc((14px) * var(--kona-ui-scale,1))}
@@ -881,7 +907,7 @@ body{font-size:calc((15px) * var(--kona-ui-scale,1));line-height:1.45}
 .chart-empty{font-size:calc((12px) * var(--kona-ui-scale,1));line-height:1.5;color:var(--sub);margin:4px 0 8px}
 
 /* Cardless journal: typography, alignment and selective color carry hierarchy. */
-:root{--bg:#FAF7F2;--line:#DEDCD5;--dock-h:76px}
+
 
 .pagehead{background:var(--bg);border:0;box-shadow:none;padding:16px 0 10px;position:sticky}
 .pagehead .brand{max-width:48%;gap:4px}.brand-name{border:0;background:none;padding:0;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc((20px) * var(--kona-ui-scale,1));cursor:text}
@@ -929,7 +955,7 @@ body{font-size:calc((15px) * var(--kona-ui-scale,1));line-height:1.45}
 /* A 선택안 · 필요한 면은 남기고, 나머지는 색과 간격으로 묶습니다. */
 
 
-:root{--bg:#FAF7F2;--surface:#FFFFFF;--ink:#243330;--sub:#68766F;--faint:#8A928C;--line:#E6E1D8;--solid:#286657;--hero-ink:#286657;--soft:#E6F1EB;--font-brand:'Pretendard',var(--font-ui);--dock-h:76px}
+
 html,body{background:var(--bg)}
 .pagehead{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .brand-name{letter-spacing:-.5px;color:#20584A;font-synthesis:none}
@@ -998,7 +1024,7 @@ html,body{background:var(--bg)}
 
 
 /* Mural palette: warm off-white + sky, lagoon, palm and hibiscus accents. */
-:root{--bg:#FAF7F2;--ink:#1F3A2C;--sub:#536A5A;--faint:#7E8C80;--line:#E6E1D8;--solid:#1F3A2C;--hero-ink:#1F3A2C;--soft:#DCE9F2;--sun:#F5CB45;--mustard:#D69A22;--sky:#DCE9F2;--wave:#6A98C6;--leaf:#4A8359;--deep:#1F3A2C;--hibiscus:#E67A3C}
+
 html,body{background:#FAF7F2}
 .pagehead{background:rgba(250,247,242,.96)}
 .brand-name{font-family:var(--font-brand);color:var(--deep);text-shadow:.5px .5px 0 rgba(214,154,34,.55)}
@@ -1177,18 +1203,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
 
 /* PHASE 3: one source for shared colors, interaction states and type treatment. */
-:root{
- --p3-ink:#263D37;
- --p3-sub:#445B51;
- --p3-muted:#52655B;
- --p3-line:#CBD9CE;
- --p3-focus:#176D5C;
- --p3-surface:#FFFEFA;
- --sub:var(--p3-sub);
- --faint:var(--p3-muted);
- --line:var(--p3-line);
- --font-brand:'Pretendard','Pretendard','Apple SD Gothic Neo',system-ui,sans-serif;
-}
+
 /* Brand typography: Gmarket Sans requested for the logo, not for dense body text. */
 
 .brand-name{font-family:var(--font-brand)!important;font-weight:700;font-synthesis:weight;letter-spacing:-.7px}
@@ -1448,7 +1463,7 @@ html,body{overflow-x:clip}
 
 
 
-:root{--font-brand:Fredoka,'Pretendard',sans-serif;--font-ui:Nunito,'Pretendard',system-ui,sans-serif;--font-hand:Nunito,'Pretendard',system-ui,sans-serif}.pagehead .brand-name{font-weight:600;letter-spacing:.1px;font-synthesis:none}
+.pagehead .brand-name{font-weight:600;letter-spacing:.1px;font-synthesis:none}
 button{font-weight:600}.timeline-hours{font-family:var(--font-ui)!important;font-variant-numeric:tabular-nums}
 #brandName{font-family:var(--font-brand)!important;font-size:calc((23px) * var(--kona-ui-scale,1))!important;font-weight:600!important;letter-spacing:.1px!important;line-height:1.12!important;text-shadow:0 1px 0 #fff}
 #page-today .eventblock .eventtitle,#page-today .eventblock.short .eventtitle{font-size:calc((12px) * var(--kona-ui-scale,1))!important;font-weight:600!important;line-height:1.25!important}
@@ -1464,13 +1479,13 @@ button{font-weight:600}.timeline-hours{font-family:var(--font-ui)!important;font
 
 
 
-:root{--font-brand:'Pacifico','Gaegu','Pretendard','Apple SD Gothic Neo',sans-serif}
+
 #brandName.brand-name,.pagehead .brand-name{font-family:'Pacifico','Gaegu','Pretendard','Apple SD Gothic Neo',sans-serif!important;font-weight:400!important;font-synthesis:none;letter-spacing:0!important}
 
 
 /* typography-hierarchy */
 
-:root{--font-ui:'Pretendard','Pretendard Variable','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;--font-display:'Gaegu','Pretendard','Apple SD Gothic Neo',sans-serif;--font-hand:'Gaegu','Pretendard','Apple SD Gothic Neo',sans-serif;--font-brand:'Pacifico','Gaegu','Pretendard','Apple SD Gothic Neo',sans-serif;--type-display:24px;--type-title:16px;--type-body:14px;--type-label:13px;--type-meta:12px;--type-caption:11px}
+
 body{font-family:var(--font-ui);font-size:calc((var(--type-body)) * var(--kona-ui-scale,1));line-height:1.5}
 #pageTitle,.page-title,h1{font-family:var(--font-display);font-size:calc((var(--type-display)) * var(--kona-ui-scale,1))!important;font-weight:400!important;line-height:1.18;letter-spacing:0!important}
 .sectionhead h2,.note-title,.calendar-toolbar strong,.endday-head h2{font-family:var(--font-ui);font-size:calc((var(--type-title)) * var(--kona-ui-scale,1))!important;font-weight:700;line-height:1.35;letter-spacing:-.2px}
@@ -1517,7 +1532,7 @@ body{font-family:var(--font-ui);font-size:calc((var(--type-body)) * var(--kona-u
 /* personal-record-typography */
 
 /* Personal writing stays clear and consistent in both Korean and English. */
-:root{--font-hand:var(--font-ui)}
+
 .hand,#dayHeadline,#checkNote,#eventMemo,#lectureNote,#sessionMemo,#homeNightNote,
 .day-review-headline,.day-review-entry-text,.rec.memo,.prayer-title,.prayer-today .t,
 .prayer-add input,.weekrow .h,.pstrip .ptitle,.user-note{
@@ -2450,7 +2465,7 @@ body #page-capture #qc-v2 #qc-submit:focus-visible{outline:2px solid #315F71!imp
 #page-records .qc-record-target{background:#EAF2E9;border-radius:8px;box-shadow:0 0 0 3px #B5CEB8;scroll-margin-block:35vh}
 #page-records .qc-record-target:focus{outline:2px solid #487F6C;outline-offset:3px}
 
-:root{--ink:#294651;--sub:#536B5F;--faint:#536B5F}
+
 .app{color:#294651}
 input[type="text"],input[type="search"],input[type="email"],input[type="tel"],input[type="url"],input[type="password"],input:not([type]),textarea{font-family:'Pretendard',var(--font-ui),sans-serif!important;font-size:calc((var(--reading-size,13.5px)) * var(--kona-ui-scale,1))!important;color:#294651}
 input::placeholder,textarea::placeholder{color:#64776D;opacity:1}
@@ -2656,16 +2671,7 @@ body #page-capture #qc-state-group.has-feedback #qc-state{display:inline!importa
 /* KONA DAYS & MOMENTS — coherent editorial layout, 2026-10-27.
    Source: UI-only refinements. Keep legacy IDs, data attributes, storage and handlers intact.
    13.5px minimum for editable prose; 44px interactive targets where practical. */
-:root {
-  --kona-ink:#294651;
-  --kona-muted:#5a6f66;
-  --kona-green:#315f4f;
-  --kona-green-dark:#244d40;
-  --kona-green-wash:#eaf2eb;
-  --kona-paper:#faf8f4;
-  --kona-line:#dce6de;
-  --kona-yellow:#f8e8ae;
-}
+
 html{scroll-padding-bottom:94px}
 body{background:var(--kona-paper)!important;color:var(--kona-ink)!important}
 .app{padding-left:14px!important;padding-right:14px!important;padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
@@ -3314,7 +3320,7 @@ body #archive-search-results .archive-search-preview{font-size:calc((14px) * var
 body #archive-search-results .archive-search-meta{font-size:calc((11px) * var(--kona-ui-scale,1))!important;line-height:1.6!important;color:#607765!important;overflow-wrap:anywhere}
 body #archive-search-status{font-size:calc((11px) * var(--kona-ui-scale,1))!important;color:#607765!important}
 /* Audit 7: small visual symbols, generous non-overlapping hit areas. */
-:root{--kona-copy-size:14px;--kona-meta-size:11px;--kona-touch:44px;--kona-accessible-muted:#586f5d}
+
 body .kona-tag-chip,body #page-capture .kona-tag-chip,body .kona-event-note-tags .kona-tag-chip,body .kona-note-metadata .kona-tag-chip{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;flex:0 0 44px!important;padding:8px!important}
 body .kona-tag-chip .kona-tag-symbol{width:28px!important;height:28px!important;min-width:28px!important;font-size:calc((18px) * var(--kona-ui-scale,1))!important}
 body #page-capture .kona-note-tag-chips{gap:0!important}
@@ -3759,7 +3765,7 @@ body .app #page-records #new-reflect-page .review-v3-section .rv-linked-group h5
 
 body .app #page-records :is(#new-reflect-page,#archive-search-results) .review-has-emoji .rv-note-preview{min-height:16.5px!important}
 /* Display preferences and restrained dark palette. */
-:root{--reading-size:13.5px;--reading-line:1.225}
+
 body .app .app-settings-shortcut{display:inline-flex!important;align-items:center;justify-content:center;width:44px!important;height:44px!important;min-width:44px;border:1px solid #dce5df!important;border-radius:12px!important;background:#edf2ec!important;color:#385c4e!important;padding:10px!important}
 body .app #kx-settings .display-settings{margin:12px 0 20px;padding:0;border-bottom:1px solid #dce5df}body .app #kx-settings .display-settings h2{font-size:calc((18px) * var(--kona-ui-scale,1));font-weight:600;margin:0 0 6px}body .app #kx-settings .display-settings-hint{font-size:calc((12px) * var(--kona-ui-scale,1));color:#607267;line-height:1.5;margin:0 0 12px}body .app #kx-settings .display-setting-row{display:flex!important;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;margin:0;border-bottom:1px solid #e3e9e3;font-size:calc((13px) * var(--kona-ui-scale,1))}body .app #kx-settings .display-setting-row>span{flex:1;min-width:0}body .app #kx-settings .display-setting-row small{display:block;font-size:calc((11px) * var(--kona-ui-scale,1));line-height:1.4;color:#607267;margin-top:4px}body .app #kx-settings .display-setting-row select{width:145px;max-width:48%;min-height:44px;border:1px solid #cbd8cf;border-radius:8px;background:#fffefb;padding:6px 8px;font-size:calc((12px) * var(--kona-ui-scale,1));color:#315c50}body .app #kx-settings .display-setting-row input{width:24px;height:24px;min-height:0!important;accent-color:#315c50}body .app #kx-settings .display-reading-preview{white-space:pre-wrap;margin:16px 0;padding:12px;background:#eef3ee;border-radius:8px;font-size:calc((var(--reading-size)) * var(--kona-ui-scale,1));line-height:var(--reading-line)}body .app #kx-settings .display-settings-reset{min-height:44px;border:1px solid #cbd8cf;border-radius:8px;background:transparent;padding:8px 12px;font-size:calc((12px) * var(--kona-ui-scale,1))}body .app #kx-settings .display-settings-status{min-height:16px;font-size:calc((11px) * var(--kona-ui-scale,1));color:#607267}
 html body .app #page-records :is(#new-reflect-page,#archive-search-results) .review-record :is(.rv-note-preview,.rv-user-note-title),html body .app #page-records #new-reflect-page .rv-entry-body .rv-note-preview,html body .app #page-records #new-reflect-page .rv-journal-main textarea,html body .app :is(#qc-text,#qc-note-title,#checkNote,#timerNote,#sessionMemo,.capture-recent-title,.capture-recent-body),html body #sessionMemo,html body .app #page-records .review-record :is(input,textarea){font-size:calc((var(--reading-size)) * var(--kona-ui-scale,1))!important;line-height:var(--reading-line)!important}
