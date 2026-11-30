@@ -1,0 +1,45 @@
+{
+  "ref": "4c0777769dfa6764333e32aa8acaa4cc0eb68457",
+  "result": [
+    {
+      "source": "runtime/daypart-theme.v1.js",
+      "styleAccess": 0,
+      "setProperty": 0,
+      "styleAttr": 0,
+      "styleElement": 0,
+      "cssText": 0
+    },
+    {
+      "source": "runtime/install-metrics.v1.js",
+      "styleAccess": 0,
+      "setProperty": 0,
+      "styleAttr": 0,
+      "styleElement": 0,
+      "cssText": 0
+    },
+    {
+      "source": "runtime/morning-prayer-rotation.v1.js",
+      "styleAccess": 0,
+      "setProperty": 0,
+      "styleAttr": 0,
+      "styleElement": 0,
+      "cssText": 0
+    },
+    {
+      "source": "runtime/legacy-controllers.9a6fbb5e22cc.js",
+      "styleAccess": 55,
+      "setProperty": 18,
+      "styleAttr": 0,
+      "styleElement": 0,
+      "cssText": 6
+    },
+    {
+      "source": "runtime/prayer-linked.v1.js",
+      "styleAccess": 0,
+      "setProperty": 0,
+      "styleAttr": 0,
+      "styleElement": 0,
+      "cssText": 0
+    }
+  ]
+}
