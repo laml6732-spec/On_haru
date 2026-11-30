@@ -16,7 +16,11 @@ const widths=process.env.ONHARU_WIDTH?[Number(process.env.ONHARU_WIDTH)]:[320,36
 await fs.mkdir(dir,{recursive:true});
 if(paired)for(const side of Object.keys(extraResults))await fs.mkdir(output+'/'+side,{recursive:true});
 const executablePath=[process.env.CHROME_PATH,chromium.executablePath(),'/usr/bin/google-chrome','/usr/bin/chromium'].find(p=>p&&existsSync(p));
-const browser=await chromium.launch({headless:true,executablePath,args:['--no-sandbox','--disable-dev-shm-usage']});
+// Give every comparison side the same raster path without reusing pixels
+// retained from an earlier paint. Keep the exact screenshot comparisons.
+const args=['--no-sandbox','--disable-dev-shm-usage','--disable-partial-raster'];
+const browser=await chromium.launch({headless:true,executablePath,args});
+console.log(JSON.stringify({chromium:browser.version(),args}));
 const targets={
  capture:['#konaCarryToday','#qc-v2','#qc-note-title','#qc-text','.kona-capture-tag-row','.kona-tag-tray-toggle','#sm-write-cue','.capture-tasks','.capture-recent','.capture-recent-note'],
  today:['#page-today','#quickAddEvent','#quickAddTask','#pinRow','#kx-summary'],
