@@ -115,7 +115,15 @@ try{
  async function captureState(tab){
   await capture(tab);
   if(!paired)return;
-  const matches=[...sheets.values()].filter(h=>{try{return new URL(h.sourceURL).pathname.endsWith('/app.7cb1b71d4eb6.css')}catch{return false}});
+  // CDP can retain more than one registration for a URL. Resolve the owner
+  // of the live stylesheet link in this document before editing any sheet.
+  const {root:{nodeId:documentId}}=await cdp.send('DOM.getDocument',{depth:0});
+  const {nodeIds:owners}=await cdp.send('DOM.querySelectorAll',{
+   nodeId:documentId,selector:'link[rel="stylesheet"][href*="app.7cb1b71d4eb6.css"]'
+  });
+  if(owners.length!==1)throw Error('Expected exactly one main stylesheet link; got '+owners.length);
+  const {node:{backendNodeId}}=await cdp.send('DOM.describeNode',{nodeId:owners[0]});
+  const matches=[...sheets.values()].filter(h=>h.ownerNode===backendNodeId&&!h.disabled&&!h.loadingFailed);
   if(matches.length!==1)throw Error('Expected exactly one live main stylesheet; got '+matches.length);
   const styleSheetId=matches[0].styleSheetId;
   const readText=async()=>(await cdp.send('CSS.getStyleSheetText',{styleSheetId})).text;
