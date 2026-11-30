@@ -5376,6 +5376,7 @@ body .app #page-checkin #checkFeelingSummary[hidden]{display:none!important}
 
 /* The category editor shares the existing settings panel and form controls. */
 .schedule-category-editor{margin-top:10px}
+.schedule-category-editor:not([open]) > :not(summary){display:none}
 .settings-panel-body:has(.schedule-category-editor[open]) .settings-apply-actions{position:static}
 .schedule-category-editor summary,#allScheduleCategories summary{cursor:pointer;padding:8px 0;overflow-wrap:anywhere}
 .schedule-category-list,.schedule-category-row{display:grid;gap:8px;margin-top:8px}
