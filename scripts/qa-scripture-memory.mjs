@@ -51,6 +51,7 @@ async function sample(width,theme){
    check('Direct-reading text hidden while collapsed',!(await page.locator('.sm-direct-body').isVisible()));
    await disclosure.locator('summary').click();
    check('Direct-reading expands on tap',await disclosure.evaluate(x=>x.open));
+   await disclosure.getByText('Hide Korean reading aid',{exact:true}).waitFor();
    check('Expanded label offers collapse',(await disclosure.locator('summary').innerText()).includes('Hide Korean reading aid'));
    check('Direct-reading shows two corresponding verses',await page.locator('.sm-direct-verse').count()===2);
    check('Direct-reading text visible',await page.locator('.sm-direct-body').isVisible());
