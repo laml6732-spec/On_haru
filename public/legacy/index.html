@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" style="--dock-h: 76px; --review-header-height: 50px;"><head><meta name="kona-release" content="scheduledate1"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>try{const p=JSON.parse(localStorage.getItem('kona.legacy.v1.kona.display.v1')||'{}'),d=p.theme==='dark'||p.theme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.style.setProperty('--kona-ui-scale',String((['13.5','15','17','19'].includes(p.size)?Number(p.size):13.5)/13.5));document.documentElement.dataset.uiEnlarged=String(!!p.size&&p.size!=='13.5');document.documentElement.dataset.appearance=d?'dark':'light';document.documentElement.style.colorScheme=d?'dark':'light'}catch{}</script><meta name="theme-color" content="#F9FAF7">
+<!DOCTYPE html><html lang="en" style="--dock-h: 76px; --review-header-height: 50px;"><head><meta name="kona-release" content="scheduleheader2"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>try{const p=JSON.parse(localStorage.getItem('kona.legacy.v1.kona.display.v1')||'{}'),d=p.theme==='dark'||p.theme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.style.setProperty('--kona-ui-scale',String((['13.5','15','17','19'].includes(p.size)?Number(p.size):13.5)/13.5));document.documentElement.dataset.uiEnlarged=String(!!p.size&&p.size!=='13.5');document.documentElement.dataset.appearance=d?'dark':'light';document.documentElement.style.colorScheme=d?'dark':'light'}catch{}</script><meta name="theme-color" content="#F9FAF7">
 <style id="onharu-launch-edge-fix">
 /* True-alpha watercolor launch image; do not blend or mask its transparent edges. */
 #launchScreen{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;isolation:isolate;background:var(--onharu-launch-bg,#FDFDFB)!important;overflow:hidden}
@@ -49,7 +49,7 @@ html[data-onharu-daypart="night"]{--onharu-launch-bg:radial-gradient(ellipse at 
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&amp;family=Fredoka:wght@600&amp;family=Gaegu&amp;family=Manrope:wght@300&amp;family=Nunito:wght@400;600;700&amp;family=Pacifico&amp;display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-<link rel="stylesheet" href="./app.7cb1b71d4eb6.css?rev=scheduledate1">
+<link rel="stylesheet" href="./app.7cb1b71d4eb6.css?rev=scheduleheader2">
 <style id="onharu-capture-sheep-visibility">
 /* Keep the original listening sheep artwork while giving it legibility at emoji size.
    This affects only its Capture tag. Selection remains a single green ring. */
@@ -720,12 +720,12 @@ body .app #page-records #archive-search-results .archive-record-schedule-title +
 
 <div class="app">
  <header class="pagehead">
-  <div class="brand"><button id="brandName" class="brand-name" aria-label="Edit app name" title="Edit app name">On_HARU</button><svg class="island-mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="29" cy="12" r="7" fill="#F5CB45"></circle><path d="M20 35Q23 23 16 12" fill="none" stroke="#1F3A2C" stroke-width="2.5"></path><path d="M16 12Q3 6 2 19Q9 13 16 12M16 12Q22 0 31 7Q22 7 16 12" fill="#1F3A2C"></path><path d="M16 12Q29 10 35 22Q26 16 16 12M16 12Q10 0 5 5Q11 7 16 12" fill="#4A8359"></path></svg></div>
+  <div class="brand"><button id="brandName" class="brand-name" aria-label="Edit app name" title="Edit app name"><img class="brand-mark" src="./assets/onharu-concept-c.png" width="384" height="206" alt=""><span id="brandLabel" hidden>On_HARU</span></button></div>
   <div class="headright">
    <button id="zoneChip" class="zonechip" type="button" aria-label="Current time. Double-tap to change country and time zone." title="Hawaii, USA · Double-tap to change country">8:17 PM</button>
    <div class="datecontrol" aria-label="Date">
     <span id="relativeDay" class="relative-day" aria-live="off">Today</span>
-    <label class="datebox"><span id="dateLabel">Sat, Oct 24</span><input type="date" id="datePicker" aria-label="Choose date"></label>
+    <label class="datebox"><span id="dateLabel"><span id="dateWeekday">Sat </span><span id="dateNumeric">10/24</span></span><input type="date" id="datePicker" aria-label="Choose date"></label>
     <button id="prevDay" aria-label="Go to previous day">‹</button>
     <button id="nextDay" aria-label="Go to next day">›</button>
     <button id="todayChip" class="todaychip hidden" aria-label="Return to today">Today</button>
@@ -981,7 +981,7 @@ body .app #page-records #archive-search-results .archive-record-schedule-title +
 
 
 
-<link rel="stylesheet" href="./scripture-memory.v1.css?rev=scripturelicensed20261122b"><link rel="stylesheet" href="./prayer-linked.v1.css?rev=prayerrecords20261123a"><link rel="stylesheet" href="./plan-manage-compact.v1.css?rev=reflection-ko-nav-clean20261115a"><link rel="stylesheet" href="./checkin-auto-midday.v1.css?rev=autoclassmidday20261115b"><link rel="stylesheet" href="./morning-prayer-anchor.v1.css?rev=anchorread20261125a"><link rel="stylesheet" href="./ios-keyboard.v1.css?rev=captureios20261122a"><script src="./runtime/morning-prayer-rotation.v1.js?rev=inkAssetsEye20261122b"></script><script src="./runtime/schedule-categories.v1.js?rev=schedulecategories1"></script><script src="./runtime/legacy-controllers.9a6fbb5e22cc.js?rev=schedulecategories1"></script><script src="./runtime/prayer-linked.v1.js?rev=morningguide20261123a"></script><script src="./runtime/plan-manage-compact.v1.js?rev=reflection-ko-plan-only20261115b"></script><script src="./runtime/settings.58b48f87b05a.js?rev=schedulecategories1"></script><script src="./runtime/scripture-memory.v1.js?rev=nltread10020261125a"></script><script src="./runtime/ios-keyboard.v1.js?rev=captureios20261122a" defer></script>
+<link rel="stylesheet" href="./scripture-memory.v1.css?rev=scripturelicensed20261122b"><link rel="stylesheet" href="./prayer-linked.v1.css?rev=prayerrecords20261123a"><link rel="stylesheet" href="./plan-manage-compact.v1.css?rev=reflection-ko-nav-clean20261115a"><link rel="stylesheet" href="./checkin-auto-midday.v1.css?rev=autoclassmidday20261115b"><link rel="stylesheet" href="./morning-prayer-anchor.v1.css?rev=anchorread20261125a"><link rel="stylesheet" href="./ios-keyboard.v1.css?rev=captureios20261122a"><script src="./runtime/morning-prayer-rotation.v1.js?rev=inkAssetsEye20261122b"></script><script src="./runtime/schedule-categories.v1.js?rev=schedulecategories1"></script><script src="./runtime/legacy-controllers.9a6fbb5e22cc.js?rev=scheduleheader2"></script><script src="./runtime/prayer-linked.v1.js?rev=morningguide20261123a"></script><script src="./runtime/plan-manage-compact.v1.js?rev=reflection-ko-plan-only20261115b"></script><script src="./runtime/settings.58b48f87b05a.js?rev=schedulecategories1"></script><script src="./runtime/scripture-memory.v1.js?rev=nltread10020261125a"></script><script src="./runtime/ios-keyboard.v1.js?rev=captureios20261122a" defer></script>
 <!-- Cloudflare Web Analytics: On_HARU workers.dev -->
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"f9b29e261a624202a5e611671cd6e2b9"}'></script>
 <link rel="stylesheet" href="./dark-appearance.v1.css?rev=tutorialwrite20261124c">

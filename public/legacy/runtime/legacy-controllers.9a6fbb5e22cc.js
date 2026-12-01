@@ -604,9 +604,9 @@ function render(){
   renderDock();renderFooter();syncFocusLayout();
 }
 function renderHeader(){
-  const brand=(db.settings.brandName&&db.settings.brandName!=='Kona DTS'?db.settings.brandName:'On_HARU');$('brandName').textContent=brand;document.title=brand;
+  const brand=(db.settings.brandName&&db.settings.brandName!=='Kona DTS'?db.settings.brandName:'On_HARU');$('brandLabel').textContent=brand;$('brandLabel').hidden=brand==='On_HARU';document.title=brand;
   const isToday=date===nowLocal(),z=zoneInfo();
-  $('pageTitle').textContent=page==='schedule'?(scheduleSub==='events'?KonaI18n.t("일정 관리"):KonaI18n.t("할 일 관리")):PAGE_TITLE[page];$('dateLabel').textContent=KDAY[weekday(date)]+' '+String(Number(date.slice(5,7)))+'/'+String(Number(date.slice(8,10)));$('dateLabel').title=fmt(date);$('datePicker').value=date;const relativeDay=date===nowLocal()?KonaI18n.t("Today"):date===dayAdd(nowLocal(),1)?KonaI18n.t("Tomorrow"):'';$('relativeDay').textContent=relativeDay;$('relativeDay').classList.toggle('is-empty',!relativeDay);
+  $('pageTitle').textContent=page==='schedule'?(scheduleSub==='events'?KonaI18n.t("일정 관리"):KonaI18n.t("할 일 관리")):PAGE_TITLE[page];$('dateWeekday').textContent=KDAY[weekday(date)]+' ';$('dateNumeric').textContent=String(Number(date.slice(5,7)))+'/'+String(Number(date.slice(8,10)));$('dateLabel').title=fmt(date);$('datePicker').value=date;const relativeDay=date===nowLocal()?KonaI18n.t("Today"):date===dayAdd(nowLocal(),1)?KonaI18n.t("Tomorrow"):'';$('relativeDay').textContent=relativeDay;$('relativeDay').classList.toggle('is-empty',!relativeDay);
   $('zoneChip').textContent=new Intl.DateTimeFormat(KonaI18n.dateLocale,{timeZone:z.id,hour:'numeric',minute:'2-digit',hour12:true}).format(new Date());
    $('zoneChip').title=KonaI18n.format("⟪0⟫ · Double-tap to change country",[z.label],true);$('todayChip').classList.toggle('hidden',isToday);
 }
