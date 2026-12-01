@@ -801,7 +801,8 @@ body .app #page-records #new-reflect-page .rv-seven-arrow:disabled{
 }
 body .app #page-records #new-reflect-page .rv-seven-strip{
   display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;
-  width:var(--review-calendar-width);max-width:none;
+  /* Use the same border-box width as the toolbar, including at 320px. */
+  box-sizing:border-box;width:var(--review-calendar-width)!important;max-width:none!important;
   position:relative;left:50%;transform:translateX(-50%);
   touch-action:pan-y;user-select:none;-webkit-user-select:none;
 }
@@ -902,7 +903,7 @@ body .app #page-records #new-reflect-page .rv-weekly-inline-followup{
 body .app #page-records #new-reflect-page .rv-seven-toolbar{
  display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
  align-items:center!important;gap:3px!important;
- width:var(--review-calendar-width)!important;max-width:none!important;
+ box-sizing:border-box;width:var(--review-calendar-width)!important;max-width:none!important;
  min-width:0!important;min-height:44px!important;
  margin:0 0 3px!important;
  position:relative;left:50%;transform:translateX(-50%);
