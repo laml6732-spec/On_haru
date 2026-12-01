@@ -207,13 +207,15 @@ for(const width of widths)for(const theme of ['light','dark'])for(const language
  };
  try{
   await page.clock.setFixedTime(new Date('2026-11-25T09:30:00-10:00'));
-  await page.goto(base,{waitUntil:'domcontentloaded'});
-  await page.waitForSelector('.tabs [data-page="capture"]');
-  await page.evaluate(()=>document.getElementById('launchScreen')?.remove());
+  // Wait for the real launch/onboarding lifecycle; no removal of DOM nodes during startup.
+  await page.goto(base,{waitUntil:'load'});
+  await page.locator('#launchScreen').waitFor({state:'hidden',timeout:15000});
   const languageButton=page.locator(language==='ko'?'#tutorialChooseKo':'#tutorialChooseEn');
-  if(await visible(languageButton))await languageButton.click();
-  if(await visible(page.locator('#welcomeSkip')))await page.locator('#welcomeSkip').click();
-  await page.evaluate(()=>document.getElementById('launchScreen')?.remove());
+  await languageButton.waitFor({state:'visible',timeout:15000});
+  await languageButton.click({timeout:15000});
+  await page.locator('#welcomeSkip').waitFor({state:'visible',timeout:15000});
+  await page.locator('#welcomeSkip').click({timeout:15000});
+  await page.locator('#tutorialModal').waitFor({state:'hidden',timeout:15000});
   const appearance=await page.evaluate(()=>({theme:document.documentElement.dataset.appearance,lang:document.documentElement.lang,scale:Number(getComputedStyle(document.documentElement).getPropertyValue('--kona-ui-scale'))}));
   pass(row,'actual theme/language/text scale',appearance.theme===theme&&appearance.lang.toLowerCase().startsWith(language)&&Math.abs(appearance.scale-Number(size)/13.5)<.01,appearance);
 
