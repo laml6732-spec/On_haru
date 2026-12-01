@@ -107,6 +107,25 @@ for(const width of [320,390,1024])for(const theme of ['light','dark']){
      }
     }
    }
+   if(scopeSelector==='#page-focus'){
+    const presets=[...root.querySelectorAll('#focusDurations button[data-time]')].filter(on);
+    for(const preset of presets){
+     measure('Focus preset width',box(preset).width,44);
+     measure('Focus preset height',box(preset).height,44);
+    }
+   }
+   if(scopeSelector==='#page-records'){
+    const strip=root.querySelector('.rv-seven-strip'),toolbar=root.querySelector('.rv-seven-toolbar');
+    if(on(strip)&&on(toolbar)){
+     measure('Review calendar left',box(strip).left,box(toolbar).left);
+     measure('Review calendar right',box(strip).right,box(toolbar).right);
+     const days=[...strip.querySelectorAll('.rv-seven-day')].filter(on);
+     for(const day of days){
+      measure('Review equal date width',box(day).width,box(days[0]).width);
+      measure('Review equal date center',box(day).cy,box(days[0]).cy);
+     }
+    }
+   }
    const short=rects.filter(x=>x.rect.height<32).map(z=>({id:z.id,name:z.name,height:Math.round(z.rect.height)}));
    return{viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,clipped,overlaps,groups,iconsMisaligned:icons,smallTargets:short.slice(0,25),count:rects.length,
      scope:scopeSelector,rootBox:root?box(root):null,keylines};
