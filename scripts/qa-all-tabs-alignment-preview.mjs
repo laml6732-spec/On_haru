@@ -208,6 +208,7 @@ for(const width of [320,390,1024])for(const theme of ['light','dark']){
   if(await visible(page.locator('#page-today #pinRow .task-fold'))){
    await attempt(row,'create isolated task',async()=>{
     await page.locator('#page-today #pinRow .task-overview-actions .task-overview-action').first().click();
+    await state('plan-task-form-open','#taskFormModal');
     await page.locator('#taskTitle').fill('QA task with a longer description to examine alignment');
     await page.locator('#taskImportant').check();
     await page.locator('#taskSave').click();
