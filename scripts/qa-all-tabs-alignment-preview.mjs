@@ -180,19 +180,22 @@ for(const width of widths)for(const theme of ['light','dark'])for(const language
   const record={name,stats};row.states.push(record);
   const safe=name.replace(/[^a-z0-9-]/gi,'_');
   if(screenshots)await page.screenshot({path:dir+'/'+row.key+'-'+safe+'.png',animations:'disabled',caret:'hide',fullPage:true});
-  pass(row,name+' horizontal overflow',stats.scrollWidth<=stats.viewport+2,{width:stats.viewport,scrollWidth:stats.scrollWidth});
+  pass(row,name+' horizontal overflow',stats.scrollWidth<=stats.viewport,{width:stats.viewport,scrollWidth:stats.scrollWidth});
   // A visible control must fit the viewport. Exclude offscreen descendants of temporarily inactive modal panels.
   pass(row,name+' controls within viewport',stats.clipped.length===0,stats.clipped);
   pass(row,name+' no overlapping distinct controls',stats.overlaps.length===0,stats.overlaps.slice(0,8));
   const stable=stats.groups.filter(g=>['dock','checkin-phases','focus-kind','schedule-subtabs','review-tabs','plan-task-actions'].includes(g.key));
+  // A documented responsive wrap is valid; compare peers on each visual row.
+  const sameRow=stable.flatMap(g=>{if(!['plan-task-actions'].includes(g.key))return [g];const rows=[];for(const b of g.buttons){const r=rows.find(r=>Math.abs(r[0].cy-b.cy)<=2);if(r)r.push(b);else rows.push([b]);}return rows.map(r=>({key:g.key,centerDelta:Math.max(...r.map(b=>b.cy))-Math.min(...r.map(b=>b.cy)),heightDelta:Math.max(...r.map(b=>b.height))-Math.min(...r.map(b=>b.height))}));});
   pass(row,name+' segmented button center/height alignment',
-       stable.every(g=>g.centerDelta<=2&&g.heightDelta<=1),
-       stable.map(g=>({key:g.key,centerDelta:g.centerDelta,heightDelta:g.heightDelta})));
+       sameRow.every(g=>g.centerDelta<=2&&g.heightDelta<=1),
+       sameRow.map(g=>({key:g.key,centerDelta:g.centerDelta,heightDelta:g.heightDelta})));
   pass(row,name+' icon-only buttons centered',stats.iconsMisaligned.length===0,stats.iconsMisaligned);
   if(stats.keylines.length)pass(row,name+' content keylines within 1 CSS px (header centering/row 2 px)',stats.keylines.every(k=>Number.isFinite(k.delta)&&k.delta<=(k.name==='Header date group center'||k.name==='Header one row center'?2:1)),stats.keylines);
   const required={
     'header-today':['Header one row center','Header touch width','Header touch height','Header previous/date order','Header date/next order','Header date text overflow','Header date group center'],
     'capture-closed':['Capture card left','Capture card right','Capture card inner left'],
+    'plan-closed':['Plan column divider','Plan time keyline','Plan event keyline','Plan note keyline'],
     'focus-closed':['Focus preset width','Focus preset height'],
     'review-daily':['Review calendar left','Review calendar right','Review equal date width','Review equal date center'],
     'settings-open':['Settings select minimum height'],
@@ -206,6 +209,7 @@ for(const width of widths)for(const theme of ['light','dark'])for(const language
   await page.clock.setFixedTime(new Date('2026-11-25T09:30:00-10:00'));
   await page.goto(base,{waitUntil:'domcontentloaded'});
   await page.waitForSelector('.tabs [data-page="capture"]');
+  await page.evaluate(()=>document.getElementById('launchScreen')?.remove());
   const languageButton=page.locator(language==='ko'?'#tutorialChooseKo':'#tutorialChooseEn');
   if(await visible(languageButton))await languageButton.click();
   if(await visible(page.locator('#welcomeSkip')))await page.locator('#welcomeSkip').click();
