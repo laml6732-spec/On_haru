@@ -9,7 +9,7 @@ const withFonts=process.env.ONHARU_TEST_WEBFONTS==='1';
 const fontHosts=['fonts.googleapis.com','fonts.gstatic.com','cdn.jsdelivr.net'];
 const configurations=[
  [320,'ko','dark','13.5'],[320,'en','light','19'],
- [390,'en','dark','13.5'],[430,'ko','light','19'],
+ [390,'en','dark','13.5'],[390,'en','light','19'],[430,'ko','light','19'],
  [768,'en','dark','19'],[1024,'en','light','13.5'],
 ];
 try{
@@ -46,18 +46,32 @@ try{
    async function verifyHeader(expected){
     assert.equal(await page.locator('#datePicker').inputValue(),expected);
     const failures=await page.evaluate(()=>{
-     const boxes=['#brandName','#dateLabel','#prevDay','#nextDay','#todayChip','.app-settings-shortcut'].flatMap(selector=>{
+     const boxes=['#brandName','#relativeDay','#dateLabel','#prevDay','#nextDay','#todayChip','.app-settings-shortcut'].flatMap(selector=>{
       const element=document.querySelector(selector),rect=element.getBoundingClientRect();
-      return rect.width&&rect.height?[{selector,rect,element}]:[];
+      const visible=rect.width>1&&rect.height>1&&getComputedStyle(element).visibility==='visible';
+      return visible?[{selector,rect,element}]:[];
      });
      const issues=[];
+     const row=boxes.find(box=>box.selector==='#prevDay').rect;
+     const centerY=(row.top+row.bottom)/2;
+     const mark=document.querySelector('.brand-mark');
+     if(!mark?.complete||mark.naturalWidth!==180||mark.getBoundingClientRect().width<30)issues.push('Brand mark missing');
      for(const {selector,rect,element} of boxes){
+      if(Math.abs((rect.top+rect.bottom)/2-centerY)>2)issues.push(selector+' is on a different row');
       if(rect.left<0||rect.right>innerWidth+.1)issues.push(selector+' clipped');
-      if(!['#prevDay','#nextDay'].includes(selector))continue;
+      if(!['#prevDay','#nextDay','.app-settings-shortcut'].includes(selector))continue;
       if(rect.width<44||rect.height<44)issues.push(selector+' below 44px');
       for(const x of [rect.left+4,(rect.left+rect.right)/2,rect.right-4]){
        if(!element.contains(document.elementFromPoint(x,(rect.top+rect.bottom)/2)))issues.push(selector+' occluded');
       }
+     }
+     const today=boxes.find(box=>box.selector==='#todayChip');
+     if(today){
+      const labelRange=document.createRange();
+      labelRange.selectNodeContents(today.element);
+      const textBox=labelRange.getBoundingClientRect();
+      if(labelRange.getClientRects().length!==1)issues.push('Today label wraps');
+      if(textBox.left<today.rect.left||textBox.right>today.rect.right)issues.push('Today label clipped');
      }
      const label=document.querySelector('#dateLabel');
      if(label.scrollWidth>label.clientWidth+1)issues.push('Date label clipped');
@@ -82,8 +96,28 @@ try{
    await verifyHeader('2026-11-26');
    await page.locator('#todayChip').click();
    await verifyHeader('2026-11-25');
+   if(width===320&&language==='en'){
+    for(const tab of ['capture','records','today']){
+     await page.locator(`.tabs [data-page=${tab}]`).click();
+     await verifyHeader('2026-11-25');
+    }
+   }
+   if(width===390&&theme==='dark'){
+    await page.locator('#brandName').click();
+    await page.locator('#brandInput').fill('My renamed app');
+    await page.locator('#brandForm button[type=submit]').click();
+    assert.equal(await page.locator('#brandLabel').textContent(),'My renamed app');
+    await page.reload();
+    await page.locator('#launchScreen').waitFor({state:'hidden'});
+    assert.equal(await page.locator('#brandLabel').textContent(),'My renamed app');
+    await verifyHeader('2026-11-25');
+   }
+   if(process.env.ONHARU_HEADER_SCREENSHOTS){
+    await page.locator('#nextDay').click();
+    await page.locator('header.pagehead').screenshot({path:`${process.env.ONHARU_HEADER_SCREENSHOTS}/${width}-${language}-${theme}-${size}.png`});
+   }
    assert.deepEqual(errors,[]);
-   console.log(`PASS ${width}px ${language} ${theme} ${size} · target, overlap, previous/next/today, keyboard`);
+   console.log(`PASS ${width}px ${language} ${theme} ${size} · single row, brand mark, targets, previous/next/today, keyboard`);
   }finally{await context.close();}
  }
 }finally{await browser.close();}
