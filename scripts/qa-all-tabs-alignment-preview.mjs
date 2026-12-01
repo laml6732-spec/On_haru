@@ -81,9 +81,35 @@ for(const width of [320,390,1024])for(const theme of ['light','dark']){
      if(!art || (el.textContent||'').trim().length>0 || children.length>2)continue;
      const ib=box(art);let offset=Math.abs(rect.cy-ib.cy);if(offset>5)icons.push({id,name,offset:Math.round(offset*10)/10});
    }
+   // Check content keylines separately from button centers and viewport bounds.
+   const keylines=[];
+   const measure=(name,a,b)=>keylines.push({name,delta:Math.abs(a-b)});
+   const contentLeft=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.left+parseFloat(s.borderLeftWidth)+parseFloat(s.paddingLeft)};
+   if(scopeSelector==='#page-capture'){
+    const anchor=root.querySelector('#konaCarryToday'),composer=root.querySelector('#qc-v2');
+    if(on(anchor)&&on(composer)){
+     measure('Capture card left',box(anchor).left,box(composer).left);
+     measure('Capture card right',box(anchor).right,box(composer).right);
+     measure('Capture card inner left',contentLeft(anchor),contentLeft(composer));
+    }
+   }
+   if(scopeSelector==='#page-today'){
+    const lane=root.querySelector('#kx-summary .kona-rich-lane');
+    if(on(lane)){
+     const [schedule,notes]=lane.children;
+     for(const row of root.querySelectorAll('#kx-summary .kona-rich-row')){
+      const time=row.querySelector('.kona-row-time'),event=row.querySelector('.kona-rich-event'),note=row.querySelector('.kona-rich-note');
+      if(!on(row)||!on(time)||!on(event)||!on(note))continue;
+      measure('Plan column divider',box(notes).left,box(note).left);
+      measure('Plan time keyline',contentLeft(schedule),contentLeft(time));
+      measure('Plan event keyline',contentLeft(schedule),contentLeft(event));
+      measure('Plan note keyline',contentLeft(notes),contentLeft(note));
+     }
+    }
+   }
    const short=rects.filter(x=>x.rect.height<32).map(z=>({id:z.id,name:z.name,height:Math.round(z.rect.height)}));
    return{viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,clipped,overlaps,groups,iconsMisaligned:icons,smallTargets:short.slice(0,25),count:rects.length,
-     scope:scopeSelector,rootBox:root?box(root):null};
+     scope:scopeSelector,rootBox:root?box(root):null,keylines};
   },{scopeSelector,groupSelectors});
   const record={name,stats};row.states.push(record);
   const safe=name.replace(/[^a-z0-9-]/gi,'_');
@@ -97,6 +123,7 @@ for(const width of [320,390,1024])for(const theme of ['light','dark']){
        stable.every(g=>g.centerDelta<=3&&g.heightDelta<=3),
        stable.map(g=>({key:g.key,centerDelta:g.centerDelta,heightDelta:g.heightDelta})));
   pass(row,name+' icon-only buttons centered',stats.iconsMisaligned.length===0,stats.iconsMisaligned);
+  if(stats.keylines.length)pass(row,name+' content keylines within 1 CSS px',stats.keylines.every(k=>k.delta<=1),stats.keylines);
   console.log('ALIGN_STATE',row.key,name,JSON.stringify({buttons:stats.count,groups:stats.groups.map(x=>({k:x.key,cy:x.centerDelta,h:x.heightDelta})),overlaps:stats.overlaps.length,clipped:stats.clipped.length,icons:stats.iconsMisaligned.length,overflow:stats.scrollWidth-stats.viewport}));
   return record;
  };
