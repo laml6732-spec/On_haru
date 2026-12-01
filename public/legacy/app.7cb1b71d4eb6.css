@@ -5377,6 +5377,8 @@ body .app #page-checkin #checkFeelingSummary[hidden]{display:none!important}
 .schedule-category-editor{margin-top:10px}
 .schedule-category-editor:not([open]) > :not(summary){display:none}
 .settings-panel-body:has(.schedule-category-editor[open]) .settings-apply-actions{position:static}
+/* Enlarged text needs every settings control accessible without a sticky footer overlay. */
+:root[data-ui-enlarged=true] body .app #kx-settings[open] .settings-apply-actions{position:static}
 .schedule-category-editor summary,#allScheduleCategories summary{cursor:pointer;padding:8px 0;overflow-wrap:anywhere}
 .schedule-category-list,.schedule-category-row{display:grid;gap:8px;margin-top:8px}
 .schedule-category-row{grid-template-columns:minmax(0,1fr) minmax(56px,4em);padding:8px 0;border-bottom:1px solid var(--line)}
