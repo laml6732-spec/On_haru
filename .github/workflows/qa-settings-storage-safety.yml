@@ -1,0 +1,20 @@
+name: OnHaru settings storage safety
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/legacy/runtime/settings.58b48f87b05a.js'
+      - 'public/legacy/runtime/legacy-controllers.9a6fbb5e22cc.js'
+      - 'scripts/qa-settings-storage-safety.mjs'
+      - '.github/workflows/qa-settings-storage-safety.yml'
+jobs:
+  storage-safety:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/qa-settings-storage-safety.mjs
