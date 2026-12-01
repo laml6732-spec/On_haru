@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" style="--dock-h: 76px; --review-header-height: 50px;"><head><meta name="kona-release" content="uialignment1"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>try{const p=JSON.parse(localStorage.getItem('kona.legacy.v1.kona.display.v1')||'{}'),d=p.theme==='dark'||p.theme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.style.setProperty('--kona-ui-scale',String((['13.5','15','17','19'].includes(p.size)?Number(p.size):13.5)/13.5));document.documentElement.dataset.uiEnlarged=String(!!p.size&&p.size!=='13.5');document.documentElement.dataset.appearance=d?'dark':'light';document.documentElement.style.colorScheme=d?'dark':'light'}catch{}</script><meta name="theme-color" content="#F9FAF7">
+<!DOCTYPE html><html lang="en" style="--dock-h: 76px; --review-header-height: 50px;"><head><meta name="kona-release" content="uialignment2"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>try{const p=JSON.parse(localStorage.getItem('kona.legacy.v1.kona.display.v1')||'{}'),d=p.theme==='dark'||p.theme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.style.setProperty('--kona-ui-scale',String((['13.5','15','17','19'].includes(p.size)?Number(p.size):13.5)/13.5));document.documentElement.dataset.uiEnlarged=String(!!p.size&&p.size!=='13.5');document.documentElement.dataset.appearance=d?'dark':'light';document.documentElement.style.colorScheme=d?'dark':'light'}catch{}</script><meta name="theme-color" content="#F9FAF7">
 <style id="onharu-launch-edge-fix">
 /* True-alpha watercolor launch image; do not blend or mask its transparent edges. */
 #launchScreen{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;isolation:isolate;background:var(--onharu-launch-bg,#FDFDFB)!important;overflow:hidden}
@@ -49,7 +49,7 @@ html[data-onharu-daypart="night"]{--onharu-launch-bg:radial-gradient(ellipse at 
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&amp;family=Fredoka:wght@600&amp;family=Gaegu&amp;family=Manrope:wght@300&amp;family=Nunito:wght@400;600;700&amp;family=Pacifico&amp;display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-<link rel="stylesheet" href="./app.7cb1b71d4eb6.css?rev=uialignment1">
+<link rel="stylesheet" href="./app.7cb1b71d4eb6.css?rev=uialignment2">
 <style id="onharu-capture-sheep-visibility">
 /* Keep the original listening sheep artwork while giving it legibility at emoji size.
    This affects only its Capture tag. Selection remains a single green ring. */
@@ -161,7 +161,7 @@ body .app #page-records #new-reflect-page .review-check-record .review-record-me
 }
 body .app #page-records #new-reflect-page .review-check-record .review-record-meta>time{
  grid-column:3;grid-row:1;margin:0!important;justify-self:end;
- font-size:calc(11px * var(--kona-ui-scale,1))!important;white-space:nowrap;
+ font-size:calc(11px * var(--kona-ui-scale,1))!important;white-space:nowrap;font-variant-numeric:tabular-nums;
 }
 body .app #page-records #new-reflect-page .review-check-record .review-feeling-values{
  grid-column:2;grid-row:1;margin:0!important;min-width:0;
@@ -182,7 +182,7 @@ body .app #page-records #new-reflect-page .review-class-record .review-class-tit
  font-weight:600!important;line-height:1.45!important;
 }
 body .app #page-records #new-reflect-page .review-class-record .review-class-time{
- flex:none;margin:0!important;white-space:nowrap;font-size:calc(11px * var(--kona-ui-scale,1))!important;color:#77877c!important;
+ flex:none;margin:0!important;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:calc(11px * var(--kona-ui-scale,1))!important;color:#77877c!important;
 }
 body .app #page-records #new-reflect-page .review-class-record .review-class-part{
  display:block!important;margin:9px 0 0!important;padding:0!important;background:transparent!important;border:0!important;
@@ -459,13 +459,7 @@ html[data-appearance="dark"] body .app #page-records #archive-search .archive-mo
   color:#C3D4C5!important;
 }
 
-/* Focus: enlarge only small timer presets and Hide timer hit areas, keeping
-   existing colors, active state and duration behavior. Normal mode only. */
-body:not(.focus-immersive) .app #page-focus #focusDurations button {
-  box-sizing:border-box!important;
-  width:44px!important;min-width:44px!important;
-  height:44px!important;min-height:44px!important;
-}
+/* Focus: Hide timer hit area. Duration controls are owned by the main stylesheet. */
 body:not(.focus-immersive) .app #page-focus #quietTimerToggle{
   box-sizing:border-box!important;
   min-height:44px!important;height:44px!important;
@@ -701,7 +695,7 @@ body .app #page-records #archive-search-results .archive-record-schedule-title{
 }
 body .app #page-records #archive-search-results .archive-record-schedule-title + .archive-search-result{margin-top:0}
 </style>
-<link rel="stylesheet" href="./review-hierarchy.v1.css?rev=checkinfeeling20261112c">
+<link rel="stylesheet" href="./review-hierarchy.v1.css?rev=uialignment2">
 <link rel="stylesheet" href="./archive-records.v1.css?rev=checkinfeeling20261112c">
 <link rel="stylesheet" href="./typography-preview.v1.css?rev=anchorread20261125a">
 </head>
