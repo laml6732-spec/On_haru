@@ -9,7 +9,7 @@ const withFonts=process.env.ONHARU_TEST_WEBFONTS==='1';
 const fontHosts=['fonts.googleapis.com','fonts.gstatic.com','cdn.jsdelivr.net'];
 const configurations=[
  [320,'ko','dark','13.5'],[320,'en','light','19'],
- [390,'en','dark','13.5'],[390,'en','light','19'],[430,'ko','light','19'],
+ [375,'en','dark','19'],[390,'en','dark','13.5'],[390,'en','light','19'],[430,'ko','light','19'],
  [768,'en','dark','19'],[1024,'en','light','13.5'],
 ];
 try{
@@ -55,7 +55,8 @@ try{
      const row=boxes.find(box=>box.selector==='#prevDay').rect;
      const centerY=(row.top+row.bottom)/2;
      const mark=document.querySelector('.brand-mark');
-     if(!mark?.complete||mark.naturalWidth!==180||mark.getBoundingClientRect().width<30)issues.push('Brand mark missing');
+     if(!mark?.complete||mark.naturalWidth!==384||mark.getBoundingClientRect().width<64)issues.push('Brand mark missing');
+     if(mark&&mark.getBoundingClientRect().right>document.querySelector('#brandName').getBoundingClientRect().right+.1)issues.push('Brand mark clipped');
      for(const {selector,rect,element} of boxes){
       if(Math.abs((rect.top+rect.bottom)/2-centerY)>2)issues.push(selector+' is on a different row');
       if(rect.left<0||rect.right>innerWidth+.1)issues.push(selector+' clipped');
