@@ -80,3 +80,10 @@ P2: 라이트/다크와 글자 확대, 한/영, 일반/DTS/아웃리치 데이�
 - all-tabs 테스트에서 launch/onboarding DOM 강제 제거 및 선택적 클릭을 제거하고 실제 시작 화면 종료, 언어 선택, welcome skip, 모달 닫힘을 필수 대기. 앱 자체의 onboarding 변경은 하지 않음. 새 실행에서 재현 여부 확인 필요.
 - 390px CSS 비교 원본: 과거 baseline A/A 56/56 화면/기하/토큰 동일, candidate 56개 화면 모두 차이. 기존 baseline(49d2467)은 이 PR 이전의 다른 디자인 변경까지 포함하므로, 해당 PR에서만 실제 base SHA를 비교 대상으로 사용하도록 수정. strict 비교와 A/A 검증은 그대로 유지; 의도한 변경까지 실패로 집계되는 문제는 차이 검토 및 승인 전까지 보류하며 자동 합격 처리하지 않음.
 - 수정은 PR 브랜치에서 분기한 staging에 모아서 fast-forward 한 번으로 반영(중간 커밋의 PR CI 중복 실행 방지). 현재 재검증 미완료. 운영 미배포.
+
+### 2차 v2 실행 후 보정 (555b70b)
+- 관련 기능/데이터 워크플로 17개 성공. 날짜 이동 독립 테스트 8/8 통과(320px 확대 영문 포함). 상세 all-tabs 6환경 216상태 1328/1344 성공; 16건 모두 320px Review의 동일 좌우 6px 불일치. JS 오류 0.
+- 기본 매트릭스 390/430px 각 544/544; 320px 536/544(Review 좌우 6px); 768/1024px 각 542/544(한글 확대에서 설정 sticky footer가 돌아보기 설정 버튼을 덮음); 360px 결과 확인 전. 완료된 40개 환경 모두 실제 언어/테마/글자 설정 및 10개 상태 실행, JS 오류 0. 이전 초기화·select 높이 실패는 재발하지 않음.
+- Review 날짜 strip과 toolbar 모두 동일 변수, 동일 border-box와 명시적 width/max-width 적용. 확대 설정에서 footer를 문서 흐름 안에 배치하여 조작 버튼 위 덮임 방지. 기본 크기의 sticky footer 유지. HTML/SW의 메인 및 Review CSS rev uialignment5 동기화.
+- 실제 PR base 대비 320px parity 보고서 56쌍: A/A 56/56 동일, candidate 56/56 화면 차이(의도된 헤더 변경 포함). sampled geometry 차이는 header grid/gap, Focus 시간영역 x/w/gap, Review 컨테이너 높이와 카드 y, Settings 표시 영역 y/h에 한정. custom property 차이는 이번 PR의 capture/plan/settings 지역 변수 8종. 8개 Check-in 화면 픽셀 차이 범위는 y=20~40에 한정(헤더). 320px 영어 기본/한국어 확대 라이트 각 6개 탭 before/after 실제 이미지 검토; 기존 오류(Review 및 Settings) 외 전면 디자인 변경은 관찰되지 않음. 전체 너비/테마의 최종 시각 비교 및 최신 수정의 재검증은 남아 있음. strict parity를 임의로 통과시키지 않음.
+- 수정 묶음은 staging에서 준비한 뒤 PR에 fast-forward 한 번 적용. 사용자 데이터/비즈니스 로직 변경 없음. 운영 미배포.
