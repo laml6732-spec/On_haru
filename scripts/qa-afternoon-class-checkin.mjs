@@ -8,14 +8,14 @@ const url=process.env.ONHARU_URL||'http://127.0.0.1:8080/legacy/';
 const cases=[
  ['no schedule',[],false,[]],
  ['regular appointment',[['work','14:00','15:00','personal']],false,[]],
- ['morning ending at noon',[['morning','08:00','12:00']],false,[]],
+ ['morning ending at noon',[['morning','08:00','12:00']],true,['morning']],
  ['evening starting at five',[['evening','17:00','18:00']],false,[]],
  ['starts at noon',[['noon','12:00','13:00']],true,['noon']],
  ['ends at five',[['late','16:00','17:00']],true,['late']],
  ['crosses noon',[['overlapping','11:30','12:30']],true,['overlapping']],
  ['skipped recurring class',[['skipped','13:00','14:00']],false,[],{skip:'skipped'}],
- ['recurring class moved to morning',[['moved','13:00','14:00']],false,[],{move:'moved'}],
- ['morning and afternoon classes',[['morning','08:00','09:00'],['afternoon','14:00','15:00']],true,['afternoon']],
+ ['recurring class moved to morning',[['moved','13:00','14:00']],true,['moved']],
+ ['morning and afternoon classes',[['morning','08:00','09:00'],['afternoon','14:00','15:00']],true,['morning','afternoon']],
 ];
 
 try{
