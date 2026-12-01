@@ -75,6 +75,45 @@ try{;/* Settings: existing tools plus persisted Review preferences. */
 })();
 
 }catch(error){console.error("Settings initialization",error);const panel=document.querySelector("#kx-settings .settings-panel-body");if(panel){const message=document.createElement("p");message.setAttribute("role","alert");message.textContent="Settings: "+error.message;panel.append(message)}}
+/* Settings storage safety: begin */
+function konaCommitSettingsStorage({store,recordKey,expectedRecord,preferences,commitRecords}){
+ const written=[];
+ let recordConflict=false,preferencesRestored=true;
+ function recordCurrent(){
+  if(store.getItem(recordKey)===expectedRecord)return true;
+  recordConflict=true;return false;
+ }
+ try{
+  if(!recordCurrent())return {ok:false,recordConflict,preferencesRestored};
+  const snapshots=preferences.map(([key,value])=>({key,value,previous:store.getItem(key)}));
+  for(const item of snapshots){
+   if(store.getItem(item.key)!==item.previous)throw Error('preference changed');
+   if(item.previous===item.value)continue;
+   store.setItem(item.key,item.value);
+   written.push(item);
+  }
+  for(const {key,value} of snapshots)if(store.getItem(key)!==value)throw Error('preference verification');
+  if(!recordCurrent())throw Error('record changed');
+  // The record is the final write. A rejected save must never trigger a record rollback.
+  if(!commitRecords())throw Error('record settings');
+  return {ok:true,recordConflict,preferencesRestored};
+ }catch{
+  // Best-effort conditional rollback of only this attempt's successful preference writes.
+  // localStorage has no compare-and-swap; this is not a cross-tab transaction.
+  for(const {key,value,previous} of written.reverse()){
+   try{
+    const current=store.getItem(key);
+    if(current===previous)continue;
+    if(current!==value){preferencesRestored=false;continue}
+    if(previous===null)store.removeItem(key);else store.setItem(key,previous);
+    if(store.getItem(key)!==previous)preferencesRestored=false;
+   }catch{preferencesRestored=false}
+  }
+  return {ok:false,recordConflict,preferencesRestored};
+ }
+}
+/* Settings storage safety: end */
+
 /* Stage settings together; explicit Apply persists them and reloads once. */
 (function(){
  const panel=document.getElementById('kx-settings'),body=panel?.querySelector('.settings-panel-body');if(!body)return;
@@ -101,13 +140,25 @@ try{;/* Settings: existing tools plus persisted Review preferences. */
   const selected=Object.fromEntries(fields().map(f=>[f.dataset.konaSetting,value(f)]));
   if(!['en','ko'].includes(selected.language)||!['13.5','15','17','19'].includes(selected.size)||!['system','light','dark'].includes(selected.theme)||!['compact','standard','relaxed'].includes(selected.spacing)||![0,2,3,5].includes(Number(selected.reviewPreviewLines))||!ZONES.some(z=>z.id===selected.zone)){status.textContent=t('Settings could not be saved. Please retry.');return}
   let categorySettings;try{categorySettings=categoryEditor.value()}catch(error){status.textContent=error.message;return}
-  const store=window.localStorage,keys=['kona.legacy.v1.dayframe','kona.legacy.v1.kona.display.v1',KonaI18n.key],oldSettings={...db.settings};let before;try{before=keys.map(k=>store.getItem(k))}catch{status.textContent=t('Settings could not be saved. Please retry.');return}
+  const oldSettings=db.settings;
+  if(storageConflict||storageRecovery.active){status.textContent=t('Settings could not be saved. Please retry.');return}
+  let result;
   try{
-   db.settings={...db.settings,scheduleCategories:categorySettings,zone:selected.zone,reviewShowTimes:selected.reviewShowTimes,reviewShowEmpty:selected.reviewShowEmpty,reviewPreviewLines:Number(selected.reviewPreviewLines)};
-   if(!save())throw Error('record settings');
-   store.setItem(keys[1],JSON.stringify({theme:selected.theme,size:selected.size,spacing:selected.spacing,motion:selected.motion}));store.setItem(keys[2],selected.language);
-   if(store.getItem(keys[1])!==JSON.stringify({theme:selected.theme,size:selected.size,spacing:selected.spacing,motion:selected.motion})||store.getItem(keys[2])!==selected.language)throw Error('verification');
-  }catch{db.settings=oldSettings;for(let i=0;i<keys.length;i++)try{before[i]===null?store.removeItem(keys[i]):store.setItem(keys[i],before[i])}catch{}status.textContent=t('Settings could not be saved. Please retry.');return}
+   result=konaCommitSettingsStorage({
+    store:window.localStorage,recordKey:'kona.legacy.v1.dayframe',expectedRecord:lastKnownSavedRaw,
+    preferences:[['kona.legacy.v1.kona.display.v1',JSON.stringify({theme:selected.theme,size:selected.size,spacing:selected.spacing,motion:selected.motion})],[KonaI18n.key,selected.language]],
+    commitRecords(){
+     db.settings={...oldSettings,scheduleCategories:categorySettings,zone:selected.zone,reviewShowTimes:selected.reviewShowTimes,reviewShowEmpty:selected.reviewShowEmpty,reviewPreviewLines:Number(selected.reviewPreviewLines)};
+     return save();
+    }
+   });
+  }catch{result={ok:false,preferencesRestored:false}}
+  if(!result.ok){
+   db.settings=oldSettings;
+   if(result.recordConflict)storageConflict=true;
+   status.textContent=result.preferencesRestored?t('Settings could not be saved. Please retry.'):(KonaI18n.language==='ko'?'설정 저장이 완료되지 않았어요. 일부 화면·언어 설정이 달라졌을 수 있어요. 최신 기록을 확인한 뒤 다시 시도해 주세요.':'Settings were not fully saved. Some display or language preferences may have changed. Check the latest records before retrying.');
+   return;
+  }
   apply.disabled=true;window.location.reload();
  };
  capture();
