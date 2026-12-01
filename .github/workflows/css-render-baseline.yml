@@ -1,0 +1,163 @@
+name: CSS dedup parity
+on:
+  pull_request:
+    branches: [main]
+    paths: ['public/legacy/**', 'scripts/css-render-baseline.mjs', 'scripts/css-parity-compare.mjs', '.github/workflows/css-render-baseline.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [320, 360, 390, 430, 768, 1024]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright-core@1.56.1
+      - name: Install Chromium if system Chrome is absent
+        run: |
+          if command -v google-chrome >/dev/null; then echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"; else npx playwright-core install --with-deps chromium; fi
+      - name: Ensure Korean glyph coverage in isolated browser
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y fonts-noto-cjk
+          test -n "$(fc-list :lang=ko)"
+      - name: Start isolated local server
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory public > /tmp/onharu-server.log 2>&1 &
+          for i in {1..15}; do curl -fsS http://127.0.0.1:8080/legacy/ > /dev/null && exit 0; sleep 1; done
+          exit 1
+      - name: Capture baseline and candidate in the same runner
+        env:
+          ONHARU_WIDTH: ${{ matrix.width }}
+        run: |
+          set -euo pipefail
+          base=49d2467cfd825ff4101c70f769db8d4a39df5918
+          files=(public/legacy/app.7cb1b71d4eb6.css public/legacy/index.html public/legacy/sw.js public/legacy/runtime/legacy-controllers.9a6fbb5e22cc.js)
+          trap 'git restore --source=HEAD -- "${files[@]}"' EXIT
+          for f in "${files[@]}"; do git show "$base:$f" > "$f"; done
+          ONHARU_ARTIFACTS=test-results/css-parity/before node scripts/css-render-baseline.mjs
+          # A/A negative control: repeat the unmodified baseline to isolate test noise.
+          ONHARU_ARTIFACTS=test-results/css-parity/control node scripts/css-render-baseline.mjs
+          git restore --source=HEAD -- "${files[@]}"
+          ONHARU_ARTIFACTS=test-results/css-parity/after node scripts/css-render-baseline.mjs
+          candidate_status=0
+          control_status=0
+          node scripts/css-parity-compare.mjs || candidate_status=$?
+          ONHARU_COMPARE_SIDE=control node scripts/css-parity-compare.mjs || control_status=$?
+          if [ "$candidate_status" -ne 0 ] || [ "$control_status" -ne 0 ]; then exit 1; fi
+      - name: Verify candidate structure
+        if: always()
+        run: node scripts/verify-ui-static.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: css-parity-${{ matrix.width }}
+          path: test-results/css-parity/
+          retention-days: 14
+
+  review-edit-control:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright-core@1.56.1
+      - run: npx playwright-core install --with-deps chromium
+      - name: Ensure Korean glyph coverage in isolated browser
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y fonts-noto-cjk
+          test -n "$(fc-list :lang=ko)"
+      - name: Start isolated local server
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory public > /tmp/onharu-review-control.log 2>&1 &
+          for i in {1..15}; do curl -fsS http://127.0.0.1:8080/legacy/ > /dev/null && exit 0; sleep 1; done
+          exit 1
+      - name: Compare strengthened review regression against baseline and candidate
+        run: |
+          set -euo pipefail
+          base=49d2467cfd825ff4101c70f769db8d4a39df5918
+          files=(public/legacy/app.7cb1b71d4eb6.css public/legacy/index.html public/legacy/sw.js public/legacy/runtime/legacy-controllers.9a6fbb5e22cc.js)
+          trap 'git restore --source=HEAD -- "${files[@]}"' EXIT
+          mkdir -p test-results/review-control
+          for f in "${files[@]}"; do git show "$base:$f" > "$f"; done
+          baseline_status=0
+          node scripts/qa-review-edit-capture-order.mjs || baseline_status=$?
+          mv test-results/review-edit-capture-order test-results/review-control/baseline
+          git restore --source=HEAD -- "${files[@]}"
+          candidate_status=0
+          node scripts/qa-review-edit-capture-order.mjs || candidate_status=$?
+          mv test-results/review-edit-capture-order test-results/review-control/candidate
+          printf '{"baseline_exit":%s,"candidate_exit":%s}\n' "$baseline_status" "$candidate_status" | tee test-results/review-control/status.json
+          # Baseline is a diagnostic negative control; the candidate must pass every assertion.
+          if [ "$candidate_status" -ne 0 ]; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review-edit-baseline-candidate
+          path: test-results/review-control/
+          retention-days: 14
+
+  css-inplace-diagnostic:
+    # Strict CSS-only round trip in one live document; independent full-build gate above remains required.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright-core@1.56.1
+      - name: Install Chromium if system Chrome is absent
+        run: |
+          if command -v google-chrome >/dev/null; then echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"; else npx playwright-core install --with-deps chromium; fi
+      - name: Ensure Korean glyph coverage
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y fonts-noto-cjk
+          test -n "$(fc-list :lang=ko)"
+      - name: Start isolated local server
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory public > /tmp/onharu-inplace.log 2>&1 &
+          for i in {1..15}; do curl -fsS http://127.0.0.1:8080/legacy/ > /dev/null && exit 0; sleep 1; done
+          exit 1
+      - name: Run strict single-document CSS round-trip diagnostic (430px)
+        env:
+          ONHARU_WIDTH: '430'
+          ONHARU_ARTIFACTS: test-results/css-inplace
+          ONHARU_PARITY_DIR: test-results/css-inplace
+        run: |
+          set -euo pipefail
+          git show 49d2467cfd825ff4101c70f769db8d4a39df5918:public/legacy/app.7cb1b71d4eb6.css > /tmp/onharu-baseline.css
+          node --check scripts/css-render-baseline.mjs
+          capture_status=0
+          ONHARU_INPLACE_BASELINE=/tmp/onharu-baseline.css node scripts/css-render-baseline.mjs || capture_status=$?
+          after_status=0
+          control_status=0
+          node scripts/css-parity-compare.mjs || after_status=$?
+          ONHARU_COMPARE_SIDE=control node scripts/css-parity-compare.mjs || control_status=$?
+          if [ "$capture_status" -ne 0 ] || [ "$after_status" -ne 0 ] || [ "$control_status" -ne 0 ]; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: css-inplace-430
+          path: test-results/css-inplace/
+          retention-days: 14
