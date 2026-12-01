@@ -25,7 +25,7 @@ KonaI18n.translateStatic();
  label(document.body);new MutationObserver(changes=>{for(const m of changes){if(m.target.nodeType===1)label(m.target);for(const n of m.addedNodes)if(n.nodeType===1)label(n)}}).observe(document.body,{subtree:true,childList:true,characterData:true});
 })();
 
-function konaReviewClassHeading(d,c={}){const lecture=dayEvents(d).find(e=>e.category==='lecture'),info=db.days[d]?.eventInfo?.[lecture?.id]||{};const title=info.topic||lecture?.title||KonaI18n.t("Class notes");return info.speaker?title+': '+info.speaker:c.classContext?.trim()||title}
+function konaReviewClassHeading(d,c={}){const lecture=middayLectures(d)[0]||dayEvents(d).find(e=>e.category==='lecture'),info=db.days[d]?.eventInfo?.[lecture?.id]||{};const title=info.topic||lecture?.title||KonaI18n.t("Class notes");return info.speaker?title+': '+info.speaker:c.classContext?.trim()||title}
 function konaReviewTagSource(v,id){if(id.startsWith('q-'))return (v.quickCaptureEntries||[]).find(q=>'q-'+q.id===id);if(id.startsWith('s-'))return (v.sessions||[]).find(s=>'s-'+(s.id||s.start)===id);if(id==='class-noon')return v.checkins?.noon;if(id.startsWith('check-'))return v.checkins?.[id.slice(6)];if(id.startsWith('free-')){const free=v.timeNotes?.[id.slice(5)]?.free;return typeof free==='object'?free:null}return null}
 function konaDeleteReviewSource(d,id){const v=db.days[d];if(!v)return;if(id==='headline'){v.headline='';v.emoji=''}else if(id.startsWith('q-'))v.quickCaptureEntries=(v.quickCaptureEntries||[]).filter(q=>'q-'+q.id!==id);else if(id.startsWith('s-')){const s=konaReviewTagSource(v,id);if(s)removeSessionRecord(d,s)}else if(id==='class-noon'){const c=v.checkins?.noon;if(c)for(const k of ['classContext','lectureQuote','lectureReflection','classResponse','classTags'])delete c[k]}else if(id.startsWith('check-')){delete v.checkins?.[id.slice(6)];if(id==='check-night')delete v.eventNotes?.__day_wrap}else if(id.startsWith('free-'))delete v.timeNotes?.[id.slice(5)]?.free;else if(id.startsWith('meal-'))delete v.meals?.[id.slice(5)];else deleteEventNote(d,id.replace(/^(event-|old-)/,''))}
 function konaOpenReviewEditor(d,id){
@@ -251,6 +251,10 @@ function reviewFollowupLocalDate(raw){
  const parts=new Intl.DateTimeFormat('en-US',{timeZone:zoneInfo().id,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(parsed);
  const part=type=>parts.find(x=>x.type===type)?.value||'';
  return part('year')+'-'+part('month')+'-'+part('day');
+}
+function validClockTime(raw){
+ if(typeof raw!=='string'||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(raw.trim()))return null;
+ return raw.trim();
 }
 const mins=s=>+s.slice(0,2)*60 + +s.slice(3,5);
 const hm=m=>{m=Math.max(0,Math.min(1439,Math.round(m)));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
@@ -894,10 +898,18 @@ let moodExpanded=false,moodSelectionEnergy=null,moodSelectionKey="";
 const COMPACT_UI_ICONS={"emoji-neutral": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgZmlsbD0iY3VycmVudENvbG9yIiBjbGFzcz0iYmkgYmktZW1vamktbmV1dHJhbCIgdmlld0JveD0iMCAwIDE2IDE2Ij4KICA8cGF0aCBkPSJNOCAxNUE3IDcgMCAxIDEgOCAxYTcgNyAwIDAgMSAwIDE0bTAgMUE4IDggMCAxIDAgOCAwYTggOCAwIDAgMCAwIDE2Ii8+CiAgPHBhdGggZD0iTTQgMTAuNWEuNS41IDAgMCAwIC41LjVoN2EuNS41IDAgMCAwIDAtMWgtN2EuNS41IDAgMCAwLS41LjVtMy00QzcgNS42NzIgNi41NTIgNSA2IDVzLTEgLjY3Mi0xIDEuNVM1LjQ0OCA4IDYgOHMxLS42NzIgMS0xLjVtNCAwYzAtLjgyOC0uNDQ4LTEuNS0xLTEuNXMtMSAuNjcyLTEgMS41UzkuNDQ4IDggMTAgOHMxLS42NzIgMS0xLjUiLz4KPC9zdmc+", "emoji-frown": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgZmlsbD0iY3VycmVudENvbG9yIiBjbGFzcz0iYmkgYmktZW1vamktZnJvd24iIHZpZXdCb3g9IjAgMCAxNiAxNiI+CiAgPHBhdGggZD0iTTggMTVBNyA3IDAgMSAxIDggMWE3IDcgMCAwIDEgMCAxNG0wIDFBOCA4IDAgMSAwIDggMGE4IDggMCAwIDAgMCAxNiIvPgogIDxwYXRoIGQ9Ik00LjI4NSAxMi40MzNhLjUuNSAwIDAgMCAuNjgzLS4xODNBMy41IDMuNSAwIDAgMSA4IDEwLjVjMS4yOTUgMCAyLjQyNi43MDMgMy4wMzIgMS43NWEuNS41IDAgMCAwIC44NjYtLjVBNC41IDQuNSAwIDAgMCA4IDkuNWE0LjUgNC41IDAgMCAwLTMuODk4IDIuMjUuNS41IDAgMCAwIC4xODMuNjgzTTcgNi41QzcgNy4zMjggNi41NTIgOCA2IDhzLTEtLjY3Mi0xLTEuNVM1LjQ0OCA1IDYgNXMxIC42NzIgMSAxLjVtNCAwYzAgLjgyOC0uNDQ4IDEuNS0xIDEuNXMtMS0uNjcyLTEtMS41UzkuNDQ4IDUgMTAgNXMxIC42NzIgMSAxLjUiLz4KPC9zdmc+", "pencil": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgZmlsbD0iY3VycmVudENvbG9yIiBjbGFzcz0iYmkgYmktcGVuY2lsIiB2aWV3Qm94PSIwIDAgMTYgMTYiPgogIDxwYXRoIGQ9Ik0xMi4xNDYuMTQ2YS41LjUgMCAwIDEgLjcwOCAwbDMgM2EuNS41IDAgMCAxIDAgLjcwOGwtMTAgMTBhLjUuNSAwIDAgMS0uMTY4LjExbC01IDJhLjUuNSAwIDAgMS0uNjUtLjY1bDItNWEuNS41IDAgMCAxIC4xMS0uMTY4ek0xMS4yMDcgMi41IDEzLjUgNC43OTMgMTQuNzkzIDMuNSAxMi41IDEuMjA3em0xLjU4NiAzTDEwLjUgMy4yMDcgNCA5LjcwN1YxMGguNWEuNS41IDAgMCAxIC41LjV2LjVoLjVhLjUuNSAwIDAgMSAuNS41di41aC4yOTN6bS05Ljc2MSA1LjE3NS0uMTA2LjEwNi0xLjUyOCAzLjgyMSAzLjgyMS0xLjUyOC4xMDYtLjEwNkEuNS41IDAgMCAxIDUgMTIuNVYxMmgtLjVhLjUuNSAwIDAgMS0uNS0uNVYxMWgtLjVhLjUuNSAwIDAgMS0uNDY4LS4zMjUiLz4KPC9zdmc+", "calendar3": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgZmlsbD0iY3VycmVudENvbG9yIiBjbGFzcz0iYmkgYmktY2FsZW5kYXIzIiB2aWV3Qm94PSIwIDAgMTYgMTYiPgogIDxwYXRoIGQ9Ik0xNCAwSDJhMiAyIDAgMCAwLTIgMnYxMmEyIDIgMCAwIDAgMiAyaDEyYTIgMiAwIDAgMCAyLTJWMmEyIDIgMCAwIDAtMi0yTTEgMy44NTdDMSAzLjM4NCAxLjQ0OCAzIDIgM2gxMmMuNTUyIDAgMSAuMzg0IDEgLjg1N3YxMC4yODZjMCAuNDczLS40NDguODU3LTEgLjg1N0gyYy0uNTUyIDAtMS0uMzg0LTEtLjg1N3oiLz4KICA8cGF0aCBkPSJNNi41IDdhMSAxIDAgMSAwIDAtMiAxIDEgMCAwIDAgMCAybTMgMGExIDEgMCAxIDAgMC0yIDEgMSAwIDAgMCAwIDJtMyAwYTEgMSAwIDEgMCAwLTIgMSAxIDAgMCAwIDAgMm0tOSAzYTEgMSAwIDEgMCAwLTIgMSAxIDAgMCAwIDAgMm0zIDBhMSAxIDAgMSAwIDAtMiAxIDEgMCAwIDAgMCAybTMgMGExIDEgMCAxIDAgMC0yIDEgMSAwIDAgMCAwIDJtMyAwYTEgMSAwIDEgMCAwLTIgMSAxIDAgMCAwIDAgMm0tOSAzYTEgMSAwIDEgMCAwLTIgMSAxIDAgMCAwIDAgMm0zIDBhMSAxIDAgMSAwIDAtMiAxIDEgMCAwIDAgMCAybTMgMGExIDEgMCAxIDAgMC0yIDEgMSAwIDAgMCAwIDIiLz4KPC9zdmc+", "emoji-expressionless": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgZmlsbD0iY3VycmVudENvbG9yIiBjbGFzcz0iYmkgYmktZW1vamktZXhwcmVzc2lvbmxlc3MiIHZpZXdCb3g9IjAgMCAxNiAxNiI+CiAgPHBhdGggZD0iTTggMTVBNyA3IDAgMSAxIDggMWE3IDcgMCAwIDEgMCAxNG0wIDFBOCA4IDAgMSAwIDggMGE4IDggMCAwIDAgMCAxNiIvPgogIDxwYXRoIGQ9Ik00IDEwLjVhLjUuNSAwIDAgMSAuNS0uNWg3YS41LjUgMCAwIDEgMCAxaC03YS41LjUgMCAwIDEtLjUtLjVtMC00YS41LjUgMCAwIDEgLjUtLjVoMmEuNS41IDAgMCAxIDAgMWgtMmEuNS41IDAgMCAxLS41LS41bTUgMGEuNS41IDAgMCAxIC41LS41aDJhLjUuNSAwIDAgMSAwIDFoLTJhLjUuNSAwIDAgMS0uNS0uNSIvPgo8L3N2Zz4=", "emoji-laughing": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgZmlsbD0iY3VycmVudENvbG9yIiBjbGFzcz0iYmkgYmktZW1vamktbGF1Z2hpbmciIHZpZXdCb3g9IjAgMCAxNiAxNiI+CiAgPHBhdGggZD0iTTggMTVBNyA3IDAgMSAxIDggMWE3IDcgMCAwIDEgMCAxNG0wIDFBOCA4IDAgMSAwIDggMGE4IDggMCAwIDAgMCAxNiIvPgogIDxwYXRoIGQ9Ik0xMi4zMzEgOS41YTEgMSAwIDAgMSAwIDFBNSA1IDAgMCAxIDggMTNhNSA1IDAgMCAxLTQuMzMtMi41QTEgMSAwIDAgMSA0LjUzNSA5aDYuOTNhMSAxIDAgMCAxIC44NjYuNU03IDYuNWMwIC44MjgtLjQ0OCAwLTEgMHMtMSAuODI4LTEgMFM1LjQ0OCA1IDYgNXMxIC42NzIgMSAxLjVtNCAwYzAgLjgyOC0uNDQ4IDAtMSAwcy0xIC44MjgtMSAwUzkuNDQ4IDUgMTAgNXMxIC42NzIgMSAxLjUiLz4KPC9zdmc+", "mic": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgZmlsbD0iY3VycmVudENvbG9yIiBjbGFzcz0iYmkgYmktbWljIiB2aWV3Qm94PSIwIDAgMTYgMTYiPgogIDxwYXRoIGQ9Ik0zLjUgNi41QS41LjUgMCAwIDEgNCA3djFhNCA0IDAgMCAwIDggMFY3YS41LjUgMCAwIDEgMSAwdjFhNSA1IDAgMCAxLTQuNSA0Ljk3NVYxNWgzYS41LjUgMCAwIDEgMCAxaC03YS41LjUgMCAwIDEgMC0xaDN2LTIuMDI1QTUgNSAwIDAgMSAzIDhWN2EuNS41IDAgMCAxIC41LS41Ii8+CiAgPHBhdGggZD0iTTEwIDhhMiAyIDAgMSAxLTQgMFYzYTIgMiAwIDEgMSA0IDB6TTggMGEzIDMgMCAwIDAtMyAzdjVhMyAzIDAgMCAwIDYgMFYzYTMgMyAwIDAgMC0zLTMiLz4KPC9zdmc+", "emoji-smile": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgZmlsbD0iY3VycmVudENvbG9yIiBjbGFzcz0iYmkgYmktZW1vamktc21pbGUiIHZpZXdCb3g9IjAgMCAxNiAxNiI+CiAgPHBhdGggZD0iTTggMTVBNyA3IDAgMSAxIDggMWE3IDcgMCAwIDEgMCAxNG0wIDFBOCA4IDAgMSAwIDggMGE4IDggMCAwIDAgMCAxNiIvPgogIDxwYXRoIGQ9Ik00LjI4NSA5LjU2N2EuNS41IDAgMCAxIC42ODMuMTgzQTMuNSAzLjUgMCAwIDAgOCAxMS41YTMuNSAzLjUgMCAwIDAgMy4wMzItMS43NS41LjUgMCAxIDEgLjg2Ni41QTQuNSA0LjUgMCAwIDEgOCAxMi41YTQuNSA0LjUgMCAwIDEtMy44OTgtMi4yNS41LjUgMCAwIDEgLjE4My0uNjgzTTcgNi41QzcgNy4zMjggNi41NTIgOCA2IDhzLTEtLjY3Mi0xLTEuNVM1LjQ0OCA1IDYgNXMxIC42NzIgMSAxLjVtNCAwYzAgLjgyOC0uNDQ4IDEuNS0xIDEuNXMtMS0uNjcyLTEtMS41UzkuNDQ4IDUgMTAgNXMxIC42NzIgMSAxLjUiLz4KPC9zdmc+"};
 const compactMoodDrafts=new Map(),checkFlowSaveStates=new Map();
 function classReviewHasContent(c){return ['classContext','lectureQuote','lectureReflection','classResponse'].some(k=>typeof c?.[k]==='string'&&c[k].trim())}
+function middayLectures(d){
+ return dayEvents(d).filter(event=>{
+  if(event.category!=='lecture')return false;
+  const from=validClockTime(event.start),to=validClockTime(event.end);
+  if(!from||!to)return false;
+  const start=mins(from),end=mins(to);
+  return start<end&&start<SLOT.evening&&end>SLOT.noon;
+ });
+}
 function classReviewForDate(d){
- // Respect effective Plan events (recurrence, skipped dates, and per-day overrides).
- // Existing class work keeps its editor available even after a schedule is moved/deleted.
- return dayEvents(d).some(e=>e.category==='lecture')||classReviewHasContent(db.days[d]?.checkins?.noon);
+ // Saved class notes remain editable if the event is moved, skipped, or deleted.
+ return middayLectures(d).length>0||classReviewHasContent(db.days[d]?.checkins?.noon);
 }
 function middayCheckinLabel(d){
  return classReviewForDate(d)?KonaI18n.t("Class review"):KonaI18n.t("Midday check-in");
@@ -957,11 +969,11 @@ function renderCheck(){
   if(document.activeElement!==timeField)timeField.value=c.moodTime||'';
   timeField.onchange=()=>{c.moodTime=timeField.value||'';save();updateCheckState();renderHomeCheckins()};
   updateCheckState();
-  const hasLecture=dayEvents(date).some(e=>e.category==='lecture'),hasClassNote=classReviewHasContent(c);
+  const afternoonLectures=phase==='noon'?middayLectures(date):[];
   const lectureCard=$('lectureNoteCard');lectureCard.classList.toggle('hidden',phase!=='noon');
   const expanded=lectureCard.dataset.context===date+'|'+phase&&lectureCard.dataset.expanded==='true';lectureCard.dataset.context=date+'|'+phase;
   let reveal=$('lectureNoteReveal');if(!reveal){reveal=document.createElement('button');reveal.id='lectureNoteReveal';reveal.type='button';reveal.className='mini-btn';lectureCard.before(reveal);reveal.onclick=()=>{lectureCard.dataset.expanded=lectureCard.dataset.expanded==='true'?'false':'true';renderCheck()}}
-  const showClass=phase==='noon'&&(hasLecture||hasClassNote);lectureCard.classList.toggle('hidden',!showClass);reveal.hidden=true;reveal.textContent=showClass?KonaI18n.t("Hide class notes"):KonaI18n.t("Add class notes · optional");reveal.setAttribute('aria-expanded',String(showClass));reveal.setAttribute('aria-controls','lectureNoteCard');renderLectureTasks();
+  const showClass=phase==='noon'&&(afternoonLectures.length>0||classReviewHasContent(c));lectureCard.classList.toggle('hidden',!showClass);reveal.hidden=true;reveal.textContent=showClass?KonaI18n.t("Hide class notes"):KonaI18n.t("Add class notes · optional");reveal.setAttribute('aria-expanded',String(showClass));reveal.setAttribute('aria-controls','lectureNoteCard');renderLectureTasks();
   if(document.activeElement!==$('lectureQuote'))$('lectureQuote').value=c.lectureQuote||'';
   if(document.activeElement!==$('lectureReflection'))$('lectureReflection').value=c.lectureReflection||'';
   $('generalNoteTitle').textContent=phase==='night'?KonaI18n.t("How was your day?"):phase==='morning'?KonaI18n.t("How is your morning?"):phase==='noon'?KonaI18n.t("How are you feeling at midday?"):KonaI18n.t("How are you feeling this evening?");
@@ -970,7 +982,7 @@ function renderCheck(){
   $('lecRef').classList.add('hidden');
   const links=$('lectureLinks');links.replaceChildren();
   if(showClass){
-    const lectures=dayEvents(date).filter(e=>e.category==='lecture');
+    const lectures=afternoonLectures.length?afternoonLectures:dayEvents(date).filter(e=>e.category==='lecture');
     for(const e of lectures){const info=db.days[date]?.eventInfo?.[e.id]||{};
       links.append(btn('lecture-link',`${e.title} · ${e.start}
 ${[info.speaker,info.topic].filter(Boolean).join(' · ')||KonaI18n.t("Add speaker or topic")}`,KonaI18n.t("Class note: ")+e.title,()=>showRecordPreview(e)))}
@@ -1475,7 +1487,7 @@ let classPinnedOnly=false;
 function renderClassNotes(){
  const root=$('classNotesList');if(!root)return;root.replaceChildren();
  const filter=$('classPinnedOnly');filter?.setAttribute('aria-pressed',String(classPinnedOnly));filter?.classList.toggle('on',classPinnedOnly);
- const items=Object.entries(db.days).flatMap(([d,v])=>{const c=v.checkins?.noon;if(!c||!classReviewHasContent(c))return[];const lecture=dayEvents(d).find(e=>e.category==='lecture');return[{d,c,title:lecture?.title||c.classContext||KonaI18n.t("Class review"),pinned:!!c.lecturePinned}]}).filter(x=>!classPinnedOnly||x.pinned).sort((a,b)=>(Number(b.pinned)*2+Number(b.kind==='check'))-(Number(a.pinned)*2+Number(a.kind==='check'))||b.d.localeCompare(a.d));
+ const items=Object.entries(db.days).flatMap(([d,v])=>{const c=v.checkins?.noon;if(!c||!classReviewHasContent(c))return[];const lecture=middayLectures(d)[0]||dayEvents(d).find(e=>e.category==='lecture');return[{d,c,title:lecture?.title||c.classContext||KonaI18n.t("Class review"),pinned:!!c.lecturePinned}]}).filter(x=>!classPinnedOnly||x.pinned).sort((a,b)=>(Number(b.pinned)*2+Number(b.kind==='check'))-(Number(a.pinned)*2+Number(a.kind==='check'))||b.d.localeCompare(a.d));
  if(!items.length){root.append(el('p','micro',classPinnedOnly?KonaI18n.t("No pinned class notes yet."):KonaI18n.t("Class quotes and reflections will appear here.")));return}
  for(const item of items){
   const article=el('article','class-note-entry'),head=el('div','class-note-head');
@@ -2509,10 +2521,6 @@ let reflectionSettingsShortcut=root.querySelector('#review-reflection-settings')
 let archiveSearch=root.querySelector('#archive-search');if(!archiveSearch){archiveSearch=document.createElement('section');archiveSearch.id='archive-search';archiveSearch.className='archive-search';const label=document.createElement('label');label.htmlFor='archive-search-input';label.textContent=KonaI18n.t("Search records");const row=document.createElement('div');row.className='archive-search-row';const input=document.createElement('input');input.id='archive-search-input';input.type='search';input.setAttribute('aria-label',KonaI18n.t("Search records",true));const clear=document.createElement('button');clear.id='archive-search-clear';clear.type='button';clear.textContent=KonaI18n.t("Clear");clear.setAttribute('aria-label',KonaI18n.t("Clear record search",true));const status=document.createElement('p');status.id='archive-search-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');const results=document.createElement('div');results.id='archive-search-results';row.append(input,clear);archiveSearch.append(label,row,status,results);const picker=root.querySelector('.kx-archive-select');if(picker)picker.after(archiveSearch);else navOld.before(archiveSearch)}
 window.__konaReflectControllerReady=true;let mode='reflect',reflectPeriod='daily',weeklyOffset=0,weeklySelectedDate='',ratingEditorOpen=false,weeklyRecordsExpanded=false,archivePeriod='all',archiveFiltersOpen=false;
 function el(tag,text,cls){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
-function validReflectHM(raw){
- if(typeof raw!=='string'||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(raw.trim()))return null;
- return raw.trim();
-}
 function reflectTimestamp(iso){
  if(typeof iso!=='string'||!iso.trim())return null;
  const ms=Date.parse(iso);if(!Number.isFinite(ms))return null;
@@ -2525,7 +2533,7 @@ function makeList(d=date){
   const eventId=type===KonaI18n.t("Schedule")?String(id).replace(/^(event-|old-)/,''):null,capture=captureRecords.get(id);const noteTitle=eventId?eventNoteTitle(d,eventId):capture?.title||'',tags=eventId?(v.eventNoteTags?.[eventId]||[]):capture?.tags||(id==='class-noon'?v.checkins?.noon?.classTags:konaReviewTagSource(v,id)?.tags)||[];if(!String(content??'').trim()&&!mood&&!noteTitle&&!tags.length)return;
   all.push({type,title,content:String(content??''),t:Number.isFinite(t)?t:null,stamp:stamp||KonaI18n.t("Time not recorded"),id,mood,sessionKind,sessionDuration,noteTitle,tags});
  }
- const hmTime=raw=>{const value=validReflectHM(raw);return value?mins(value):null};
+ const hmTime=raw=>{const value=validClockTime(raw);return value?mins(value):null};
  if(v.headline?.trim())add(KonaI18n.t("Daily note"),KonaI18n.t("Verse or phrase for the day"),v.headline,0,KonaI18n.t("Daily note"),'headline');
  for(const [phase,slot] of Object.entries({morning:480,noon:780,evening:1080,night:1260})){
   const c=v.checkins?.[phase];if(!c)continue;
@@ -2533,15 +2541,15 @@ function makeList(d=date){
   const notes=[c.note||'',phase==='morning'&&!mood&&Number.isInteger(c.morningEnergy)?KonaI18n.t("Energy · ")+konaEnergyLabel(c.morningEnergy):''].filter(Boolean);
   // Feeling is rendered as a visible tag, separate from the user's note.
   const title=({morning:KonaI18n.t("Morning"),noon:KonaI18n.t("Previous midday check-in"),evening:checkinReflectionName(),night:KonaI18n.t("End-of-day mood")})[phase];
-  const time=validReflectHM(c.moodTime);
+  const time=validClockTime(c.moodTime);
   add(mood?KonaI18n.t("Mood & check-in"):KonaI18n.t("Check-in"),title,notes.join('\n\n'),time?mins(time):slot,time||title+KonaI18n.t(" · Time not recorded"),'check-'+phase,mood);
-  if(phase==='noon'&&classReviewHasContent(c)){const text=[c.classContext?KonaI18n.t("Class / speaker: ")+c.classContext:'',c.lectureQuote?KonaI18n.t("Memorable words: ")+c.lectureQuote:'',c.lectureReflection?'Reflection: '+c.lectureReflection:'',c.classResponse?'Response: '+c.classResponse:''].filter(Boolean).join('\n\n'),ct=validReflectHM(c.classReviewTime);add(KonaI18n.t("Class review"),konaReviewClassHeading(d,c),text,ct?mins(ct):slot,ct||KonaI18n.t("Class review · Time not recorded"),'class-noon')}
+  if(phase==='noon'&&classReviewHasContent(c)){const text=[c.classContext?KonaI18n.t("Class / speaker: ")+c.classContext:'',c.lectureQuote?KonaI18n.t("Memorable words: ")+c.lectureQuote:'',c.lectureReflection?'Reflection: '+c.lectureReflection:'',c.classResponse?'Response: '+c.classResponse:''].filter(Boolean).join('\n\n'),ct=validClockTime(c.classReviewTime);add(KonaI18n.t("Class review"),konaReviewClassHeading(d,c),text,ct?mins(ct):slot,ct||KonaI18n.t("Class review · Time not recorded"),'class-noon')}
  }
  const seen=new Set();
- for(const e of dayEvents(d)){const m=eventMemoText(d,e.id);if(konaReviewLinkedMirror(v,e.id,m)){seen.add(e.id);continue}if(m?.trim()||eventNoteTitle(d,e.id)||(v.eventNoteTags?.[e.id]||[]).length){seen.add(e.id);const start=validReflectHM(e.start);add(KonaI18n.t("Schedule"),e.title,m,start?mins(start):null,start||KonaI18n.t("Time not recorded"),'event-'+e.id)}}
+ for(const e of dayEvents(d)){const m=eventMemoText(d,e.id);if(konaReviewLinkedMirror(v,e.id,m)){seen.add(e.id);continue}if(m?.trim()||eventNoteTitle(d,e.id)||(v.eventNoteTags?.[e.id]||[]).length){seen.add(e.id);const start=validClockTime(e.start);add(KonaI18n.t("Schedule"),e.title,m,start?mins(start):null,start||KonaI18n.t("Time not recorded"),'event-'+e.id)}}
  for(const id of new Set([...Object.keys(v.eventNotes||{}),...Object.keys(v.eventNoteTitles||{}),...Object.keys(v.eventNoteTags||{})])){
   const note=v.eventNotes?.[id]||'';if(id.startsWith('__')||seen.has(id)||konaReviewLinkedMirror(v,id,note))continue;
-  const e=db.events.find(x=>x.id===id),start=validReflectHM(e?.start);
+  const e=db.events.find(x=>x.id===id),start=validClockTime(e?.start);
   add(KonaI18n.t("Schedule"),e?.title||KonaI18n.t("Previous event"),note,start?mins(start):null,start||KonaI18n.t("Time not recorded"),'old-'+id)
  }
  for(const [hour,slot] of Object.entries(v.timeNotes||{})){
@@ -2550,12 +2558,12 @@ function makeList(d=date){
   add(KonaI18n.t("Personal note"),KonaI18n.t("Free note"),val,valid?n*60:null,valid?String(n).padStart(2,'0')+':00':KonaI18n.t("Time not recorded"),'free-'+hour)
  }
  for(const q of v.quickCaptureEntries||[]){
-  const recorded=validReflectHM(q.time)||validReflectHM(reflectTimestamp(q.createdAt));
+  const recorded=validClockTime(q.time)||validClockTime(reflectTimestamp(q.createdAt));
   add(KonaI18n.t("Quick Capture"),q.scheduleTitle||KonaI18n.t("Personal note"),q.text,recorded?mins(recorded):null,recorded?recorded+KonaI18n.t(" · Captured"):KonaI18n.t("Time not recorded · Captured"),'q-'+q.id)
  }
  for(const s of v.sessions||[]){
   if(!(Number(s.seconds)>0)&&!(s.note||'').trim())continue;
-  const recorded=validReflectHM(s.start);
+  const recorded=validClockTime(s.start);
   const kind=s.personalPrayer?KonaI18n.t("Personal prayer"):({focus:KonaI18n.t("Focus"),prayer:KonaI18n.t("Prayer"),devotion:KonaI18n.t("Devotion")})[s.kind]||KonaI18n.t("Session");
   const duration=Number.isFinite(Number(s.seconds))&&Number(s.seconds)>=0?formatSessionDuration(s.seconds):KonaI18n.t("Duration not recorded");
   const details=[kind+' · '+duration,typeof s.note==='string'?s.note.trim():''].filter(Boolean);
@@ -2574,7 +2582,7 @@ function reviewRecords(d=date){
   const event=events.find(e=>e.id===(capture?.scheduleId||(kind==='event'?eventId:null))),check=phase?v.checkins?.[phase]:null;
   const energy=check?.[phase+'Energy']??check?.mood?.energy??check?.[phase+KonaI18n.t("Energy")]??null,happiness=check?.[phase+'Happiness']??check?.mood?.happiness??check?.[phase+KonaI18n.t("Happiness")]??null;
   const body=kind==='check'?String(check?.note||''):kind==='session'?item.content.split('\n').slice(1).join('\n').trim():item.content;
-  const recorded=validReflectHM(String(item.stamp||'').slice(0,5));
+  const recorded=validClockTime(String(item.stamp||'').slice(0,5));
   return {...item,date:d,kind,important:!!capture?.important||!!item.important,sourceId:capture?capture.id:kind==='event'?eventId:kind==='free'?item.id.slice(5):item.id,reviewEvent:event,scheduleId:capture?.scheduleId||(kind==='event'?eventId:''),scheduleLabel:KonaI18n.eventLabel(event)||capture?.scheduleTitle||(kind==='event'?item.title:''),body,recordedTime:recorded,energy:Number.isInteger(energy)?energy:null,happiness:Number.isInteger(happiness)?happiness:null,originalMood:check?.mood??null,feeling:item.mood?konaFeeling(item.mood):(KONA_MOOD_LABELS[happiness-1]||''),phase,pinned:kind==='class'&&!!v.checkins?.noon?.lecturePinned,t:event?mins(event.start):item.t};
  }).sort((a,b)=>(a.t??Infinity)-(b.t??Infinity));
 }
@@ -2585,7 +2593,7 @@ function reviewDailySections(records,events){
  const sections=[{key:'checkins',name:KonaI18n.language==='ko'?'체크인':'Check-ins',events:[],records:[]},{key:'morning',name:KonaI18n.t("Morning"),events:[],records:[]},{key:'afternoon',name:KonaI18n.language==='ko'?'낮':KonaI18n.t("Midday"),events:[],records:[]},{key:'evening',name:checkinReflectionName(),events:[],records:[]},{key:'untimed',name:KonaI18n.t("Time not recorded"),events:[],records:[]},{key:'night',name:KonaI18n.t("End of day"),events:[],records:[]}];
  const index=t=>!Number.isFinite(t)?4:t<720?1:t<1020?2:3;
  const linkedIds=new Set(records.filter(r=>r.kind!=='anchor'&&r.reviewEvent).map(r=>r.reviewEvent.id));
- for(const event of events)if(reviewFilter==='all'&&konaReviewPreferences().showEmpty||linkedIds.has(event.id)){const time=validReflectHM(event.start);sections[index(time?mins(time):null)].events.push(event)}
+ for(const event of events)if(reviewFilter==='all'&&konaReviewPreferences().showEmpty||linkedIds.has(event.id)){const time=validClockTime(event.start);sections[index(time?mins(time):null)].events.push(event)}
  for(const record of records){
   if(record.kind==='anchor')continue;
   const position=record.kind==='check'&&['morning','noon','evening'].includes(record.phase)?0:record.kind==='class'?2:record.kind==='check'&&record.phase==='night'?5:index(record.t);
@@ -2717,7 +2725,7 @@ function reviewRow(record,{grouped=false,preview=false,thoughtView=false,weeklyV
   if(!thoughtView){
    // Preserve the existing Archive/Weekly heading and time layout.
    const heading=el('h4',konaReviewClassHeading(record.date,c),'review-class-title');konaBindEditTarget(heading,KonaI18n.t("Open class notes · ")+record.date,()=>{if(!reviewCanEdit())return;if(date!==record.date)changeDate(record.date);konaOpenReviewEditor(record.date,record.id)});
-   const classHeader=el('div',undefined,'review-class-header'),classTime=validReflectHM(c.classReviewTime)||record.recordedTime;
+   const classHeader=el('div',undefined,'review-class-header'),classTime=validClockTime(c.classReviewTime)||record.recordedTime;
    classHeader.append(heading);if(classTime&&!weeklyView)classHeader.append(el('time',classTime,'review-class-time'));body.append(classHeader);
   }
   for(const [key,label] of [['lectureQuote',KonaI18n.t("Memorable words")],['lectureReflection',KonaI18n.t("Reflection")],['classResponse',KonaI18n.t("Response")]])if(c[key]?.trim()){const part=el('section',undefined,'review-class-part');part.append(el('small',label),el('p',c[key]));body.append(part)}
@@ -2760,7 +2768,7 @@ function reviewRow(record,{grouped=false,preview=false,thoughtView=false,weeklyV
   row.classList.add('rv-daily-record');
   if(record.kind!=='check'){
    // Actual recorded time, never a schedule start substituted as an occurrence time.
-   const recorded=(record.scheduleId||record.reviewEvent)?null:record.kind==='class'?validReflectHM(db.days[record.date]?.checkins?.noon?.classReviewTime):['capture','session'].includes(record.kind)?validReflectHM(record.recordedTime):null;
+   const recorded=(record.scheduleId||record.reviewEvent)?null:record.kind==='class'?validClockTime(db.days[record.date]?.checkins?.noon?.classReviewTime):['capture','session'].includes(record.kind)?validClockTime(record.recordedTime):null;
    const recordedNode=recorded?el('time',recorded,'rv-daily-record-time'):null;
    const classPart=record.kind==='class'?body.querySelector('.review-class-part'):null;
    if(classPart&&recordedNode){
@@ -2793,7 +2801,7 @@ function reviewRow(record,{grouped=false,preview=false,thoughtView=false,weeklyV
   if(isPersonal){
    const header=el('div',undefined,'weekly-note-header'),title=body.querySelector(':scope > .rv-user-note-title');
    if(title)header.append(title);
-   const written=record.kind==='capture'?validReflectHM(record.recordedTime):null;
+   const written=record.kind==='capture'?validClockTime(record.recordedTime):null;
    if(written)header.append(el('time',written));
    if(header.childNodes.length)body.prepend(header);
   }
@@ -2857,7 +2865,7 @@ function archiveSearchItems(){
    const type=entry.type===KonaI18n.t("Class review")?KonaI18n.t("Class notes"):entry.mood?KonaI18n.t("Mood & check-in"):entry.type;
    const content=[entry.mood?konaFeeling(entry.mood):'',entry.content].filter(Boolean).join('\n');
    const schedule=capture?.scheduleId?capture.scheduleTitle||KonaI18n.t("Linked schedule"):entry.type===KonaI18n.t("Schedule")?entry.title:'';
-   const stamp=validReflectHM(String(entry.stamp||'').slice(0,5))||'';
+   const stamp=validClockTime(String(entry.stamp||'').slice(0,5))||'';
    const preview=entry.tags?.length&&!content.trim()&&!entry.noteTitle?'':entry.noteTitle&&entry.noteTitle.trim().toLocaleLowerCase()!==entry.title.trim().toLocaleLowerCase()?[entry.noteTitle,content].filter(Boolean).join('\n'):entry.sessionKind?entry.content.split('\n').slice(1).join('\n').trim()||'':content||entry.title;
    items.push({date:d,type,category:entry.type===KonaI18n.t("Class review")?'class':entry.mood?'mood':'log',title:entry.title,text:content,id:entry.id,time:stamp,schedule,tags,preview});
   }
@@ -2914,7 +2922,7 @@ function archiveMoodEntries(d){
   if(energy===null&&happiness===null&&!c.mood)return[];
   const name=energy!==null&&happiness!==null?konaFeeling({energy,happiness}):happiness!==null?KONA_MOOD_LABELS[happiness-1]:c.mood?konaFeeling(legacy):'';
   return [{phase,phaseLabel,energy,happiness,
-   feeling:name||archiveMoodText('Mood recorded','감정 기록 있음'),time:validReflectHM(c.moodTime)}];
+   feeling:name||archiveMoodText('Mood recorded','감정 기록 있음'),time:validClockTime(c.moodTime)}];
  });
 }
 function archiveMoodRender(panel){
@@ -4106,8 +4114,8 @@ function renderHome(){
  if(!shown)card.append(node('p',today?KonaI18n.t("No more scheduled events."):KonaI18n.t("No scheduled events."),'capture-empty'));
  // Compact shortcuts show what is already recorded without copying the Check-in forms.
  const links=node('div',null,'capture-check-links');links.setAttribute('aria-label',KonaI18n.t("Check-in progress",true));
- for(const [p,title]of [['morning',KonaI18n.t("Morning")],['noon',KonaI18n.t("Class review")],['evening',checkinReflectionName()]]){
-  const c=check(date,p),done=p==='noon'?classReviewHasContent(c):hasCheck(c),b=node('button',null,'capture-check-link'+(done?' is-done':''));
+ for(const [p,title]of [['morning',KonaI18n.t("Morning")],['noon',middayCheckinLabel(date)],['evening',checkinReflectionName()]]){
+  const c=check(date,p),done=p==='noon'?noonCheckinRecorded(c):hasCheck(c),b=node('button',null,'capture-check-link'+(done?' is-done':''));
   b.type='button';b.setAttribute('aria-label',title+(done?KonaI18n.t(", saved",true):KonaI18n.t(", not yet saved",true))+'. Open check-in');
   const marker=node('span',done?'✓':'○','capture-check-mark'),name=node('span',title,'capture-check-name');
   marker.setAttribute('aria-hidden','true');b.append(marker,name);b.onclick=()=>nav('checkin',{phase:p});links.append(b);
