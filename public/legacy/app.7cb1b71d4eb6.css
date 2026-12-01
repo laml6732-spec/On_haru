@@ -2849,6 +2849,7 @@ body:not(.focus-immersive) .app>header.pagehead #brandName{font-size:calc((clamp
 body:not(.focus-immersive) .app>header.pagehead .datecontrol{grid-column:2!important;grid-row:1!important;display:flex;flex-wrap:nowrap!important;justify-self:center!important;justify-content:center!important;gap:1px!important;min-width:0!important;width:auto!important;max-width:none!important;white-space:nowrap!important;height:44px!important}
 /* The status and return action occupy the same slot, after the next-day control. */
 body:not(.focus-immersive) .app>header.pagehead .datecontrol:not(:has(.todaychip:not(.hidden))) .relative-day,body:not(.focus-immersive) .app>header.pagehead .datecontrol>.todaychip{box-sizing:border-box;flex:0 0 44px;min-width:44px!important;width:44px!important;margin:0!important;text-align:center}
+body:not(.focus-immersive) .app>header.pagehead .datecontrol>.todaychip{display:inline-flex;align-items:center;justify-content:center;padding:0!important;font-size:min(13px,calc(10.5px * var(--kona-ui-scale,1)))!important;line-height:1.2!important}
 body:not(.focus-immersive) .app>header.pagehead #dateNumeric{font-variant-numeric:tabular-nums}
 body:not(.focus-immersive) .app>header.pagehead .datebox{min-width:42px!important;width:auto!important;height:44px!important;padding:0 2px!important}
 body:not(.focus-immersive) .app>header.pagehead .datebox span{font-size:calc((12px) * var(--kona-ui-scale,1))!important;line-height:1.2!important;white-space:nowrap!important}
@@ -4238,11 +4239,11 @@ body .app #kx-settings[open] :is(.display-settings,.kona-settings-section){
  padding-top:12px!important;padding-bottom:12px!important;
 }
 body .app #kx-settings[open] .kona-settings-row select{
- min-height:42px!important;border-radius:11px!important;
- padding:7px 10px!important;max-width:52%!important;
+ min-height:44px!important;border-radius:11px!important;
+ padding:7px 10px!important;
 }
 body .app #kx-settings[open] .kona-settings-row input[type=checkbox]{
- width:22px!important;height:22px!important;min-width:22px!important;
+ width:24px!important;height:24px!important;min-width:24px!important;
  accent-color:#286657;cursor:pointer;
 }
 body .app #kx-settings[open] .settings-apply-actions{
