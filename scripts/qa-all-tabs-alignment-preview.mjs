@@ -11,6 +11,8 @@ const browser=await chromium.launch({executablePath,headless:true,args:['--no-sa
 const results=[];
 const base='http://127.0.0.1:8080/legacy/';
 const screenshots=process.env.ONHARU_ALL_SCREENSHOTS!=='0';
+const matrix=process.env.ONHARU_ALIGNMENT_MODE==='matrix';
+const widths=matrix?(process.env.ONHARU_WIDTH?[Number(process.env.ONHARU_WIDTH)]:[320,360,390,430,768,1024]):[320,390,1024];
 const groupSelectors=[
  ['dock','.tabs','button'],
  ['checkin-phases','#page-checkin .phases','button'],
@@ -34,9 +36,14 @@ const attempt=async(row,name,fn)=>{
  catch(e){row.actions.push({name,ok:false,error:String(e)});console.log('ALIGN_ACTION_UNAVAILABLE',row.key,name,String(e).slice(0,450));return false}
 };
 const visible=async loc=>await loc.count()>0 && await loc.first().isVisible();
-for(const width of [320,390,1024])for(const theme of ['light','dark']){
- const row={key:width+'-'+theme,width,theme,checks:[],actions:[],states:[],pageErrors:[]};results.push(row);
- const context=await browser.newContext({viewport:{width,height:844},isMobile:width<600,hasTouch:width<600,locale:'en-US',timezoneId:'Pacific/Honolulu',serviceWorkers:'block',reducedMotion:'reduce'});
+for(const width of widths)for(const theme of ['light','dark'])for(const language of matrix?['en','ko']:['en'])for(const size of matrix?['13.5','19']:['13.5']){
+ const row={key:matrix?[width,theme,language,size].join('-'):width+'-'+theme,width,theme,language,size,checks:[],actions:[],states:[],pageErrors:[]};results.push(row);
+ const context=await browser.newContext({viewport:{width,height:844},isMobile:width<600,hasTouch:width<600,locale:language==='ko'?'ko-KR':'en-US',colorScheme:theme,timezoneId:'Pacific/Honolulu',serviceWorkers:'block',reducedMotion:'reduce'});
+ await context.addInitScript(({theme,size})=>{
+  const prefs=JSON.stringify({theme,size,spacing:'compact',motion:true});
+  for(const key of ['kona.legacy.v1.kona.display.v1','kona.display.v1'])if(!localStorage.getItem(key))localStorage.setItem(key,prefs);
+ },{theme,size});
+ await context.route('**/*',route=>new URL(route.request().url()).origin===new URL(base).origin?route.continue():route.abort());
  const page=await context.newPage();
  page.setDefaultTimeout(4000);
  page.on('pageerror',e=>row.pageErrors.push(String(e)));
@@ -49,7 +56,8 @@ for(const width of [320,390,1024])for(const theme of ['light','dark']){
   const stats=await page.evaluate(({scopeSelector,groupSelectors})=>{
    const on=e=>{if(!e||e.closest('[inert],[aria-hidden="true"],[hidden]'))return false;const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>=1&&r.height>=1&&e.getClientRects().length>0;};
    const box=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height,cx:r.x+r.width/2,cy:r.y+r.height/2}};
-   const root=document.querySelector(scopeSelector)||document.querySelector('.app');
+   const root=document.querySelector(scopeSelector);
+   if(!on(root))throw Error('Required visible audit scope missing: '+scopeSelector);
    const elements=[...root.querySelectorAll('button,summary,[role="button"]')].filter(on);
    const controlRows=groupSelectors.map(([key,sel,child])=>{
     const holder=document.querySelector(sel);if(!on(holder))return null;
@@ -153,6 +161,18 @@ for(const width of [320,390,1024])for(const theme of ['light','dark']){
      for(const button of buttons)measure('Modal action minimum height',Math.min(44,box(button).height),44);
     }
    }
+   if(scopeSelector==='header.pagehead'){
+    const date=root.querySelector('#dateLabel'),prev=root.querySelector('#prevDay'),next=root.querySelector('#nextDay'),settings=root.querySelector('.app-settings-shortcut'),brand=root.querySelector('#brandName');
+    if([date,prev,next,settings,brand].every(on)){
+     for(const e of [date,next,settings,brand])measure('Header one row center',box(e).cy,box(prev).cy);
+     for(const e of [prev,next,settings])measure('Header touch width',Math.min(44,box(e).width),44);
+     for(const e of [prev,next,settings])measure('Header touch height',Math.min(44,box(e).height),44);
+     measure('Header previous/date order',Math.max(0,box(prev).right-box(date).left),0);
+     measure('Header date/next order',Math.max(0,box(date).right-box(next).left),0);
+     measure('Header date text overflow',Math.max(0,date.scrollWidth-date.clientWidth),0);
+     measure('Header date group center',Math.abs(box(root.querySelector('.datecontrol')).left-box(brand).right-(box(settings).left-box(root.querySelector('.datecontrol')).right)),0);
+    }
+   }
    const short=rects.filter(x=>x.rect.height<32).map(z=>({id:z.id,name:z.name,height:Math.round(z.rect.height)}));
    return{viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,clipped,overlaps,groups,iconsMisaligned:icons,smallTargets:short.slice(0,25),count:rects.length,
      scope:scopeSelector,rootBox:root?box(root):null,keylines};
@@ -166,22 +186,53 @@ for(const width of [320,390,1024])for(const theme of ['light','dark']){
   pass(row,name+' no overlapping distinct controls',stats.overlaps.length===0,stats.overlaps.slice(0,8));
   const stable=stats.groups.filter(g=>['dock','checkin-phases','focus-kind','schedule-subtabs','review-tabs','plan-task-actions'].includes(g.key));
   pass(row,name+' segmented button center/height alignment',
-       stable.every(g=>g.centerDelta<=3&&g.heightDelta<=3),
+       stable.every(g=>g.centerDelta<=2&&g.heightDelta<=1),
        stable.map(g=>({key:g.key,centerDelta:g.centerDelta,heightDelta:g.heightDelta})));
   pass(row,name+' icon-only buttons centered',stats.iconsMisaligned.length===0,stats.iconsMisaligned);
-  if(stats.keylines.length)pass(row,name+' content keylines within 1 CSS px',stats.keylines.every(k=>k.delta<=1),stats.keylines);
+  if(stats.keylines.length)pass(row,name+' content keylines within 1 CSS px (header centering/row 2 px)',stats.keylines.every(k=>Number.isFinite(k.delta)&&k.delta<=(k.name==='Header date group center'||k.name==='Header one row center'?2:1)),stats.keylines);
+  const required={
+    'header-today':['Header one row center','Header touch width','Header touch height','Header previous/date order','Header date/next order','Header date text overflow','Header date group center'],
+    'capture-closed':['Capture card left','Capture card right','Capture card inner left'],
+    'focus-closed':['Focus preset width','Focus preset height'],
+    'review-daily':['Review calendar left','Review calendar right','Review equal date width','Review equal date center'],
+    'settings-open':['Settings select minimum height'],
+    'plan-task-form-open':['Modal close width','Modal close minimum height']
+  }[name]||[];
+  if(required.length)pass(row,name+' required geometry checks executed',required.every(k=>stats.keylines.some(x=>x.name===k)),{required,actual:stats.keylines.map(k=>k.name)});
   console.log('ALIGN_STATE',row.key,name,JSON.stringify({buttons:stats.count,groups:stats.groups.map(x=>({k:x.key,cy:x.centerDelta,h:x.heightDelta})),overlaps:stats.overlaps.length,clipped:stats.clipped.length,icons:stats.iconsMisaligned.length,overflow:stats.scrollWidth-stats.viewport}));
   return record;
  };
  try{
+  await page.clock.setFixedTime(new Date('2026-11-25T09:30:00-10:00'));
   await page.goto(base,{waitUntil:'domcontentloaded'});
   await page.waitForSelector('.tabs [data-page="capture"]');
-  if(await visible(page.locator('#tutorialChooseEn')))await page.locator('#tutorialChooseEn').click();
+  const languageButton=page.locator(language==='ko'?'#tutorialChooseKo':'#tutorialChooseEn');
+  if(await visible(languageButton))await languageButton.click();
   if(await visible(page.locator('#welcomeSkip')))await page.locator('#welcomeSkip').click();
-  await page.evaluate(theme=>{document.getElementById('launchScreen')?.remove();const t=document.getElementById('tutorialModal');if(t){t.hidden=true;t.style.display='none'}document.documentElement.dataset.appearance=theme;document.documentElement.style.colorScheme=theme},theme);
+  await page.evaluate(()=>document.getElementById('launchScreen')?.remove());
+  const appearance=await page.evaluate(()=>({theme:document.documentElement.dataset.appearance,lang:document.documentElement.lang,scale:Number(getComputedStyle(document.documentElement).getPropertyValue('--kona-ui-scale'))}));
+  pass(row,'actual theme/language/text scale',appearance.theme===theme&&appearance.lang.toLowerCase().startsWith(language)&&Math.abs(appearance.scale-Number(size)/13.5)<.01,appearance);
 
   await openTab('capture');
   await state('capture-closed','#page-capture');
+  if(matrix){
+   await state('header-today','header.pagehead');
+   await page.locator('#qc-text').fill('QA — 긴 기록과 여러 줄의 본문\nA long sample note for alignment checks, not real user data.');
+   await page.locator('#qc-submit').click();
+   await page.locator('.capture-recent-note').first().waitFor({state:'visible'});
+   await state('capture-populated','#page-capture');
+   await openTab('today');
+   await state('plan-closed','#page-today');
+   await page.locator('#page-today #pinRow .task-overview-actions .task-overview-action').first().click();
+   await state('plan-task-form-open','#taskFormModal');
+   await page.locator('#taskFormModal .close').click();
+   await openTab('checkin');await state('checkin-morning','#page-checkin');
+   await openTab('focus');await state('focus-closed','#page-focus');
+   await openTab('records');await page.locator('#rev-reflect').click();await state('review-daily','#page-records');
+   await page.locator('#rev-archive').click();await state('review-archive-closed','#page-records');
+   await page.locator('.app-settings-shortcut').click();await state('settings-open','#kx-settings');
+   await page.locator('#kx-settings .settings-close').click();
+  }else{
   await attempt(row,'create isolated QA note',async()=>{
    await page.locator('#qc-text').fill('Alignment audit: checking content and button positions in different states.');
    await page.locator('#qc-submit').click();
@@ -341,6 +392,10 @@ for(const width of [320,390,1024])for(const theme of ['light','dark']){
    await attempt(row,'Settings close',async()=>page.locator('#kx-settings .settings-close').click());
    await state('settings-closed-again','#page-records');
   }
+  }
+  const requiredStates=matrix?['capture-closed','header-today','capture-populated','plan-closed','plan-task-form-open','checkin-morning','focus-closed','review-daily','review-archive-closed','settings-open']:['capture-closed','plan-closed','plan-task-form-open','checkin-morning','focus-closed','review-daily','review-archive-closed','settings-open'];
+  pass(row,'required states all exercised',requiredStates.every(n=>row.states.some(s=>s.name===n)),{requiredStates,actual:row.states.map(s=>s.name)});
+  pass(row,'attempted interactions all succeeded',row.actions.every(a=>a.ok),row.actions.filter(a=>!a.ok));
  }catch(e){row.pageErrors.push('Audit exception: '+String(e));console.log('ALIGN_ABORT',row.key,String(e))}
  await context.close();
  console.log('ALIGN_CONFIG',row.key,JSON.stringify({states:row.states.length,pass:row.checks.filter(x=>x.ok).length,fail:row.checks.filter(x=>!x.ok).length,errors:row.pageErrors,actionUnavailable:row.actions.filter(x=>!x.ok)}));
