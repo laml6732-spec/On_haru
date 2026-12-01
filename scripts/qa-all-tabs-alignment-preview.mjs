@@ -126,6 +126,33 @@ for(const width of [320,390,1024])for(const theme of ['light','dark']){
      }
     }
    }
+   if(scopeSelector==='#kx-settings'){
+    const rows=[...root.querySelectorAll('.display-setting-row,.kona-settings-row')].filter(on);
+    const selects=rows.flatMap(row=>[...row.querySelectorAll(':scope > select')].filter(on));
+    for(const row of rows){
+     const control=row.querySelector(':scope > select,:scope > input[type="checkbox"],:scope > button');
+     if(!on(control))continue;
+     if(document.documentElement.dataset.uiEnlarged!=='true'){
+      measure('Settings control right keyline',box(control).right,box(row).right);
+     }
+     if(control.tagName==='SELECT')measure('Settings select minimum height',Math.min(44,box(control).height),44);
+    }
+    if(selects.length>1&&document.documentElement.dataset.uiEnlarged!=='true'){
+     for(const control of selects)measure('Settings equal select width',box(control).width,box(selects[0]).width);
+    }
+   }
+   if(root.matches('.modal-under')){
+    const close=root.querySelector('.sheet .top .close');
+    if(on(close)){
+     measure('Modal close width',box(close).width,44);
+     measure('Modal close minimum height',Math.min(44,box(close).height),44);
+    }
+    for(const actions of root.querySelectorAll('.rv-edit-actions,.review-entry-actions')){
+     if(!on(actions))continue;
+     const buttons=[...actions.querySelectorAll(':scope > button')].filter(on);
+     for(const button of buttons)measure('Modal action minimum height',Math.min(44,box(button).height),44);
+    }
+   }
    const short=rects.filter(x=>x.rect.height<32).map(z=>({id:z.id,name:z.name,height:Math.round(z.rect.height)}));
    return{viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,clipped,overlaps,groups,iconsMisaligned:icons,smallTargets:short.slice(0,25),count:rects.length,
      scope:scopeSelector,rootBox:root?box(root):null,keylines};
