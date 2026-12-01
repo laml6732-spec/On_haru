@@ -53,6 +53,11 @@ try{
      });
      const issues=[];
      const row=boxes.find(box=>box.selector==='#prevDay').rect;
+     const brand=boxes.find(box=>box.selector==='#brandName').rect;
+     const settings=boxes.find(box=>box.selector==='.app-settings-shortcut').rect;
+     const dateGroup=document.querySelector('.datecontrol').getBoundingClientRect();
+     const brandGap=dateGroup.left-brand.right,settingsGap=settings.left-dateGroup.right;
+     if(Math.abs(brandGap-settingsGap)>2)issues.push('Date group is not centered between logo and settings');
      const centerY=(row.top+row.bottom)/2;
      const mark=document.querySelector('.brand-mark');
      if(!mark?.complete||mark.naturalWidth!==384||mark.getBoundingClientRect().width<64)issues.push('Brand mark missing');

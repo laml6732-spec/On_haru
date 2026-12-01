@@ -15,6 +15,17 @@
   const el=(tag,klass,text)=>{const node=document.createElement(tag);if(klass)node.className=klass;if(text!==undefined)node.textContent=text;return node;};
   const tr=(ko,en)=>language()==='ko'?ko:en;
   const language=()=>{try{return (typeof KonaI18n!=='undefined'&&KonaI18n.language==='ko')||document.documentElement.lang==='ko'?'ko':'en';}catch{return 'en';}};
+  const koreanBooks={
+    '1 Chronicles':'역대상','1 Corinthians':'고린도전서','1 John':'요한일서','1 Thessalonians':'데살로니가전서',
+    '2 Chronicles':'역대하','2 Corinthians':'고린도후서','2 Kings':'열왕기하','2 Timothy':'디모데후서',
+    Acts:'사도행전',Colossians:'골로새서',Deuteronomy:'신명기',Ephesians:'에베소서',Exodus:'출애굽기',
+    Galatians:'갈라디아서',Hebrews:'히브리서',Isaiah:'이사야',James:'야고보서',Jeremiah:'예레미야',
+    John:'요한복음',Joshua:'여호수아',Mark:'마가복음',Matthew:'마태복음',Numbers:'민수기',
+    Philippians:'빌립보서',Proverbs:'잠언',Psalm:'시편',Romans:'로마서'
+  };
+  const displayReference=item=>language()==='ko'&&Object.hasOwn(koreanBooks,item.book)
+    ?koreanBooks[item.book]+item.reference.slice(item.book.length)
+    :item.reference;
   const today=()=>{try{if(typeof nowLocal==='function')return nowLocal();}catch{}const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
   const addDays=(ymd,n)=>{const parts=ymd.split('-').map(Number);const day=new Date(Date.UTC(parts[0],parts[1]-1,parts[2]+n));return day.toISOString().slice(0,10);};
   const empty=()=>({schema_version:VERSION,active_passage_id:null,passages:{}});
@@ -133,8 +144,8 @@
         const st=recordFor(item.id);
         const label=st.last_read_on===today()?tr('오늘 읽은 말씀','Scripture read today'):!daily&&st.read_at?tr('말씀 이어 읽기','Continue reading'):tr('오늘의 말씀','Scripture for today');
         q('.sm-cue-label',cue).textContent=label;
-        q('.sm-cue-detail',cue).textContent=item.reference+' · '+tr('읽기와 묵상','Read & reflect');
-        cue.setAttribute('aria-label',label+' · '+item.reference);
+        q('.sm-cue-detail',cue).textContent=displayReference(item)+' · '+tr('읽기와 묵상','Read & reflect');
+        cue.setAttribute('aria-label',label+' · '+displayReference(item));
       }
     }
     if(focusEntry){
@@ -168,6 +179,7 @@
     updateEntries();
     if(!overlay.hidden)render();
   });
+  q('.sm-back',overlay).setAttribute('aria-label',tr('뒤로','Back'));
   q('.sm-back',overlay).addEventListener('click',back);
   function open(){
     lastFocused=document.activeElement;previousBodyOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
@@ -244,7 +256,7 @@
       providerError=String(error&&error.message||error);passageText='';
     }finally{if(serial===requestNumber){loading=false;render();}}
   }
-  function resetContent(){content.replaceChildren();heading.textContent=screen==='library'?tr('말씀 서재','Scripture Library'):screen==='import'?tr('학습 기록 복원','Restore progress'):tr('말씀 묵상','Scripture reflection');eyebrow.textContent=screen==='practice'?'FOCUS · DEVOTION':'ON_HARU · SCRIPTURE';counter.textContent=screen==='practice'&&active?active.order+'/100':catalog.length+' '+tr('구절','passages');}
+  function resetContent(){content.replaceChildren();heading.textContent=screen==='library'?tr('말씀 서재','Scripture Library'):screen==='import'?tr('학습 기록 복원','Restore progress'):tr('말씀 묵상','Scripture reflection');eyebrow.textContent=screen==='practice'?tr('집중 · 묵상','FOCUS · DEVOTION'):tr('온하루 · 말씀','ON_HARU · SCRIPTURE');counter.textContent=screen==='practice'&&active?active.order+'/100':catalog.length+' '+tr('구절','passages');}
   function render(){resetContent();if(screen==='library')renderLibrary();else if(screen==='import')renderImport();else renderPractice();}
   function statusLabel(record){
     const labels=[];
@@ -256,7 +268,7 @@
   function renderPractice(){
     if(!active)return;
     const r=recordFor(active.id);
-    const ref=el('div','sm-reference',active.reference+' · '+(translation==='NKRV'?'개역개정':'NLT'));content.append(ref);
+    const ref=el('div','sm-reference',displayReference(active)+' · '+(translation==='NKRV'?'개역개정':'NLT'));content.append(ref);
     if(koreanVerses.has(active.id)){
       const versions=el('div','sm-segments sm-versions');versions.setAttribute('role','group');versions.setAttribute('aria-label',tr('성경 번역본','Bible translation'));
       for(const [v,label] of [['NLT','English · NLT'],['NKRV','한국어 · 개역개정']]){
@@ -379,7 +391,7 @@
   }
   function writeReflection(){
     if(!active)return;
-    const reference=active.reference;
+    const reference=displayReference(active);
     // Handoff replaces only the temporary overlay history entry, then uses the existing Write composer.
     // Do not race asynchronous history.back() against the app's own navigation.
     if(history.state?.smOverlay){
@@ -453,12 +465,12 @@
   function updateLibraryList(){
     const target=q('#sm-list',content);if(!target)return;target.replaceChildren();
     const needle=searchText.trim().toLowerCase();
-    const items=catalog.filter(x=>(filter==='all'||(filter==='read'&&!!recordFor(x.id).read_at)||(filter==='saved'&&recordFor(x.id).saved_for_later))&&(!needle||x.reference.toLowerCase().includes(needle)||x.book.toLowerCase().includes(needle)||String(x.chapter).includes(needle)));
+    const items=catalog.filter(x=>(filter==='all'||(filter==='read'&&!!recordFor(x.id).read_at)||(filter==='saved'&&recordFor(x.id).saved_for_later))&&(!needle||x.reference.toLowerCase().includes(needle)||x.book.toLowerCase().includes(needle)||displayReference(x).toLowerCase().includes(needle)||String(x.chapter).includes(needle)));
     if(!items.length){target.append(el('p','sm-empty',tr('일치하는 말씀이 없어요. 검색어나 필터를 바꿔보세요.','No matching passages. Change your search or filter.')));return;}
     for(const item of items){
       const row=button('','sm-list-row');
       const order=el('span','sm-list-number',String(item.order).padStart(2,'0'));
-      const desc=el('span','sm-list-desc');desc.append(el('strong','',item.reference));desc.append(el('small','',statusLabel(recordFor(item.id))));
+      const desc=el('span','sm-list-desc');desc.append(el('strong','',displayReference(item)));desc.append(el('small','',statusLabel(recordFor(item.id))));
       const arrow=el('span','sm-list-arrow','›');arrow.setAttribute('aria-hidden','true');row.append(order,desc,arrow);
       row.onclick=()=>openPractice(item,'library');target.append(row);
     }
