@@ -17,11 +17,19 @@ const dir='test-results/release-rehearsal';
 await mkdir(dir,{recursive:true});
 const report={checks:[],errors:[],scope:'Immutable Pages assets + local same-origin simulation of documented Worker startup rewrites; not a production Worker deployment.'};
 function pass(name){report.checks.push(name);console.log('PASS',name)}
+const immutableDownloads=new Map();
 const download=async url=>{
- const response=await fetch(url,{signal:AbortSignal.timeout(30000),cache:'no-store'});
- assert.equal(response.status,200,url);
- assert.equal(new URL(response.url).origin,new URL(url).origin,'Unexpected origin redirect: '+url);
- return {response,bytes:Buffer.from(await response.arrayBuffer())};
+ if(!immutableDownloads.has(url)){
+  const pending=(async()=>{
+   const response=await fetch(url,{signal:AbortSignal.timeout(30000),cache:'no-store'});
+   assert.equal(response.status,200,url);
+   assert.equal(new URL(response.url).origin,new URL(url).origin,'Unexpected origin redirect: '+url);
+   return {response,bytes:Buffer.from(await response.arrayBuffer())};
+  })();
+  immutableDownloads.set(url,pending);
+  pending.catch(()=>{if(immutableDownloads.get(url)===pending)immutableDownloads.delete(url)});
+ }
+ return immutableDownloads.get(url);
 };
 function coreList(sw){const match=sw.match(/const CORE=(\[[^\n]*\]);/);assert.ok(match,'CORE list missing');return JSON.parse(match[1])}
 let active=builds.old,browser;
@@ -57,6 +65,15 @@ try{
   }));
   pass(name+' exact core bytes: '+paths.length+' URL references');
  }
+ // Prime immutable published resources (not browser caches) to separate CDN latency from service-worker lifecycle assertions.
+ for(const build of Object.values(builds)){
+  const sw=await download(build.url+'/legacy/sw.js');
+  const paths=[...new Set(['./index.html','./sw.js',...coreList(sw.bytes.toString())])];
+  for(let i=0;i<paths.length;i+=4)await Promise.all(paths.slice(i,i+4).map(path=>{
+   const u=new URL(path,build.url+'/legacy/');if(u.pathname.endsWith('/'))u.pathname+='index.html';return download(u.href);
+  }));
+ }
+ await Promise.all(['morning','day','sunset','night'].map(p=>download(startup+'/legacy/onharu-startup-20261109/launch-'+p+'.webp')));
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
  const url='http://127.0.0.1:'+server.address().port+'/';
  browser=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage']});
@@ -75,7 +92,7 @@ try{
    await page.locator('.tabs [data-page="capture"]').click();
    await page.locator('#qc-text').fill(text);
    await page.locator('#qc-submit').click();
-   await page.waitForFunction(({key,text})=>window.localStorage.getItem(key)?.includes(text),{key,text});
+   await page.waitForFunction(({key,text})=>Object.values(JSON.parse(window.localStorage.getItem(key)||'{}').days||{}).some(day=>day.quickCaptureEntries?.some(entry=>entry.text===text)),{key,text});
   };
   const installed=async b=>{
    const core=coreList((await download(b.url+'/legacy/sw.js')).bytes.toString());
@@ -101,7 +118,7 @@ try{
     }
    };
    await expectCache();
-   await page.reload({waitUntil:'domcontentloaded'});
+   await page.reload({waitUntil:'domcontentloaded',timeout:60000});
    await page.locator('.tabs [data-page="capture"]').waitFor({state:'visible'});
    assert.equal(await page.locator('meta[name="kona-release"]').getAttribute('content'),b.release);
    await expectCache();
