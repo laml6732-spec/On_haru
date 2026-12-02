@@ -5,6 +5,136 @@ import {chromium} from 'playwright-core';
 const executablePath=[process.env.CHROME_PATH,chromium.executablePath(),'/usr/bin/chromium'].find(path=>path&&existsSync(path));
 const browser=await chromium.launch({executablePath,args:['--no-sandbox','--disable-partial-raster']});
 const url=process.env.ONHARU_URL||'http://127.0.0.1:8080/legacy/';
+async function verifyScheduleRecordEdits(page, records){
+ const past='2026-11-24', current='2026-11-25', future='2026-11-26';
+ const id='qa-series-records', alias='qa-legacy-lecture';
+ const maps=['eventNotes','eventInfo','meals','eventNoteTitles','eventNoteTags','eventNoteReflections','eventMoods'];
+ const initial=await page.evaluate(({id,alias,past,current,future})=>{
+  const make=(id,category,extra={})=>({id,title:id,category,start:'13:00',end:'14:00',since:past,until:'',repeat:'daily',days:[],...extra});
+  db.events.push(make(id,'duty',{base:true,source:{revision:4}}),make('qa-lecture-meta','lecture'),
+   make('qa-personal-kind','personal',{repeat:'none',since:current,base:true,source:{revision:2}}));
+  db.settings.morningLectureAliases??={};
+  db.settings.morningLectureAliases[id]=[alias];
+  db.overrides[id+'|'+current]={start:'13:15',source:{detail:'dated'},category:'group'};
+  db.overrides[id+'|'+future]={title:'Future exception',source:{detail:'future'}};
+  db.skip[id+'|2026-11-27']=true;
+  db.overrides[id+'|other|'+current]={title:'Unrelated legacy ID'};
+  db.skip[id+'|other|'+future]=true;
+  for(const d of [past,current,future]){
+   const row=day(d);
+   for(const [key,value] of Object.entries({
+    eventNotes:'Event memo',eventInfo:{speaker:'Guest',topic:'Topic',source:true},meals:'Meal memo',
+    eventNoteTitles:'Title',eventNoteTags:['gratitude'],eventNoteReflections:[{id:'refl',text:'Reflection'}],eventMoods:'peace',
+   }))(row[key]??={})[id]=value;
+   row.timeNotes={13:{free:{text:'Unlinked'},[id]:{text:'Time note',extra:1},[alias]:'Legacy note'}};
+   row.important=[id,'unrelated'];
+   row.legacyMergedIds=[id];
+   row.unifiedNotesSaved=d===future?[]:[id];
+   row.sessions.push({id:'session-'+d,eventId:id,kind:'prayer',prayerId:'',start:'13:20',seconds:60});
+   row.quickCaptureEntries=[{id:'note-'+d,scheduleId:id,scheduleTitle:'Original title',scheduleTime:'13:00–14:00',text:'Linked memo'}];
+   row.qcDraft={text:'Draft memo',eventId:id,manual:true};
+  }
+  day(current).eventInfo['qa-lecture-meta']={speaker:' Speaker ',topic:'Topic',individual:false,source:{id:'legacy'}};
+  if(!save())throw Error('Fixture not saved');
+  changeDate(current);nav('schedule',{sub:'events'});
+  return JSON.parse(window.localStorage.getItem('kona.legacy.v1.dayframe'));
+ },{id,alias,past,current,future});
+ const choice=()=>page.locator('#choiceList .choice');
+ const edit=async(title,scope)=>{
+  await page.locator('#eventManageList [role=button]').filter({hasText:title}).click();
+  await choice().nth(scope).click();
+ };
+ const saveDay=async()=>{
+  await page.locator('#saveEventMemo').click();
+  await page.locator('#eventModal').waitFor({state:'hidden'});
+ };
+ await edit(id,0);
+ await page.locator('#ovTitle').fill('QA dated edit');
+ await page.locator('#ovCategory').selectOption('work');
+ await saveDay();
+ const dated=(await records()).overrides[id+'|'+current];
+ assert.deepEqual(dated,{...initial.overrides[id+'|'+current],title:'QA dated edit',scheduleCategory:'work'},'day-only edit preserves functional kind, metadata and inherited fields');
+
+ await edit('qa-lecture-meta',0);
+ await page.locator('#ovTitle').fill('QA renamed lecture');
+ await saveDay();
+ assert.deepEqual((await records()).days[current].eventInfo['qa-lecture-meta'],initial.days[current].eventInfo['qa-lecture-meta'],'renaming an occurrence preserves lecture metadata');
+
+ await edit('qa-personal-kind',1);
+ await page.locator('#allScheduleCategoriesLabel').click();
+ await page.locator('#eventCategory').selectOption('lecture');
+ await page.locator('#eventSave').click();
+ await page.locator('#eventFormModal').waitFor({state:'hidden'});
+ assert.deepEqual((await records()).events.find(event=>event.id==='qa-personal-kind'),
+  {...initial.events.find(event=>event.id==='qa-personal-kind'),scheduleCategory:'lecture'},'a lecture label alone preserves the existing personal feature and template metadata');
+
+ await edit('QA dated edit',1);
+ await page.locator('#eventTitle').fill('QA whole series');
+ await page.locator('#catChips [data-category-id=rest]').click();
+ await page.locator('#eventSave').click();
+ await choice().nth(1).click();
+ const whole=(await records()).events.find(event=>event.id===id);
+ assert.deepEqual(whole,{...initial.events.find(event=>event.id===id),title:'QA whole series',base:false,scheduleCategory:'rest'},'series edit preserves functional kind and prior fields');
+
+ await page.locator('.tabs [data-page=capture]').click();
+ await page.evaluate(()=>nav('schedule',{sub:'events'}));
+ await edit('QA dated edit',1);
+ await page.locator('#eventTitle').fill('QA from this date');
+ await page.locator('#eventSave').click();
+ const beforeSplit=await records();
+ await page.evaluate(()=>{
+  const original=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(key,value){
+   if(key==='kona.legacy.v1.dayframe'){
+    Storage.prototype.setItem=original;
+    throw new DOMException('Synthetic quota error','QuotaExceededError');
+   }
+   return original.call(this,key,value);
+  };
+ });
+ await choice().first().click();
+ assert.deepEqual(await records(),beforeSplit,'a failed write leaves storage intact');
+ assert.deepEqual(await page.evaluate(()=>JSON.parse(JSON.stringify(db))),beforeSplit,'a failed write restores in-memory links too');
+ await page.keyboard.press('Escape');
+ await page.locator('.tabs [data-page=capture]').click();
+ await page.evaluate(()=>nav('schedule',{sub:'events'}));
+ await edit('QA dated edit',1);
+ await page.locator('#eventTitle').fill('QA from this date');
+ await page.locator('#eventSave').click();
+ await choice().first().click();
+ const updated=await records(),next=updated.events.find(event=>event.title==='QA from this date');
+ assert.equal(next.category,'duty');
+ assert.deepEqual(next.source,whole.source);
+ assert.equal(next.since,current);
+ assert.deepEqual(updated.events.find(event=>event.id===id),{...whole,until:past});
+ assert.deepEqual(updated.days[past],beforeSplit.days[past]);
+ assert.deepEqual(updated.overrides[next.id+'|'+current],beforeSplit.overrides[id+'|'+current]);
+ assert.deepEqual(updated.overrides[next.id+'|'+future],beforeSplit.overrides[id+'|'+future]);
+ assert.equal(updated.skip[next.id+'|2026-11-27'],true);
+ assert.deepEqual(updated.overrides[id+'|other|'+current],beforeSplit.overrides[id+'|other|'+current]);
+ assert.equal(updated.skip[id+'|other|'+future],true);
+ for(const d of [current,future]){
+  const before=beforeSplit.days[d],after=updated.days[d];
+  for(const field of maps){
+   assert.deepEqual(after[field][next.id],before[field][id],field);
+   assert.equal(Object.hasOwn(after[field],id),false,field);
+  }
+  assert.deepEqual(after.timeNotes[13],{free:before.timeNotes[13].free,[next.id]:before.timeNotes[13][id],[alias]:before.timeNotes[13][alias]});
+  for(const field of ['important','legacyMergedIds','unifiedNotesSaved'])assert.deepEqual(after[field],before[field].map(value=>value===id?next.id:value),field);
+  assert.deepEqual(after.sessions,before.sessions.map(session=>session.eventId===id?{...session,eventId:next.id}:session));
+  assert.deepEqual(after.quickCaptureEntries,before.quickCaptureEntries.map(entry=>({...entry,scheduleId:next.id})));
+  assert.deepEqual(after.qcDraft,{...before.qcDraft,eventId:next.id});
+ }
+ await page.locator('.tabs [data-page=capture]').click();
+ assert.equal(await page.locator('#qc-text').inputValue(),'Draft memo');
+ await page.locator('#qc-submit').click();
+ const savedDraft=(await records()).days[current].quickCaptureEntries.find(entry=>entry.text==='Draft memo');
+ assert.equal(savedDraft.scheduleId,next.id,'the open Capture editor follows the new series ID');
+ await page.reload();
+ assert.equal(await page.evaluate(({future,nextId})=>eventMemoText(future,nextId).includes('Legacy note'),{future,nextId:next.id}),true);
+ assert.equal(await page.evaluate(({future,nextId})=>dayEvents(future).find(event=>event.id===nextId)?.title,{future,nextId:next.id}),'Future exception');
+}
+
 try{
  for(const [width,theme,language] of [[320,'dark','ko'],[430,'light','en']]){
   const context=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,colorScheme:theme,serviceWorkers:'block',timezoneId:'Pacific/Honolulu'});
@@ -191,8 +321,9 @@ try{
     assert.equal(override.scheduleCategory,raw);
     assert.equal(Object.hasOwn(override,'category'),false);
    }
+   await verifyScheduleRecordEdits(page,records);
    assert.deepEqual(errors,[]);
-   console.log(`PASS ${width}px ${theme} ${language} · presets, legacy links, custom list, archived category and lossless legacy settings/event edits`);
+   console.log(`PASS ${width}px ${theme} ${language} · presets, legacy links, custom list, archived category and lossless legacy settings/event edits, recurring record references and save retry`);
   }finally{await context.close();}
  }
 }finally{await browser.close();}

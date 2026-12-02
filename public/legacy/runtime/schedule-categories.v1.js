@@ -66,9 +66,11 @@ const scheduleCategories = (() => {
    return fields;
   }
   const meta=get(id);
-  const kind=['lecture','meal','worship'].includes(event?.category)?event.category:meta?.kind||'personal';
+  // A label may choose the feature on creation. Existing events retain their
+  // stored kind, including inherited and unrecognized values.
+  const kind=event?event.category:meta?.kind||'personal';
   const scheduleCategory=meta&&Object.hasOwn(CATEGORY,id)&&kind===id?'':meta?id:'none';
-  return {category:kind,scheduleCategory};
+  return event?{scheduleCategory}:{category:kind,scheduleCategory};
  }
  function ids(settings,selected,all=false){
   const saved=settings?.scheduleCategories;

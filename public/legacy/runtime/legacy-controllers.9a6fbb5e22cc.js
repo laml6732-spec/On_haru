@@ -1352,12 +1352,36 @@ let pinNewTask=false;
 function clearTaskForm(){editTask=null;pinNewTask=false;$('taskForm').reset();$('taskKind').value='task';$('taskRepeat').value='none';$('taskSince').value=date;$('taskUntil').value='';$('taskDueNone').checked=true;$('taskDue').value='';weekdayMarkup('taskWeekdays','task');$('taskFormHeading').textContent=KonaI18n.t("New task");$('taskCancel').classList.add('hidden');updateRepeatUI()}
 function beginEditTask(t){editTask=t.id;pinNewTask=false;$('taskImportant').checked=isTaskImportant(t);$('taskTitle').value=t.title;$('taskKind').value=t.kind||'task';$('taskSince').value=t.since;$('taskRepeat').value=t.repeat;$('taskDueNone').checked=!t.due;$('taskDue').value=t.due||'';$('taskUntil').value=t.until||'';weekdayMarkup('taskWeekdays','task',t.days||[]);$('taskFormHeading').textContent=KonaI18n.t("Edit task");updateRepeatUI();openSheet('taskFormModal')}
 function splitEvent(prev,obj,from){
-  const nid=uid();
-  db.events=db.events.map(x=>x.id===prev.id?{...x,until:dayAdd(from,-1)}:x);
-  db.events.push({...obj,id:nid,since:from,base:false});
-  for(const map of [db.overrides,db.skip])for(const k of Object.keys(map)){const i=k.lastIndexOf('|'),id=k.slice(0,i),d=k.slice(i+1);if(id===prev.id&&d>=from){map[nid+'|'+d]=map[k];delete map[k]}}
-  for(const [d,v] of Object.entries(db.days)){if(d<from)continue;for(const f of ['eventNotes','eventInfo'])if(v[f]&&v[f][prev.id]!==undefined){v[f][nid]=v[f][prev.id];delete v[f][prev.id]}
-    for(const s of v.sessions||[])if(s.eventId===prev.id)s.eventId=nid}
+  const oldId=prev.id,newId=uid();
+  const moveKey=(map,fromKey,toKey)=>{
+    if(!map||typeof map!=='object'||!Object.hasOwn(map,fromKey))return;
+    map[toKey]=map[fromKey];
+    delete map[fromKey];
+  };
+  db.events=db.events.map(event=>event.id===oldId?{...event,until:dayAdd(from,-1)}:event);
+  db.events.push({...obj,id:newId,since:from,base:false});
+  for(const map of [db.overrides,db.skip]){
+    for(const key of Object.keys(map)){
+      const separator=key.lastIndexOf('|');
+      if(key.slice(0,separator)===oldId&&key.slice(separator+1)>=from)moveKey(map,key,newId+key.slice(separator));
+    }
+  }
+  const aliases=db.settings.morningLectureAliases;
+  if(Array.isArray(aliases?.[oldId]))aliases[newId]=[...aliases[oldId]];
+  // The series gets a new ID, while the records retain their original dates and content.
+  for(const [d,v] of Object.entries(db.days)){
+    if(d<from)continue;
+    for(const field of ['eventNotes','eventInfo','meals','eventNoteTitles','eventNoteTags','eventNoteReflections','eventMoods']){
+      moveKey(v[field],oldId,newId);
+    }
+    for(const slot of Object.values(v.timeNotes||{}))moveKey(slot,oldId,newId);
+    for(const field of ['important','legacyMergedIds','unifiedNotesSaved']){
+      if(Array.isArray(v[field])&&v[field].includes(oldId))v[field]=v[field].map(id=>id===oldId?newId:id);
+    }
+    for(const session of v.sessions||[])if(session?.eventId===oldId)session.eventId=newId;
+    for(const entry of v.quickCaptureEntries||[])if(entry?.scheduleId===oldId)entry.scheduleId=newId;
+    if(v.qcDraft?.eventId===oldId)v.qcDraft.eventId=newId;
+  }
 }
 // 일정 창: 메모 + 강사·주제 + 이날만 변경 + L1 기도 기록
 function openEventMemo(e){
@@ -1404,20 +1428,53 @@ function renderApplySummary(){
 function weekDatesWith(id){const m=monday(date);return Array.from({length:5},(_,i)=>dayAdd(m,i)).filter(d=>dayEvents(d).some(x=>x.id===id))}
 function saveEventModal(){
   const e=selectedEvent;if(!e)return;const snapshot=JSON.stringify(db),previousLectureUndo=lectureUndo,base=db.events.find(x=>x.id===e.id)||e;
-  const start=$('ovStart').value,end=$('ovEnd').value,title=$('ovTitle').value.trim();
-  if(!title||!start||!end||mins(start)>=mins(end)){toast(KonaI18n.t("Check the event name, start, and end times."));return}
+  const start=$('ovStart').value,end=$('ovEnd').value,title=$('ovTitle').value;
+  if(!title.trim()||!start||!end||mins(start)>=mins(end)){toast(KonaI18n.t("Check the event name, start, and end times."));return}
   const key=e.id+'|'+date,previous=db.overrides[key]||{};
   const categoryFields=scheduleCategories.eventFields($('ovCategory').value,e,previous);
-  const override={title,start,end,shortTitle:$('ovShortTitle').value.trim(),...categoryFields};
-  if(Object.keys(categoryFields).length||Object.entries(override).some(([k,v])=>v!==(base[k]||'')))db.overrides[key]=override;else delete db.overrides[key];
-  setEventNoteTitle(date,e.id,$('eventNoteTitle').value);
-  const dv=day(date);dv.legacyMergedIds??=[];if(!dv.legacyMergedIds.includes(e.id))dv.legacyMergedIds.push(e.id);
-  const dvNote=day(date);dvNote.unifiedNotesSaved??=[];if(!dvNote.unifiedNotesSaved.includes(e.id))dvNote.unifiedNotesSaved.push(e.id);const memo=$('eventMemo').value;if(memo.trim())day(date).eventNotes[e.id]=memo;else if(db.days[date])delete db.days[date].eventNotes[e.id];if(isFoodMeal(e)){day(date).meals??={};if(memo.trim())day(date).meals[e.id]=memo;else delete day(date).meals[e.id];day(date).legacyMergedIds??=[];if(!day(date).legacyMergedIds.includes(e.id))day(date).legacyMergedIds.push(e.id)}
+  const override={...previous,...categoryFields};
+  for(const [field,input] of Object.entries({title,start,end,shortTitle:$('ovShortTitle').value})){
+    if(input===(e[field]??''))continue;
+    const value=input.trim();
+    if(value===(base[field]??''))delete override[field];
+    else override[field]=value;
+  }
+  if(Object.keys(override).length)db.overrides[key]=override;else delete db.overrides[key];
+  const noteTitle=$('eventNoteTitle').value;
+  if(noteTitle!==eventNoteTitle(date,e.id))setEventNoteTitle(date,e.id,noteTitle);
+  const meal=isFoodMeal(e),memo=$('eventMemo').value;
+  if(memo!==(meal?mealLogText(date,e.id):eventMemoText(date,e.id))){
+    const v=day(date);
+    for(const field of ['legacyMergedIds','unifiedNotesSaved']){
+      v[field]??=[];
+      if(!v[field].includes(e.id))v[field].push(e.id);
+    }
+    for(const field of meal?['eventNotes','meals']:['eventNotes']){
+      if(memo.trim())v[field][e.id]=memo;
+      else delete v[field][e.id];
+    }
+  }
   if(e.category==='lecture'){
-    const info={speaker:$('evSpeaker').value.trim(),topic:$('evTopic').value.trim()};
-    const targets=protectedLectureTargets(e,$('evApplyScope').value);
-    lectureUndo=targets.map(({d,id})=>({d,id,info:db.days[d]?.eventInfo?.[id]?{...db.days[d].eventInfo[id]}:null}));
-    for(const {d,id} of targets){const dv=day(d);if(info.speaker||info.topic)dv.eventInfo[id]={...info,individual:$('evApplyScope').value==='day'};else delete dv.eventInfo[id]}
+    const speaker=$('evSpeaker').value,topic=$('evTopic').value;
+    const current=db.days[date]?.eventInfo?.[e.id],scope=$('evApplyScope').value;
+    if(scope!=='day'||speaker!==(current?.speaker||'')||topic!==(current?.topic||'')){
+      const info={
+        speaker:scope==='day'&&speaker===current?.speaker?speaker:speaker.trim(),
+        topic:scope==='day'&&topic===current?.topic?topic:topic.trim()
+      };
+      const targets=protectedLectureTargets(e,scope);
+      lectureUndo=targets.map(({d,id})=>({d,id,info:db.days[d]?.eventInfo?.[id]?{...db.days[d].eventInfo[id]}:null}));
+      for(const {d,id} of targets){
+        const v=day(d),next={...v.eventInfo[id],...info,individual:scope==='day'};
+        if(!info.speaker&&!info.topic){
+          delete next.speaker;
+          delete next.topic;
+          delete next.individual;
+        }
+        if(Object.keys(next).length)v.eventInfo[id]=next;
+        else delete v.eventInfo[id];
+      }
+    }
   }
   if(!save()&&!tutorialPractice){db=JSON.parse(snapshot);lectureUndo=previousLectureUndo;toast(KonaI18n.t("Event changes not saved. Please retry."));return}
   $('eventModal').hidden=true;render();toast(KonaI18n.t("Saved"));
@@ -1812,18 +1869,33 @@ $('eventForm').onsubmit=e=>{
   if(repeat==='weekly'&&!days.length){toast(KonaI18n.t("Choose at least one repeat day."));return}
   const since=$('eventSince').value,until=repeat==='none'?'':$('eventUntil').value;if(until&&until<since){toast(KonaI18n.t("Check the end date."));return}
   const prev=editEvent?db.events.find(x=>x.id===editEvent):null;
-  const obj={id:prev?.id||uid(),title:$('eventTitle').value.trim(),shortTitle:$('eventShortTitle').value.trim(),start,end,...scheduleCategories.eventFields($('eventCategory').value,prev),repeat,days,since,until,base:false};if(!obj.title)return;
-  const snapshot=JSON.stringify(db);
-  const done=()=>{if($('shortTitleScope').value==='sameName')for(const item of db.events)if(item.title===obj.title)item.shortTitle=obj.shortTitle;
-    if(!save()&&!tutorialPractice){db=JSON.parse(snapshot);toast(KonaI18n.t("Schedule not saved. Retry or export a backup."));return}
-    clearEventForm();closeSheet('eventFormModal');render();toast(KonaI18n.t("Saved"))};
-  if(!editEvent){db.events.push(obj);done();return}
-  const canSplit=prev.repeat!=='none'&&editFrom>prev.since&&(!prev.until||editFrom<=prev.until);
-  if(!canSplit){db.events=db.events.map(x=>x.id===editEvent?obj:x);done();return}
-  if(obj.until&&obj.until<editFrom){toast(KonaI18n.t("Check the end date."));return}
+  if(editEvent&&!prev){toast(KonaI18n.t("Schedule not saved. Retry or export a backup."));return}
+  const title=$('eventTitle').value,shortTitle=$('eventShortTitle').value;
+  if(!title.trim())return;
+  const obj={...(prev||{base:false}),id:prev?.id||uid(),start,end,repeat,days,since,until,
+    ...scheduleCategories.eventFields($('eventCategory').value,prev)};
+  if(!prev||title!==prev.title)obj.title=title.trim();
+  if(!prev||shortTitle!==(prev.shortTitle||''))obj.shortTitle=shortTitle.trim();
+  // Explicit edits to template titles or times should survive legacy normalization on reload.
+  if(prev?.base&&(obj.title!==prev.title||start!==prev.start||end!==prev.end))obj.base=false;
+  const done=mutate=>{
+    const saved=guardedMutation(()=>{
+      mutate();
+      if($('shortTitleScope').value==='sameName'){
+        for(const item of db.events)if(item.title===obj.title)item.shortTitle=shortTitle.trim();
+      }
+    },KonaI18n.t("Schedule not saved. Retry or export a backup."));
+    if(!saved)return;
+    clearEventForm();closeSheet('eventFormModal');render();toast(KonaI18n.t("Saved"));
+  };
+  if(!prev){done(()=>db.events.push(obj));return}
+  const replace=()=>done(()=>{db.events=db.events.map(event=>event.id===prev.id?obj:event)});
+  const from=editFrom,canSplit=prev.repeat!=='none'&&from>prev.since&&(!prev.until||from<=prev.until);
+  if(!canSplit){replace();return}
+  if(obj.until&&obj.until<from){toast(KonaI18n.t("Check the end date."));return}
   openChoices(prev.title,[
-    {label:KonaI18n.t("이날부터 앞으로"),sub:KonaI18n.format("Changes from ⟪0⟫ onward · earlier events stay unchanged",[fmt(editFrom)],false),fn:()=>{splitEvent(prev,obj,editFrom);done()}},
-    {label:KonaI18n.t("Entire recurring series"),sub:KonaI18n.t("Apply the change to past dates too"),fn:()=>{db.events=db.events.map(x=>x.id===editEvent?obj:x);done()}}
+    {label:KonaI18n.t("이날부터 앞으로"),sub:KonaI18n.format("Changes from ⟪0⟫ onward · earlier events stay unchanged",[fmt(from)],false),fn:()=>done(()=>splitEvent(prev,obj,from))},
+    {label:KonaI18n.t("Entire recurring series"),sub:KonaI18n.t("Apply the change to past dates too"),fn:replace}
   ]);
 };
 $('taskForm').onsubmit=e=>{
@@ -2505,7 +2577,9 @@ function draft(){if(!manual)chosen=current();paintCaptureLink();day(date).qcDraf
 function refresh(){
 if(page!=='today'&&page!=='capture')return;const es=events(date),sig=es.map(e=>[e.id,e.start,e.end,e.title].join('/')).join('|'),newday=last!==date||lastDatabase!==db;
 if(newday){last=date;lastDatabase=db;const d=db.days[date]?.qcDraft;chosen=d?.eventId||'';manual=d?!!d.manual:false;input.value=d?.text||'';captureTitle.value=d?.title||'';captureTags=Array.isArray(d?.tags)?d.tags.filter(tag=>KONA_NOTE_TAGS.some(([id])=>id===tag)):[];captureImportant=!!d?.important;paintCaptureTags();paintCaptureMarker();signature=''}
-if(newday||signature!==sig){signature=sig;select.replaceChildren(new Option(KonaI18n.language==='ko'?'자동으로 연결 · 일정 종료 후 15분까지':'Auto-link · Event end + 15 min','__auto__'),new Option(KonaI18n.language==='ko'?'연결하지 않음 · 개인 메모':'No schedule · Personal note',''));for(const e of es)select.add(new Option((KonaI18n.language==='ko'?'직접 선택 · ':'Choose · ')+e.start+'–'+e.end+' · '+KonaI18n.eventLabel(e),e.id));if(!manual||(chosen&&!es.some(e=>e.id===chosen))){manual=false;chosen=current()}select.value=manual?chosen:'__auto__'}
+if(newday||signature!==sig){signature=sig;select.replaceChildren(new Option(KonaI18n.language==='ko'?'자동으로 연결 · 일정 종료 후 15분까지':'Auto-link · Event end + 15 min','__auto__'),new Option(KonaI18n.language==='ko'?'연결하지 않음 · 개인 메모':'No schedule · Personal note',''));for(const e of es)select.add(new Option((KonaI18n.language==='ko'?'직접 선택 · ':'Choose · ')+e.start+'–'+e.end+' · '+KonaI18n.eventLabel(e),e.id));
+if(manual&&chosen&&!es.some(e=>e.id===chosen))chosen=db.days[date]?.qcDraft?.eventId||chosen;
+if(!manual||(chosen&&!es.some(e=>e.id===chosen))){manual=false;chosen=current()}select.value=manual?chosen:'__auto__'}
 else if(!manual){chosen=current()}
 paintCaptureLink();updateSubmit();
 }
