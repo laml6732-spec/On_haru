@@ -1160,8 +1160,9 @@ body .app #page-records #new-reflect-page .rv-timeline .rv-daily-record.review-i
 /* Read-only task list at the end of Daily Review. */
 #new-reflect-page .rv-task-summary {
   margin-block-start: 22px;
-  padding-block: 12px 4px;
-  border-block-start: 1px solid var(--line);
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
   color: var(--ink);
   font-family: var(--font-ui);
 }
