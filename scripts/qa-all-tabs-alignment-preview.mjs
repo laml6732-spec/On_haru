@@ -216,6 +216,17 @@ for(const width of widths)for(const theme of ['light','dark'])for(const language
   await page.locator('#welcomeSkip').waitFor({state:'visible',timeout:15000});
   await page.locator('#welcomeSkip').click({timeout:15000});
   await page.locator('#tutorialModal').waitFor({state:'hidden',timeout:15000});
+  // New profiles start with an empty schedule. Populate the timetable being measured.
+  await page.evaluate(()=>{
+   const events=[
+    {id:'qa-plan-with-note',title:'Alignment QA class',category:'lecture',start:'09:00',end:'11:00'},
+    {id:'qa-plan-without-note',title:'Alignment QA meeting',category:'group',start:'12:00',end:'13:00'},
+   ];
+   db.events.push(...events.map(event=>({...event,since:date,until:'',repeat:'none',days:[]})));
+   day(date).eventNotes['qa-plan-with-note']='Alignment QA linked note';
+   if(!save())throw Error('Could not save the alignment fixture');
+   render();
+  });
   const appearance=await page.evaluate(()=>({theme:document.documentElement.dataset.appearance,lang:document.documentElement.lang,scale:Number(getComputedStyle(document.documentElement).getPropertyValue('--kona-ui-scale'))}));
   pass(row,'actual theme/language/text scale',appearance.theme===theme&&appearance.lang.toLowerCase().startsWith(language)&&Math.abs(appearance.scale-Number(size)/13.5)<.01,appearance);
 

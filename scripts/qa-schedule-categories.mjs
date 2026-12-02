@@ -61,12 +61,11 @@ async function verifyScheduleRecordEdits(page, records){
  assert.deepEqual((await records()).days[current].eventInfo['qa-lecture-meta'],initial.days[current].eventInfo['qa-lecture-meta'],'renaming an occurrence preserves lecture metadata');
 
  await edit('qa-personal-kind',1);
- await page.locator('#allScheduleCategoriesLabel').click();
- await page.locator('#eventCategory').selectOption('lecture');
+ await page.locator('#catChips [data-category-id=social]').click();
  await page.locator('#eventSave').click();
  await page.locator('#eventFormModal').waitFor({state:'hidden'});
  assert.deepEqual((await records()).events.find(event=>event.id==='qa-personal-kind'),
-  {...initial.events.find(event=>event.id==='qa-personal-kind'),scheduleCategory:'lecture'},'a lecture label alone preserves the existing personal feature and template metadata');
+  {...initial.events.find(event=>event.id==='qa-personal-kind'),scheduleCategory:'social'},'a social label alone preserves the existing personal feature and template metadata');
 
  await edit('QA dated edit',1);
  await page.locator('#eventTitle').fill('QA whole series');
@@ -168,8 +167,9 @@ try{
     await page.locator('#eventSave').click();
     await page.locator('#eventFormModal').waitFor({state:'hidden'});
    };
+   assert.deepEqual((await records()).events,[]);
    await openForm();
-   assert.deepEqual(await ids(),['none','work','learning','faith','social','health','meals','dailyLife','rest']);
+   assert.deepEqual(await ids(),['none','work','learning','faith','social','health','meals','dailyLife','rest','travel']);
    assert.equal(await page.locator('#eventCategory').inputValue(),'none');
    await saveEvent('QA work','work');
    assert.equal((await records()).events.find(event=>event.title==='QA work').scheduleCategory,'work');
@@ -191,17 +191,19 @@ try{
    const initial=await records();
    await settings();await preset.selectOption('dts');await apply();
    await openForm();
-   assert.deepEqual(await ids(),['none','lecture','dtsPrayer','oneOnOne','smallGroup','duty','meals','personal']);
+   assert.deepEqual(await ids(),['none','lecture','worshipService','prayer','oneOnOne','smallGroup','duty','meals','dailyLife','rest','travel']);
    await page.keyboard.press('Escape');
    await settings();await preset.selectOption('outreach');await apply();
    await openForm();
-   assert.deepEqual(await ids(),['none','ministry','preparation','team','dtsPrayer','travel','meals','dailyLife','rest']);
+   assert.deepEqual(await ids(),['none','ministry','preparation','team','worshipService','prayer','travel','meals','dailyLife','rest']);
+   assert.deepEqual(await page.locator('#eventCategory option').evaluateAll(options=>options.map(o=>o.value)),await ids());
    await page.keyboard.press('Escape');
    const afterSwitch=await records();
    assert.deepEqual(afterSwitch.events,initial.events);
    assert.deepEqual(afterSwitch.days,initial.days);
    await page.evaluate(()=>openEventMemo(dayEvents(date).find(event=>event.id==='class-qa')));
    assert.equal(await page.locator('#ovCategory').inputValue(),'lecture');
+   assert.equal(await page.locator('#ovCategory option[value=personal]').count(),0);
    assert.equal(await page.locator('#evSpeaker').inputValue(),'QA speaker');
    await page.keyboard.press('Escape');
    await page.evaluate(()=>openEventMemo(dayEvents(date).find(event=>event.id==='prayer-qa')));
@@ -220,12 +222,15 @@ try{
    await settings();await editor.locator('summary').first().click();
    assert.equal(await editor.locator('[data-category-name]').count(),0);
    await editor.locator('select').selectOption('outreach');
-   await editor.getByRole('button',{name:/프리셋 복사|Copy preset/}).click();
+   const copyPreset=editor.getByRole('button',{name:/프리셋 복사|Copy preset/});
+   await copyPreset.click();
+   await copyPreset.click();
+   assert.equal(await editor.locator('[data-category-name]').count(),9);
    await editor.getByRole('button',{name:/분류 추가|Add category/}).click();
    await editor.locator('[data-category-name]').last().fill('QA custom');
    await editor.locator('input[aria-label^="이모지"],input[aria-label^="Emoji"]').last().fill('⭐');
-   await editor.getByRole('button',{name:/위로 이동 9|Move up 9/,exact:true}).click();
-   const customId=await editor.locator('[data-category-name]').nth(7).getAttribute('data-category-name');
+   await editor.getByRole('button',{name:/위로 이동 10|Move up 10/,exact:true}).click();
+   const customId=await editor.locator('[data-category-name]').nth(8).getAttribute('data-category-name');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    await apply();
    await openForm();
@@ -255,6 +260,9 @@ try{
    await apply();
    const restored=await records();
    const customList=restored.settings.scheduleCategories.custom;
+   assert.equal(restored.settings.scheduleCategories.customInitialized,true);
+   assert.deepEqual(customList.filter(entry=>entry.id!==customId).map(entry=>entry.sourceCategoryId),
+    ['ministry','preparation','team','worshipService','prayer','travel','meals','dailyLife','rest']);
    assert.deepEqual(customList.find(entry=>entry.id===customId),{
     id:customId,name:'QA renamed label',emoji:'⭐',kind:'personal',cls:'gray',hidden:false,
    });
@@ -263,6 +271,7 @@ try{
    const closeSettings=async()=>{
     await panel.locator('.settings-close').click();
     await panel.locator('.settings-panel-body').waitFor({state:'hidden'});
+    await page.waitForFunction(()=>!history.state?.konaUILayer);
    };
    await settings();
    await preset.selectOption('everyday');
@@ -292,9 +301,9 @@ try{
    await apply();
 
    const expectedIds={
-    everyday:['none','work','learning','faith','social','health','meals','dailyLife','rest'],
-    dts:['none','lecture','dtsPrayer','oneOnOne','smallGroup','duty','meals','personal'],
-    outreach:['none','ministry','preparation','team','dtsPrayer','travel','meals','dailyLife','rest'],
+    everyday:['none','work','learning','faith','social','health','meals','dailyLife','rest','travel'],
+    dts:['none','lecture','worshipService','prayer','oneOnOne','smallGroup','duty','meals','dailyLife','rest','travel'],
+    outreach:['none','ministry','preparation','team','worshipService','prayer','travel','meals','dailyLife','rest'],
     custom:['none',...customList.map(entry=>entry.id)],
    };
    // Visit every ordered pair once, including reopening each current mode.
@@ -328,6 +337,20 @@ try{
    }
    assert.equal(checkedPairs.size,16);
    console.log(`PASS ${width}px ${theme} ${language} · 16/16 mode pairs, empty custom list, restore, discard and failed Apply retry`);
+
+   await settings();
+   await editor.locator('summary').first().click();
+   const customName=editor.locator(`[data-category-name="${customId}"]`);
+   const savedModeState=await records();
+   const formStatus=panel.locator('.settings-apply-actions [role=status]');
+   await customName.fill(customList[0].name.normalize('NFD'));
+   await applyButton.click();
+   assert.match(await formStatus.textContent(),/같은 이름|already exists/);
+   await customName.fill('👩🏽‍🤝‍👩🏻'.repeat(25));
+   await applyButton.click();
+   assert.match(await formStatus.textContent(),/24/);
+   assert.deepEqual(await records(),savedModeState);
+   await closeSettings();
 
    // Older backups can carry values outside the limits for new input.
    const original=await page.evaluate(()=>{
@@ -411,6 +434,24 @@ try{
     assert.equal(Object.hasOwn(override,'category'),false);
    }
    await verifyScheduleRecordEdits(page,records);
+   await page.evaluate(()=>{
+    db.settings.scheduleCategories={
+     mode:'custom',customInitialized:true,
+     custom:Array.from({length:32},(_,index)=>({id:'user-limit-'+index,name:'Limit '+index,hidden:index===31})),
+    };
+    if(!save())throw Error('Capacity fixture not saved');
+   });
+   await page.reload();
+   const legacyAboveLimit=await records();
+   await settings();await editor.locator('summary').first().click();
+   assert.equal(await editor.locator('[data-category-name]').count(),31);
+   await editor.getByRole('button',{name:/분류 추가|Add category/}).click();
+   assert.match(await editor.getByRole('status').textContent(),/30/);
+   await editor.locator('.schedule-category-list details summary').click();
+   await editor.getByRole('button',{name:/다시 표시|Show again/}).click();
+   assert.match(await editor.getByRole('status').textContent(),/30/);
+   await closeSettings();
+   assert.deepEqual(await records(),legacyAboveLimit);
    assert.deepEqual(errors,[]);
    console.log(`PASS ${width}px ${theme} ${language} · presets, legacy links, custom list, archived category and lossless legacy settings/event edits, recurring record references and save retry`);
   }finally{await context.close();}

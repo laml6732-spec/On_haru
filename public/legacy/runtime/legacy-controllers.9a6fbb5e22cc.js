@@ -380,7 +380,7 @@ function load(){
   raw=localStorage.getItem(KEY);lastKnownSavedRaw=raw;
   if(!raw)for(const k of OLD_KEYS){const old=localStorage.getItem(k);if(old){raw=old;sourceKey=k;break}}
  }catch(_){}
- const empty=()=>{const n=blank();n.events=defaultEvents();n.settings.morningUnified=true;return n};
+ const empty=()=>{const n=blank();n.settings.morningUnified=true;return n};
  if(!raw)return empty();
  let parsed;
  try{parsed=JSON.parse(raw)}catch(e){protectDamagedStorage(raw,sourceKey,KonaI18n.t("Saved data could not be parsed."));return empty()}
@@ -1275,7 +1275,8 @@ function renderScheduleCategoryChips(){
  const select=$('eventCategory'),root=$('catChips');
  const focusId=root.contains(document.activeElement)?document.activeElement.dataset.categoryId:null;
  const chips=scheduleCategories.ids(db.settings,select.value).map(id=>{
-  const meta=scheduleCategories.display(id),active=id===select.value;
+  const active=id===select.value;
+  const meta=active&&select.selectedOptions[0]?select.selectedOptions[0].dataset:scheduleCategories.display(id);
   const chip=el('button','chip'+(active?' active':''));
   chip.type='button';chip.dataset.categoryId=id;
   chip.textContent=[meta.emoji,meta.name].filter(Boolean).join(' ');
@@ -1346,8 +1347,8 @@ function openDeleteSheet(e){
   }else items.push({label:KonaI18n.t("Delete"),sub:`${fmt(date)} ${base.start}–${base.end}`,danger:true,fn:removeAll});
   openChoices(base.title,items);
 }
-function clearEventForm(){editEvent=null;$('eventShortNameDetails').open=false;$('eventScopeHelp').hidden=true;$('eventForm').reset();$('allScheduleCategories').open=false;scheduleCategories.fill($('eventCategory'),'none');$('eventStart').value='18:30';$('eventEnd').value='20:30';$('eventRepeat').value='none';$('eventSince').value=date;$('eventUntil').value='';weekdayMarkup('eventWeekdays','event');$('eventFormHeading').textContent=KonaI18n.t("New event");$('eventCancel').classList.add('hidden');updateRepeatUI();renderShortPreview()}
-function beginEditEvent(e){if(!e)return;$('eventShortNameDetails').open=false;editEvent=e.id;editFrom=date;$('eventTitle').value=e.title;$('eventShortTitle').value=e.shortTitle||'';$('eventStart').value=e.start;$('eventEnd').value=e.end;$('allScheduleCategories').open=false;scheduleCategories.fill($('eventCategory'),scheduleCategories.eventId(e));$('eventRepeat').value=e.repeat;$('eventSince').value=e.since;$('eventUntil').value=e.until||'';weekdayMarkup('eventWeekdays','event',e.days||[]);$('eventFormHeading').textContent=e.repeat==='none'?KonaI18n.t("Edit event"):KonaI18n.t("Edit recurring event");$('eventScopeHelp').hidden=false;$('eventScopeHelp').textContent=e.repeat==='none'?KonaI18n.t("This event only."):KonaI18n.t("Choose when changes apply: from a date onward or to the whole series. Existing notes stay with their dates.");updateRepeatUI();renderShortPreview();openSheet('eventFormModal')}
+function clearEventForm(){editEvent=null;$('eventShortNameDetails').open=false;$('eventScopeHelp').hidden=true;$('eventForm').reset();scheduleCategories.fill($('eventCategory'),'none');$('eventStart').value='18:30';$('eventEnd').value='20:30';$('eventRepeat').value='none';$('eventSince').value=date;$('eventUntil').value='';weekdayMarkup('eventWeekdays','event');$('eventFormHeading').textContent=KonaI18n.t("New event");$('eventCancel').classList.add('hidden');updateRepeatUI();renderShortPreview()}
+function beginEditEvent(e){if(!e)return;$('eventShortNameDetails').open=false;editEvent=e.id;editFrom=date;$('eventTitle').value=e.title;$('eventShortTitle').value=e.shortTitle||'';$('eventStart').value=e.start;$('eventEnd').value=e.end;scheduleCategories.fill($('eventCategory'),scheduleCategories.eventId(e),e);$('eventRepeat').value=e.repeat;$('eventSince').value=e.since;$('eventUntil').value=e.until||'';weekdayMarkup('eventWeekdays','event',e.days||[]);$('eventFormHeading').textContent=e.repeat==='none'?KonaI18n.t("Edit event"):KonaI18n.t("Edit recurring event");$('eventScopeHelp').hidden=false;$('eventScopeHelp').textContent=e.repeat==='none'?KonaI18n.t("This event only."):KonaI18n.t("Choose when changes apply: from a date onward or to the whole series. Existing notes stay with their dates.");updateRepeatUI();renderShortPreview();openSheet('eventFormModal')}
 let pinNewTask=false;
 function clearTaskForm(){editTask=null;pinNewTask=false;$('taskForm').reset();$('taskKind').value='task';$('taskRepeat').value='none';$('taskSince').value=date;$('taskUntil').value='';$('taskDueNone').checked=true;$('taskDue').value='';weekdayMarkup('taskWeekdays','task');$('taskFormHeading').textContent=KonaI18n.t("New task");$('taskCancel').classList.add('hidden');updateRepeatUI()}
 function beginEditTask(t){editTask=t.id;pinNewTask=false;$('taskImportant').checked=isTaskImportant(t);$('taskTitle').value=t.title;$('taskKind').value=t.kind||'task';$('taskSince').value=t.since;$('taskRepeat').value=t.repeat;$('taskDueNone').checked=!t.due;$('taskDue').value=t.due||'';$('taskUntil').value=t.until||'';weekdayMarkup('taskWeekdays','task',t.days||[]);$('taskFormHeading').textContent=KonaI18n.t("Edit task");updateRepeatUI();openSheet('taskFormModal')}
@@ -1393,7 +1394,7 @@ function openEventMemo(e){
   renderEventCheckin(e);
   const lec=e.category==='lecture';$('lectureBox').classList.toggle('hidden',!lec);
   if(lec){const info=v?.eventInfo?.[e.id]||{};$('evSpeaker').value=info.speaker||'';$('evTopic').value=info.topic||'';$('evApplyScope').value='day';$('evApplyScope').querySelector('[value=morningWeek]').disabled=!isMorningLecture(e);renderApplySummary()}
-  $('ovBox').classList.remove('hidden');$('ovStart').value=e.start;$('ovEnd').value=e.end;$('ovTitle').value=e.title;$('ovShortTitle').value=e.shortTitle||'';scheduleCategories.fill($('ovCategory'),scheduleCategories.eventId(e));
+  $('ovBox').classList.remove('hidden');$('ovStart').value=e.start;$('ovEnd').value=e.end;$('ovTitle').value=e.title;$('ovShortTitle').value=e.shortTitle||'';scheduleCategories.fill($('ovCategory'),scheduleCategories.eventId(e),e);
   $('evPray').classList.toggle('hidden',e.category!=='worship');updateEvPray();
   $('eventModal').hidden=false;
 }
@@ -1778,7 +1779,6 @@ async function initPersist(){
 }
 
 /* ===== 이벤트 연결 ===== */
-$('allScheduleCategoriesLabel').textContent=KonaI18n.language==='ko'?'모든 분류':'All categories';
 $$('.tabs [data-page]').forEach(b=>b.onclick=()=>nav(b.dataset.page));
 document.addEventListener('click',e=>{const link=e.target.closest('.review-nav a');if(!link)return;e.preventDefault();const target=document.getElementById(link.getAttribute('href').slice(1));const scroll=()=>target?.scrollIntoView({behavior:'instant',block:'start'});if(page!=='records'){nav('records');requestAnimationFrame(()=>setTimeout(scroll,0))}else scroll()},true);
 $$('[data-go]').forEach(b=>b.onclick=()=>nav(b.dataset.go,{sub:b.dataset.sub||undefined}));
