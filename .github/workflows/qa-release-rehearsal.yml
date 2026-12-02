@@ -1,0 +1,73 @@
+name: OnHaru release evidence (schedule v61)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/legacy/**'
+      - 'scripts/qa-release-rehearsal.mjs'
+      - '.github/workflows/qa-release-rehearsal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  immutable-pages-rehearsal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: git diff --exit-code f83621e76cd8434122920af95cd5e182f8667566 HEAD -- public/legacy
+      - run: npm install --no-save --no-package-lock playwright-core@1.56.1
+      - run: npx playwright-core install --with-deps chromium
+      - run: node --check scripts/qa-release-rehearsal.mjs
+      - run: node scripts/qa-release-rehearsal.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: schedule-v61-rehearsal
+          path: test-results/release-rehearsal/
+  current-main-visual-evidence:
+    # Capture evidence for review, not a pixel-parity pass or a replacement for the strict gate.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [320,360,390,430,768,1024]
+    env:
+      ONHARU_WIDTH: ${{ matrix.width }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright-core@1.56.1
+      - run: npx playwright-core install --with-deps chromium
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk
+      - name: Capture actual release base and candidate
+        run: |
+          set -euo pipefail
+          base=fdc5d25377196672730ccde6bce21bffffaa6e12
+          test "${{ github.event.pull_request.base.sha || 'fdc5d25377196672730ccde6bce21bffffaa6e12' }}" = "$base"
+          git diff --exit-code f83621e76cd8434122920af95cd5e182f8667566 HEAD -- public/legacy
+          baseline=$(mktemp -d)
+          git archive "$base" public | tar -xf - -C "$baseline"
+          ln -s "$baseline/public" /tmp/onharu-release-public
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory /tmp/onharu-release-public >/tmp/onharu-release-server.log 2>&1 &
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/legacy/ >/dev/null
+          ONHARU_ARTIFACTS=test-results/release-visual/before node scripts/css-render-baseline.mjs
+          ln -sfn "$GITHUB_WORKSPACE/public" /tmp/onharu-release-public
+          ONHARU_ARTIFACTS=test-results/release-visual/after node scripts/css-render-baseline.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: current-main-visual-${{ matrix.width }}
+          path: test-results/release-visual/
