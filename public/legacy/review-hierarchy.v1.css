@@ -1156,3 +1156,60 @@ body .app #page-records #new-reflect-page .rv-timeline .rv-daily-record.review-i
 :root[data-ui-enlarged=true] body .app #page-records #new-reflect-page .rv-seven-toolbar-center{grid-column:1/-1;grid-row:1;justify-self:center}
 :root[data-ui-enlarged=true] body .app #page-records #new-reflect-page .rv-seven-toolbar-left{grid-column:1;grid-row:2}
 :root[data-ui-enlarged=true] body .app #page-records #new-reflect-page .rv-seven-toolbar-right{grid-column:2;grid-row:2}
+
+/* Read-only task list at the end of Daily Review. */
+#new-reflect-page .rv-task-summary {
+  margin-block-start: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  font-family: var(--font-ui);
+}
+#new-reflect-page .rv-task-summary h3 {
+  margin: 0 0 6px;
+  font-size: calc(15px * var(--kona-ui-scale, 1));
+  font-weight: 700;
+}
+#new-reflect-page .rv-task-group + .rv-task-group {
+  margin-block-start: 8px;
+}
+#new-reflect-page .rv-task-group h4 {
+  margin: 0 0 3px;
+  color: var(--sub);
+  font-size: calc(12px * var(--kona-ui-scale, 1));
+  font-weight: 650;
+}
+#new-reflect-page .rv-task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+#new-reflect-page .rv-task-row {
+  display: grid;
+  grid-template-columns: 1.2em minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 7px;
+  padding-block: 2px;
+  font-size: calc(13.5px * var(--kona-ui-scale, 1));
+  line-height: 1.5;
+}
+#new-reflect-page .rv-task-title {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#new-reflect-page .rv-task-status {
+  color: var(--sub);
+  text-align: center;
+}
+#new-reflect-page .rv-task-status.is-done {
+  color: var(--kona-green);
+  font-weight: 700;
+}
+html[data-appearance="dark"] body .app #page-records .rv-task-status.is-done {
+  color: var(--dark-accent, var(--ink)) !important;
+}
+#new-reflect-page .rv-task-prayer {
+  font-size: .88em;
+  line-height: inherit;
+}

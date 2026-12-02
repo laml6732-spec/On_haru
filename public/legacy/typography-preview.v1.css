@@ -480,7 +480,8 @@ body .app #page-capture :is(#konaPriorityTask,.capture-tasks) :is(.pinned-title.
   padding:0 !important;
 }
 body .app #page-today :is(.task-title.important,.pinned-title.important) .task-highlight-ink,
-body .app #page-capture :is(#konaPriorityTask,.capture-tasks) :is(.pinned-title.important,.task-title.important) .task-highlight-ink {
+body .app #page-capture :is(#konaPriorityTask,.capture-tasks) :is(.pinned-title.important,.task-title.important) .task-highlight-ink,
+body .app #page-records .rv-task-summary .task-highlight-ink {
   display:inline !important;
   background:linear-gradient(transparent 49%, #F5BDD2 49%, #F5BDD2 91%, transparent 91%) !important;
   -webkit-box-decoration-break:clone !important;
@@ -523,7 +524,8 @@ html[data-appearance="dark"] body .app #page-capture #konaPriorityTask .pinned-t
   background:none !important;
 }
 html[data-appearance="dark"] body .app #page-capture #konaPriorityTask .pinned-title.important .task-highlight-ink,
-html[data-appearance="dark"] body .app #page-today .task-title.important .task-highlight-ink {
+html[data-appearance="dark"] body .app #page-today .task-title.important .task-highlight-ink,
+html[data-appearance="dark"] body .app #page-records .rv-task-summary .task-highlight-ink {
   background:linear-gradient(transparent 49%, #76475A 49%, #76475A 91%, transparent 91%) !important;
 }
 
