@@ -25,20 +25,18 @@ const scheduleCategories = (() => {
  };
  const modeLabels={everyday:['일상','Everyday'],dts:['DTS','DTS'],outreach:['아웃리치','Outreach'],custom:['내 분류','My categories']};
  const text=(ko,en)=>KonaI18n.language==='ko'?ko:en;
- function read(settings){
-  const saved=settings?.scheduleCategories;
-  const mode=Object.hasOwn(modeLabels,saved?.mode)?saved.mode:settings?.dtsStart?'dts':'everyday';
-  const seen=new Set();
-  const custom=[];
-  for(const entry of Array.isArray(saved?.custom)?saved.custom:[]){
-   if(typeof entry?.id!=='string'||!/^user-[\w-]+$/.test(entry.id)||seen.has(entry.id))continue;
-   if(typeof entry.name!=='string'||!entry.name.trim())continue;
-   seen.add(entry.id);
-   custom.push({id:entry.id,name:entry.name.trim().slice(0,24),emoji:typeof entry.emoji==='string'?entry.emoji.trim().slice(0,16):'',
-    cls:Object.hasOwn(CAT_HEX,entry.cls)?entry.cls:'gray',
-    kind:Object.hasOwn(CATEGORY,entry.kind)?entry.kind:'personal',hidden:entry.hidden===true});
+ const isRecord=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+ const modeOf=(saved,settings)=>Object.hasOwn(modeLabels,saved?.mode)?saved.mode:settings?.dtsStart?'dts':'everyday';
+ function editableEntries(saved){
+  const entries=Array.isArray(saved?.custom)?saved.custom:[];
+  const byId=new Map();
+  for(const entry of entries){
+   if(typeof entry?.id!=='string'||!/^user-[\w-]+$/.test(entry.id)||typeof entry.name!=='string')continue;
+   const previous=byId.get(entry.id);
+   if(!previous||(!previous.name.trim()&&entry.name.trim()))byId.set(entry.id,entry);
   }
-  return {mode,custom};
+  const editable=new Set(byId.values());
+  return entries.filter(entry=>editable.has(entry));
  }
  const builtin=(id)=>{
   if(Object.hasOwn(CATEGORY,id))return {...CATEGORY[id],kind:id};
@@ -46,25 +44,42 @@ const scheduleCategories = (() => {
   const [ko,en,emoji,cls,kind]=definitions[id];
   return {name:text(ko,en),emoji,cls,kind};
  };
- const get=(id,settings=db.settings)=>builtin(id)||read(settings).custom.find(entry=>entry.id===id);
- const eventId=event=>event.scheduleCategory||event.category||'none';
- const eventMeta=event=>get(eventId(event))||builtin(event.category)||builtin('none');
- function eventFields(id,event){
-  if(event&&id===eventId(event))return {category:event.category,scheduleCategory:event.scheduleCategory||''};
+ const emojiOf=entry=>typeof entry.emoji==='string'?entry.emoji.trim():'';
+ function get(id,settings=db.settings){
+  const system=builtin(id);
+  if(system)return system;
+  const entry=editableEntries(settings?.scheduleCategories).find(item=>item.id===id);
+  if(!entry?.name.trim())return undefined;
+  return {name:entry.name.trim(),emoji:emojiOf(entry),cls:Object.hasOwn(CAT_HEX,entry.cls)?entry.cls:'gray',
+   kind:Object.hasOwn(CATEGORY,entry.kind)?entry.kind:'personal'};
+ }
+ const display=id=>get(id)||{name:text('이전 분류','Previous category'),emoji:'',cls:'gray'};
+ // Empty strings were stored for built-in kinds. Only the explicit "none" ID means unclassified.
+ // An empty option represents malformed non-string IDs without converting their stored values.
+ const categoryId=value=>value==null||value===''?null:typeof value==='string'?value:'';
+ const eventId=event=>categoryId(event.scheduleCategory)??categoryId(event.category)??'none';
+ const eventMeta=event=>display(eventId(event));
+ function eventFields(id,event,stored=event){
+  if(event&&id===eventId(event)){
+   const fields={};
+   for(const key of ['category','scheduleCategory'])if(stored&&Object.hasOwn(stored,key))fields[key]=stored[key];
+   return fields;
+  }
   const meta=get(id);
   const kind=['lecture','meal','worship'].includes(event?.category)?event.category:meta?.kind||'personal';
   const scheduleCategory=meta&&Object.hasOwn(CATEGORY,id)&&kind===id?'':meta?id:'none';
   return {category:kind,scheduleCategory};
  }
  function ids(settings,selected,all=false){
-  const {mode,custom}=read(settings);
-  const visible=custom.filter(entry=>!entry.hidden).map(entry=>entry.id);
+  const saved=settings?.scheduleCategories;
+  const mode=modeOf(saved,settings);
+  const visible=editableEntries(saved).filter(entry=>entry.hidden!==true&&entry.name.trim()).map(entry=>entry.id);
   const primary=mode==='custom'?visible:presets[mode];
-  return [...new Set(['none',...primary,...(all?[...Object.keys(definitions),...Object.keys(CATEGORY),...visible]:[]),...(selected?[selected]:[])])];
+  return [...new Set(['none',...primary,...(all?[...Object.keys(definitions),...Object.keys(CATEGORY),...visible]:[]),...(selected==null?[]:[selected])])];
  }
  function fill(select,selected){
   const entries=ids(db.settings,selected,true).map(id=>{
-   const meta=get(id)||builtin('none');
+   const meta=display(id);
    return new Option([meta.emoji,meta.name].filter(Boolean).join(' '),id);
   });
   select.replaceChildren(...entries);
@@ -79,7 +94,12 @@ const scheduleCategories = (() => {
    element.addEventListener('click',action);
    return element;
   }
-  let draft=read(db.settings);
+  const saved=()=>db.settings?.scheduleCategories;
+  const makeDraft=()=>isRecord(saved())?structuredClone(saved()):{};
+  let draft=makeDraft();
+  let baseline=JSON.stringify(draft);
+  const nameChanges=new Set();
+  const hasChanges=()=>JSON.stringify(draft)!==baseline;
   const hint=make('p',text('새 일정을 추가할 때 먼저 보이는 분류를 골라요.','Choose which categories appear first when you add an event.'));
   hint.className='micro';
   const mode=make('select');mode.className='field';mode.setAttribute('aria-label',text('일정 분류 프리셋','Schedule category preset'));
@@ -91,22 +111,34 @@ const scheduleCategories = (() => {
   for(const key of Object.keys(presets))copy.add(new Option(text(...modeLabels[key]),key));
   const actions=make('div');actions.className='schedule-category-actions';
   function add(meta={}){
-   draft.custom.push({id:'user-'+(globalThis.crypto?.randomUUID?.()||uid()),name:meta.name||'',emoji:meta.emoji||'',kind:meta.kind||'personal',cls:meta.cls||'gray',hidden:false});
+   draft.custom??=[];
+   const entry={id:'user-'+(globalThis.crypto?.randomUUID?.()||uid()),name:meta.name||'',emoji:meta.emoji||'',kind:meta.kind||'personal',cls:meta.cls||'gray',hidden:false};
+   draft.custom.push(entry);
+   nameChanges.add(entry);
   }
   function update({focus}={}){
-   mode.value=draft.mode;
-   const visible=draft.custom.filter(entry=>!entry.hidden);
+   mode.value=modeOf(draft,db.settings);
+   mode.disabled=saved()!=null&&!isRecord(saved());
+   const custom=editableEntries(draft);
+   const visible=custom.filter(entry=>entry.hidden!==true);
+   const archivedEntries=custom.filter(entry=>entry.hidden===true);
+   const customLocked=mode.disabled||(draft.custom!=null&&!Array.isArray(draft.custom));
+   for(const control of actions.children)control.disabled=customLocked;
    list.replaceChildren();
-   if(!visible.length)list.append(make('p',text('아직 내 분류가 없어요. 프리셋을 복사하거나 직접 추가해 보세요.','Copy a preset or add your first category.')));
+   if(customLocked||custom.length!==(draft.custom?.length??0)){
+    const notice=make('p',text('편집할 수 없는 이전 분류 데이터는 그대로 보관돼요.','Older category data that cannot be edited here is kept.'));
+    notice.className='micro';list.append(notice);
+   }
+   if(!customLocked&&!visible.length)list.append(make('p',text('아직 내 분류가 없어요. 프리셋을 복사하거나 직접 추가해 보세요.','Copy a preset or add your first category.')));
    for(const [index,entry] of visible.entries()){
     const row=make('div');row.className='schedule-category-row';
     const name=make('input');name.className='field';name.maxLength=24;name.value=entry.name;name.placeholder=text('분류 이름','Category name');
     name.setAttribute('aria-label',text('분류 이름','Category name')+' '+(index+1));
     name.dataset.categoryName=entry.id;
-    const emoji=make('input');emoji.className='field';emoji.maxLength=16;emoji.value=entry.emoji;emoji.placeholder='🏷️';
+    const emoji=make('input');emoji.className='field';emoji.maxLength=16;emoji.value=typeof entry.emoji==='string'?entry.emoji:'';emoji.placeholder='🏷️';
     emoji.setAttribute('aria-label',text('이모지','Emoji')+' '+(index+1));
-    name.addEventListener('input',()=>{entry.name=name.value;changed();});
-    emoji.addEventListener('input',()=>{entry.emoji=emoji.value;changed();});
+    name.addEventListener('input',()=>{entry.name=name.value.trim();nameChanges.add(entry);changed();});
+    emoji.addEventListener('input',()=>{entry.emoji=emoji.value.trim();changed();});
     function move(offset){
      const a=draft.custom.indexOf(entry),b=draft.custom.indexOf(visible[index+offset]);
      [draft.custom[a],draft.custom[b]]=[draft.custom[b],draft.custom[a]];
@@ -121,13 +153,12 @@ const scheduleCategories = (() => {
     },text('숨기기','Hide')+' '+(entry.name||index+1)));
     row.append(name,emoji,controls);list.append(row);
    }
-   const hidden=draft.custom.filter(entry=>entry.hidden);
-   if(hidden.length){
+   if(archivedEntries.length){
     const archived=make('details');
     archived.append(make('summary',text('숨긴 분류','Hidden categories')));
-    for(const entry of hidden){
+    for(const entry of archivedEntries){
      const row=make('div');row.className='schedule-category-actions';
-     row.append(make('span',[entry.emoji,entry.name].filter(Boolean).join(' ')),
+     row.append(make('span',[emojiOf(entry),entry.name.trim()||text('이름 없는 분류','Unnamed category')].filter(Boolean).join(' ')),
       button(text('다시 표시','Show again'),()=>{entry.hidden=false;update({focus:entry.id});changed();}));
      archived.append(row);
     }
@@ -138,7 +169,7 @@ const scheduleCategories = (() => {
   actions.append(copy,button(text('프리셋 복사','Copy preset'),()=>{
    for(const id of presets[copy.value]){
     const meta=builtin(id);
-    if(!draft.custom.some(entry=>!entry.hidden&&entry.name.trim()===meta.name))add(meta);
+    if(!editableEntries(draft).some(entry=>entry.hidden!==true&&entry.name.trim()===meta.name))add(meta);
    }
    draft.mode='custom';update();changed();
   }),button(text('분류 추가','Add category'),()=>{
@@ -149,17 +180,23 @@ const scheduleCategories = (() => {
   section.append(hint,mode,edit);
   update();
   return {
-   reset(){draft=read(db.settings);edit.open=false;update();},
-   changed:()=>JSON.stringify(draft)!==JSON.stringify(read(db.settings)),
+   reset(){
+    draft=makeDraft();baseline=JSON.stringify(draft);
+    nameChanges.clear();
+    edit.open=false;update();
+   },
+   changed:hasChanges,
    value(){
-    if(draft.custom.some(entry=>!entry.hidden&&!entry.name.trim())){
+    if(!hasChanges())return saved();
+    const unnamed=[...nameChanges].find(entry=>entry.hidden!==true&&!entry.name.trim());
+    if(unnamed){
      edit.open=true;
-     [...list.querySelectorAll('[data-category-name]')].find(input=>!input.value.trim())?.focus();
+     [...list.querySelectorAll('[data-category-name]')].find(input=>input.dataset.categoryName===unnamed.id)?.focus();
      throw new Error(text('분류 이름을 입력해 주세요.','Enter a category name.'));
     }
-    return read({scheduleCategories:draft});
+    return structuredClone(draft);
    }
   };
  }
- return {get,eventId,eventMeta,eventFields,fill,ids,editor};
+ return {display,eventId,eventMeta,eventFields,fill,ids,editor};
 })();
