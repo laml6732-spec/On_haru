@@ -67,7 +67,7 @@ try{
   const exceptions=[];page.on('pageerror',e=>exceptions.push(e.message));
   // Only same-origin app resources, no real metrics or external services.
   await context.route('**/*',route=>new URL(route.request().url()).origin===new URL(url).origin?route.continue():route.abort());
-  const data=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+  const data=()=>page.evaluate(k=>JSON.parse(window.localStorage.getItem(k)),key);
   const state=async()=>{
    const d=await data();return {categories:d.settings.scheduleCategories,events:d.events,days:d.days};
   };
@@ -75,7 +75,7 @@ try{
    await page.locator('.tabs [data-page="capture"]').click();
    await page.locator('#qc-text').fill(text);
    await page.locator('#qc-submit').click();
-   await page.waitForFunction(({key,text})=>localStorage.getItem(key)?.includes(text),{key,text});
+   await page.waitForFunction(({key,text})=>window.localStorage.getItem(key)?.includes(text),{key,text});
   };
   const installed=async b=>{
    await page.waitForFunction(async release=>{
