@@ -29,20 +29,29 @@ try{/* The language setting is separate from journal backups and saved records. 
 }catch(error){console.error("Settings initialization",error);const panel=document.querySelector("#kx-settings .settings-panel-body");if(panel){const message=document.createElement("p");message.setAttribute("role","alert");message.textContent="Settings: "+error.message;panel.append(message)}}
 try{;/* Device-local display preferences: never rewrite journal records. */
 (function(){
- const KEY='kona.display.v1',defaults={theme:'system',size:'13.5',spacing:'compact',motion:false};
- const validate=p=>({theme:['system','light','dark'].includes(p?.theme)?p.theme:'system',size:['13.5','15','17','19'].includes(p?.size)?p.size:'13.5',spacing:['compact','standard','relaxed'].includes(p?.spacing)?p.spacing:'compact',motion:p?.motion===true});
- let prefs;try{prefs=validate(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{prefs={...defaults}}
- const media=matchMedia('(prefers-color-scheme: dark)'),root=document.documentElement;
- function apply(){const dark=prefs.theme==='dark'||prefs.theme==='system'&&media.matches;root.dataset.appearance=dark?'dark':'light';root.dataset.reducedMotion=String(prefs.motion);root.style.colorScheme=dark?'dark':'light';root.style.setProperty('--reading-size','13.5px');root.style.setProperty('--kona-ui-scale',String(Number(prefs.size)/13.5));root.dataset.uiEnlarged=String(prefs.size!=='13.5');root.style.setProperty('--reading-line',String(({compact:1.225,standard:1.45,relaxed:1.7})[prefs.spacing]));document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#18231f':'#faf8f3')}
- apply();media.addEventListener('change',apply);window.addEventListener('storage',e=>{if(e.key===KEY){try{prefs=validate(JSON.parse(e.newValue||'{}'));apply();sync()}catch{}}});
  const body=document.querySelector('#kx-settings .settings-panel-body');if(!body)return;
  const icon=document.querySelector('.app-settings-shortcut');if(icon){icon.replaceChildren();const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','22');svg.setAttribute('height','22');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','2');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');for(const d of ['M12.22 2h-.44a2 2 0 0 0-2 1.72l-.12.87a2 2 0 0 1-1.18 1.52l-.27.12a2 2 0 0 1-1.9-.18l-.7-.54a2 2 0 0 0-2.64.65l-.22.38a2 2 0 0 0 .64 2.72l.7.53a2 2 0 0 1 .7 1.74v.32a2 2 0 0 1-.7 1.74l-.7.53a2 2 0 0 0-.64 2.72l.22.38a2 2 0 0 0 2.64.65l.7-.54a2 2 0 0 1 1.9-.18l.27.12a2 2 0 0 1 1.18 1.52l.12.87a2 2 0 0 0 2 1.72h.44a2 2 0 0 0 2-1.72l.12-.87a2 2 0 0 1 1.18-1.52l.27-.12a2 2 0 0 1 1.9.18l.7.54a2 2 0 0 0 2.64-.65l.22-.39a2 2 0 0 0-.64-2.72l-.7-.52a2 2 0 0 1-.7-1.74v-.32a2 2 0 0 1 .7-1.74l.7-.53a2 2 0 0 0 .64-2.72l-.22-.38a2 2 0 0 0-2.64-.65l-.7.54a2 2 0 0 1-1.9.18l-.27-.12a2 2 0 0 1-1.18-1.52l-.12-.87a2 2 0 0 0-2-1.72Z','M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0']){const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);svg.append(path)}icon.append(svg)}
  const section=document.createElement('section');section.className='display-settings';const heading=document.createElement('h2');heading.textContent=KonaI18n.t("Appearance & reading");section.append(heading);const hint=document.createElement('p');hint.textContent=KonaI18n.t("Personalize this device. Notes and saved records stay unchanged.");hint.className='display-settings-hint';section.append(hint);
- const controls={};function choice(key,label,options,help){const row=document.createElement('label');row.className='display-setting-row';const words=document.createElement('span');words.textContent=label;if(help){const small=document.createElement('small');small.textContent=help;words.append(small)}const field=document.createElement('select');field.setAttribute('aria-label',label);for(const [value,text] of options){const option=document.createElement('option');option.value=value;option.textContent=text;field.append(option)}field.onchange=()=>commit({...prefs,[key]:field.value});controls[key]=field;field.dataset.konaSetting=key;row.append(words,field);section.append(row)}
+ const controls={};function choice(key,label,options,help){const row=document.createElement('label');row.className='display-setting-row';const words=document.createElement('span');words.textContent=label;if(help){const small=document.createElement('small');small.textContent=help;words.append(small)}const field=document.createElement('select');field.setAttribute('aria-label',label);for(const [value,text] of options){const option=document.createElement('option');option.value=value;option.textContent=text;field.append(option)}controls[key]=field;field.dataset.konaSetting=key;row.append(words,field);section.append(row)}
+ const text=(en,ko)=>KonaI18n.language==='ko'?ko:en;
+ choice('skin',text('Skin','스킨'),[
+  ['original',text('On_HARU green','온하루 초록')],['sand',text('Warm sand','따뜻한 모래빛')],['mist',text('Blue mist','차분한 안개빛')],
+ ]);
+ choice('font',text('Typeface','글꼴'),[
+  ['pretendard',text('Pretendard (default)','프리텐다드 (기본)')],['system',text('System font','시스템 글꼴')],
+  ['batang',text('Gowun Batang','고운바탕')],['gaegu',text('Gaegu','개구체')],
+ ]);
  choice('theme',KonaI18n.t("Theme"),[['system',KonaI18n.t("System")],['light',KonaI18n.t("Light")],['dark',KonaI18n.t("Dark")]],KonaI18n.t("Follow your device or choose a theme."));choice('size',KonaI18n.t("UI text size"),[['13.5',KonaI18n.t("Default · 13.5")],['15',KonaI18n.t("Medium · 15")],['17',KonaI18n.t("Large · 17")],['19',KonaI18n.t("Extra large · 19")]],KonaI18n.t("Applies to all tabs, controls and notes on this device."));choice('spacing',KonaI18n.t("Line spacing"),[['compact',KonaI18n.t("Compact")],['standard',KonaI18n.t("Standard")],['relaxed',KonaI18n.t("Wide line spacing")]]);
- const motionRow=document.createElement('label');motionRow.className='display-setting-row';const motionLabel=document.createElement('span');motionLabel.textContent=KonaI18n.t("Reduce animation");const motion=document.createElement('input');motion.type='checkbox';motion.setAttribute('aria-label',KonaI18n.t("Reduce animation",true));motion.onchange=()=>commit({...prefs,motion:motion.checked});controls.motion=motion;motion.dataset.konaSetting="motion";motionRow.append(motionLabel,motion);section.append(motionRow);
- const preview=document.createElement('div');preview.className='display-reading-preview';preview.textContent=KonaI18n.t("A moment to remember.\n오늘의 생각을 편하게 읽어보세요.");section.append(preview);const reset=document.createElement('button');reset.type='button';reset.textContent=KonaI18n.t("Reset display settings");reset.className='display-settings-reset';reset.onclick=()=>commit({...defaults});section.append(reset);const status=document.createElement('p');status.className='display-settings-status';status.setAttribute('role','status');section.append(status);
- function sync(){for(const key of ['theme','size','spacing'])controls[key].value=prefs[key];motion.checked=prefs.motion}function commit(next){const old=prefs;prefs=validate(next);try{localStorage.setItem(KEY,JSON.stringify(prefs));apply();status.textContent=KonaI18n.t("Saved on this device")}catch{prefs=old;apply();status.textContent=KonaI18n.t("Not saved. Please retry.")}sync()}
+ const motionRow=document.createElement('label');motionRow.className='display-setting-row';const motionLabel=document.createElement('span');motionLabel.textContent=KonaI18n.t("Reduce animation");const motion=document.createElement('input');motion.type='checkbox';motion.setAttribute('aria-label',KonaI18n.t("Reduce animation",true));controls.motion=motion;motion.dataset.konaSetting="motion";motionRow.append(motionLabel,motion);section.append(motionRow);
+ const preview=document.createElement('div');preview.className='display-reading-preview';preview.textContent=text('A moment to remember.','오늘 마음에 남은 한 줄.');section.append(preview);
+ const reset=document.createElement('button');reset.type='button';reset.textContent=KonaI18n.t("Reset display settings");reset.className='display-settings-reset';section.append(reset);
+ function sync(){
+  const prefs=KonaDisplay.read();
+  for(const [key,field] of Object.entries(controls)){
+   if(field.type==='checkbox')field.checked=prefs[key];else field.value=prefs[key];
+  }
+ }
+ document.getElementById('kx-settings').addEventListener('toggle',event=>{if(event.target.open)sync()});
  const settingsHeading=document.getElementById('konaSettingsHeading');if(settingsHeading)body.prepend(settingsHeading,section);else body.prepend(section);sync();
 })();
 
@@ -66,8 +75,8 @@ try{;/* Settings: existing tools plus persisted Review preferences. */
  const reflection=body.querySelector('.reflection-settings-open');if(reflection)journal.append(reflection);
  data.append(node('h3',KonaI18n.t("Records backup")));const backup=document.getElementById('reviewBackupStatus');if(backup){data.append(backup);backup.querySelector('#backupNow').textContent=KonaI18n.t("Export records");backup.querySelector('#restoreNow').textContent=KonaI18n.t("Restore records")}data.append(node('p',KonaI18n.t("Records backup scope"),'settings-help'));
  data.append(node('h3',KonaI18n.t("Device settings backup")));const settingsActions=node('div',null,'review-entry-actions'),exportSettings=node('button',KonaI18n.t("Export settings"),'mini-btn'),restoreSettings=node('button',KonaI18n.t("Restore settings"),'mini-btn'),settingsFile=node('input');settingsFile.type='file';settingsFile.accept='.json,application/json';settingsFile.hidden=true;settingsFile.setAttribute('aria-label',KonaI18n.t("Settings backup file",true));exportSettings.type=restoreSettings.type='button';exportSettings.onclick=konaExportDeviceSettings;restoreSettings.onclick=()=>settingsFile.click();settingsFile.onchange=()=>{konaRestoreDeviceSettings(settingsFile.files?.[0]);settingsFile.value=''};settingsActions.append(exportSettings,restoreSettings);data.append(settingsActions,settingsFile,node('p',KonaI18n.t("Device settings backup scope"),'settings-help'),node('p',KonaI18n.t("Local autosave and export help"),'settings-help'));
- const appearance=body.querySelector('.display-settings'),actions=body.querySelector('.review-reset-link');
- body.append(schedule,journal);if(appearance)body.append(appearance);body.append(data,status);if(actions)body.append(actions);
+ const actions=body.querySelector('.review-reset-link');
+ body.append(schedule,journal,data,status);if(actions)body.append(actions);
  // One Reflection settings entry in Settings, rather than a duplicate beside Review.
  const shortcut=document.getElementById('review-reflection-settings');if(shortcut){shortcut.hidden=true;shortcut.setAttribute('aria-hidden','true')}
  panel.addEventListener('toggle',()=>{if(panel.open){zone.value=zoneInfo().id;const p=konaReviewPreferences();preview.value=String(p.previewLines);journal.querySelector('[data-review-setting="reviewShowTimes"]').checked=p.showTimes;journal.querySelector('[data-review-setting="reviewShowEmpty"]').checked=p.showEmpty}});
@@ -118,6 +127,9 @@ function konaCommitSettingsStorage({store,recordKey,expectedRecord,preferences,c
 (function(){
  const panel=document.getElementById('kx-settings'),body=panel?.querySelector('.settings-panel-body');if(!body)return;
  const t=s=>KonaI18n.t(s),fields=()=>[...body.querySelectorAll('[data-kona-setting]')];
+ const preview=body.querySelector('.display-reading-preview');
+ const displayControl=name=>body.querySelector('[data-kona-setting="'+name+'"]');
+ const systemTheme=matchMedia('(prefers-color-scheme: dark)');
  const actions=document.createElement('div');actions.className='settings-apply-actions';
  const status=document.createElement('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  const apply=document.createElement('button');apply.type='button';apply.className='solid';apply.id='konaApplySettings';apply.textContent=t('Apply settings');apply.disabled=true;
@@ -128,17 +140,24 @@ function konaCommitSettingsStorage({store,recordKey,expectedRecord,preferences,c
  actions.append(status,apply);body.append(actions);let baseline=new Map();
  const value=f=>f.type==='checkbox'?f.checked:f.value;
  function capture(){baseline=new Map(fields().map(f=>[f,value(f)]));changed()}
- function changed(){apply.disabled=!categoryEditor.changed()&&!fields().some(f=>value(f)!==baseline.get(f));status.textContent=apply.disabled?'':t('Changes are not applied yet.');}
+ function refreshPreview(){
+  const theme=displayControl('theme').value;
+  preview.dataset.appearance=theme==='system'?(systemTheme.matches?'dark':'light'):theme;
+  preview.dataset.skin=displayControl('skin').value;
+  preview.dataset.uiFont=displayControl('font').value;
+ }
+ systemTheme.addEventListener('change',refreshPreview);
+ function changed(){refreshPreview();apply.disabled=!categoryEditor.changed()&&!fields().some(f=>value(f)!==baseline.get(f));status.textContent=apply.disabled?'':t('Changes are not applied yet.');}
  panel.addEventListener('change',e=>{if(!e.target.matches('[data-kona-setting]'))return;e.stopImmediatePropagation();changed()},true);
  // Reset changes the draft; Apply is still required.
- panel.addEventListener('click',e=>{if(!e.target.closest('.display-settings-reset'))return;e.preventDefault();e.stopImmediatePropagation();for(const f of fields()){const defaults={theme:'system',size:'13.5',spacing:'compact',motion:false};if(f.dataset.konaSetting in defaults){if(f.type==='checkbox')f.checked=defaults[f.dataset.konaSetting];else f.value=defaults[f.dataset.konaSetting]}}changed()},true);
+ panel.addEventListener('click',e=>{if(!e.target.closest('.display-settings-reset'))return;e.preventDefault();e.stopImmediatePropagation();for(const f of fields()){const defaults=KonaDisplay.defaults;if(f.dataset.konaSetting in defaults){if(f.type==='checkbox')f.checked=defaults[f.dataset.konaSetting];else f.value=defaults[f.dataset.konaSetting]}}changed()},true);
  panel.addEventListener('toggle',()=>{if(panel.open){capture()}else{categoryEditor.reset();for(const [f,v]of baseline){if(f.type==='checkbox')f.checked=v;else f.value=v}apply.disabled=true;status.textContent=''}});
  apply.onclick=()=>{
   if(tutorialPractice){status.textContent=t('Exit practice to change settings.');return}
   if(sess.started){status.textContent=t('End the timer before applying settings.');return}
   if(window.konaCanChangeLanguage&&!window.konaCanChangeLanguage())return;
   const selected=Object.fromEntries(fields().map(f=>[f.dataset.konaSetting,value(f)]));
-  if(!['en','ko'].includes(selected.language)||!['13.5','15','17','19'].includes(selected.size)||!['system','light','dark'].includes(selected.theme)||!['compact','standard','relaxed'].includes(selected.spacing)||![0,2,3,5].includes(Number(selected.reviewPreviewLines))||!ZONES.some(z=>z.id===selected.zone)){status.textContent=t('Settings could not be saved. Please retry.');return}
+  if(!['en','ko'].includes(selected.language)||!KonaDisplay.valid(selected)||![0,2,3,5].includes(Number(selected.reviewPreviewLines))||!ZONES.some(z=>z.id===selected.zone)){status.textContent=t('Settings could not be saved. Please retry.');return}
   let categorySettings;try{categorySettings=categoryEditor.value()}catch(error){status.textContent=error.message;return}
   const oldSettings=db.settings;
   if(storageConflict||storageRecovery.active){status.textContent=t('Settings could not be saved. Please retry.');return}
@@ -146,7 +165,7 @@ function konaCommitSettingsStorage({store,recordKey,expectedRecord,preferences,c
   try{
    result=konaCommitSettingsStorage({
     store:window.localStorage,recordKey:'kona.legacy.v1.dayframe',expectedRecord:lastKnownSavedRaw,
-    preferences:[['kona.legacy.v1.kona.display.v1',JSON.stringify({theme:selected.theme,size:selected.size,spacing:selected.spacing,motion:selected.motion})],[KonaI18n.key,selected.language]],
+    preferences:[[KonaDisplay.key,JSON.stringify(KonaDisplay.normalize(selected))],[KonaI18n.key,selected.language]],
     commitRecords(){
      db.settings={...oldSettings,scheduleCategories:categorySettings,zone:selected.zone,reviewShowTimes:selected.reviewShowTimes,reviewShowEmpty:selected.reviewShowEmpty,reviewPreviewLines:Number(selected.reviewPreviewLines)};
      return save();
