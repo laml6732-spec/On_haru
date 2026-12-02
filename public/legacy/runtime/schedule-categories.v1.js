@@ -11,6 +11,9 @@ const scheduleCategories = (() => {
   dailyLife:['생활','Daily life','🏠','gray','personal'],
   rest:['휴식','Rest','☕','green','personal'],
   dtsPrayer:['예배·기도','Worship & prayer','🙏','purple','worship'],
+  // Read IDs written by the newer schedule preset release.
+  worshipService:['예배','Worship','🎵','purple','worship'],
+  prayer:['기도','Prayer','🙏','purple','worship'],
   oneOnOne:['원온원','One-on-one','🤝','coral','group'],
   smallGroup:['소그룹','Small group','🫶','coral','group'],
   ministry:['현장 사역','Field ministry','🤲','purple','personal'],
