@@ -78,20 +78,33 @@ try{
    await page.waitForFunction(({key,text})=>window.localStorage.getItem(key)?.includes(text),{key,text});
   };
   const installed=async b=>{
-   await page.waitForFunction(async release=>{
-    const reg=await navigator.serviceWorker.getRegistration();
-    if(!reg?.active||!navigator.serviceWorker.controller)return false;
-    const names=await caches.keys();
-    return names.includes('kona-legacy-shell-'+release)&&!names.some(n=>n.startsWith('kona-legacy-shell-')&&!n.includes('media-')&&n!=='kona-legacy-shell-'+release);
-   },b.release,{timeout:120000});
+   const core=coreList((await download(b.url+'/legacy/sw.js')).bytes.toString());
+   const required=[...core,...['morning','day','sunset','night'].map(p=>'./onharu-startup-20261109/launch-'+p+'.webp')].map(path=>new URL(path,url).href);
+   const expectCache=async()=>{
+    try{
+     await page.waitForFunction(async ({release,required})=>{
+      const reg=await navigator.serviceWorker.getRegistration();
+      if(reg?.active?.state!=='activated'||navigator.serviceWorker.controller?.state!=='activated'||reg.installing||reg.waiting)return false;
+      const name='kona-legacy-shell-'+release,names=await caches.keys();
+      if(!names.includes(name)||names.some(n=>n.startsWith('kona-legacy-shell-')&&!n.includes('media-')&&n!==name))return false;
+      const keys=(await (await caches.open(name)).keys()).map(r=>r.url);
+      return required.every(path=>keys.includes(path));
+     },{release:b.release,required},{timeout:120000});
+    }catch(error){
+     const diagnostic=await page.evaluate(async ()=>{
+      const reg=await navigator.serviceWorker.getRegistration();
+      const names=await caches.keys();
+      return {scope:reg?.scope,active:reg?.active?.state,installing:reg?.installing?.state,waiting:reg?.waiting?.state,controller:navigator.serviceWorker.controller?.state,caches:await Promise.all(names.map(async n=>({name:n,keys:(await (await caches.open(n)).keys()).map(r=>r.url)})))};
+     });
+     console.error('Cache readiness failure',b.release,JSON.stringify(diagnostic));
+     throw error;
+    }
+   };
+   await expectCache();
    await page.reload({waitUntil:'domcontentloaded'});
    await page.locator('.tabs [data-page="capture"]').waitFor({state:'visible'});
    assert.equal(await page.locator('meta[name="kona-release"]').getAttribute('content'),b.release);
-   const cache=await page.evaluate(async release=>(await (await caches.open('kona-legacy-shell-'+release)).keys()).map(r=>r.url),b.release);
-   const core=coreList((await download(b.url+'/legacy/sw.js')).bytes.toString());
-   // Worker adds four documented splash images to the upstream cache list.
-   for(const path of [...core,...['morning','day','sunset','night'].map(p=>'./onharu-startup-20261109/launch-'+p+'.webp')])
-    assert.ok(cache.includes(new URL(path,url).href),'Missing offline core '+path);
+   await expectCache();
   };
   const switchTo=async name=>{
    active=builds[name];
