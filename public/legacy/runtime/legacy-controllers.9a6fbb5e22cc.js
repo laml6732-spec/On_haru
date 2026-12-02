@@ -3497,6 +3497,56 @@ function drawInlineWeeklyReflection(){
 
 const reflectionSaveStates=new Map();
 function reflectionSaveResult(){return tutorialPractice?KonaI18n.t("Practice only · not saved"):save()?KonaI18n.t("Saved"):KonaI18n.t("Not saved · retry or back up")}
+function drawReviewTasks(d){
+ const scheduled=db.tasks.filter(task=>task.repeat==='none'&&(task.due||task.since)===d);
+ const repeating=itemsDue(d).filter(task=>task.repeat!=='none');
+ if(!scheduled.length&&!repeating.length)return null;
+
+ const ko=KonaI18n.language==='ko';
+ const section=el('section',undefined,'rv-task-summary');
+ const heading=el('h3',ko?'할 일':'Tasks');
+ heading.id='rv-task-summary-heading';
+ section.setAttribute('aria-labelledby',heading.id);
+ section.append(heading);
+
+ const dateLabel=el('time',Number(d.slice(5,7))+'/'+Number(d.slice(8,10)));
+ dateLabel.dateTime=d;
+ const dateTasks=[...scheduled,...repeating.filter(task=>task.repeat!=='daily')];
+ const dailyTasks=repeating.filter(task=>task.repeat==='daily');
+ const prayerIds=new Set(db.prayers.map(prayer=>prayer.id));
+ for(const [label,tasks] of [[dateLabel,dateTasks],[ko?'매일':'Daily',dailyTasks]]){
+  if(!tasks.length)continue;
+  const group=el('div',undefined,'rv-task-group');
+  const subheading=el('h4');
+  subheading.append(label);
+  const list=el('ul',undefined,'rv-task-list');
+  list.setAttribute('role','list');
+  const entries=tasks.map(task=>({task,done:isTaskDone(task,d)}));
+  entries.sort((a,b)=>Number(b.done)-Number(a.done));
+  for(const {task,done} of entries){
+   const row=el('li',undefined,'rv-task-row');
+   const status=el('span',done?'✓':'○','rv-task-status'+(done?' is-done':''));
+   status.setAttribute('aria-hidden','true');
+   const title=el('span',undefined,'rv-task-title');
+   const important=isTaskImportant(task);
+   title.append(el('span',done?(ko?'완료: ':'Completed: '):(ko?'남음: ':'Open: '),'sr-only'));
+   if(important)title.append(el('span',ko?'중요: ':'Important: ','sr-only'));
+   title.append(el('span',task.title,important?'task-highlight-ink':undefined));
+   row.append(status,title);
+   if(task.linkedPrayerId&&prayerIds.has(task.linkedPrayerId)){
+    const prayer=el('span','🙏','rv-task-prayer');
+    prayer.setAttribute('role','img');
+    prayer.setAttribute('aria-label',ko?'기도제목 연결':'Linked to a prayer request');
+    row.append(prayer);
+   }
+   list.append(row);
+  }
+  group.append(subheading,list);
+  section.append(group);
+ }
+ return section;
+}
+
 function draw(){
 if(page!=='records')return;const focus=mode==='reflect',searching=mode==='archive'&&!!document.getElementById('archive-search-input')?.value.trim();root.classList.toggle('reflect-open',focus);root.classList.toggle('review-modern-archive',!focus);if(focus)root.classList.remove('archive-searching');if(focus)reflectPeriod='daily';panel.dataset.period=reflectPeriod;navOld.style.display='none';other.forEach(p=>p.style.display=focus||searching?'none':'');panel.hidden=!focus;reflectionSettingsShortcut.hidden=!focus;archiveSearch.hidden=focus;const settingsArea=document.getElementById('kx-settings');if(settingsArea)settingsArea.hidden=false;const archivePickerLabel=root.querySelector('.kx-archive-select');if(archivePickerLabel)archivePickerLabel.hidden=focus;box.querySelectorAll('button').forEach(b=>{const selected=b.id==='rev-archive'?mode==='archive':mode==='reflect';b.classList.toggle('on',selected);b.setAttribute('aria-pressed',String(selected))});if(!focus){drawArchiveSearch();return}
 panel.replaceChildren();const sevenDayStrip=drawSevenDayStrip();panel.append(sevenDayStrip);
@@ -3546,7 +3596,10 @@ filterPanel.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();filterPanel.hi
 sevenDayStrip.querySelector('.rv-seven-toolbar-left').append(momentCount,filterTrigger);
 // Daily Reflection input/complete UI retired; Check-in Reflection is the single input.
 sevenDayStrip.append(filterPanel);
-if(reviewFilter!=='all'&&!timeline.children.length)timeline.append(el('p',KonaI18n.t("No matching records."),'review-filter-empty'));panel.append(drawInlineWeeklyReflection())}
+if(reviewFilter!=='all'&&!timeline.children.length)timeline.append(el('p',KonaI18n.t("No matching records."),'review-filter-empty'));panel.append(drawInlineWeeklyReflection());
+const tasks=drawReviewTasks(date);
+if(tasks)panel.append(tasks);
+}
 const archivePicker=root.querySelector('#kx-archive');if(archivePicker){if(!archivePicker.querySelector('option[value=all]'))archivePicker.prepend(new Option(KonaI18n.t("All records"),'all'));archivePicker.dataset.searchScope=archivePicker.dataset.searchScope||'all';archivePicker.value=archivePicker.dataset.searchScope;archivePicker.onchange=()=>{archivePicker.dataset.searchScope=archivePicker.value;reviewTab=archivePicker.value==='all'?'log':archivePicker.value;renderRecords();archivePicker.value=archivePicker.dataset.searchScope}}
 box.querySelector('#rev-reflect').onclick=()=>{if(!reviewCanEdit())return;mode='reflect';reflectPeriod='daily';renderRecords()};box.querySelector('#rev-archive').onclick=()=>{if(!reviewCanEdit())return;archiveDetailRecord=null;root.classList.remove('archive-detail');mode='archive';renderRecords()};reflectionSettingsShortcut.onclick=()=>openReflectionSettings();
 function openReflectionSettings(){const field=document.getElementById('weeklyReflectionDay');field.value=String(db.settings.weeklyReflectionDay===1?1:0);document.getElementById('weeklyReflectionSettingsStatus').textContent='';openSheet('weeklyReflectionSettingsModal')}
