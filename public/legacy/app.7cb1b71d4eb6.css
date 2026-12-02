@@ -2311,7 +2311,7 @@ body #page-capture #qc-v2 #qc-submit:focus-visible{outline:2px solid #315F71!imp
 
 
 .app{color:#294651}
-input[type="text"],input[type="search"],input[type="email"],input[type="tel"],input[type="url"],input[type="password"],input:not([type]),textarea{font-family:'Pretendard',var(--font-ui),sans-serif!important;font-size:calc((var(--reading-size,13.5px)) * var(--kona-ui-scale,1))!important;color:#294651}
+input[type="text"],input[type="search"],input[type="email"],input[type="tel"],input[type="url"],input[type="password"],input:not([type]),textarea{font-family:var(--font-ui)!important;font-size:calc((var(--reading-size,13.5px)) * var(--kona-ui-scale,1))!important;color:#294651}
 input::placeholder,textarea::placeholder{color:#64776D;opacity:1}
 #pageTitle,.page-title,h1{font-size:calc((18px) * var(--kona-ui-scale,1))!important;color:#294651}
 .sectionhead h2,.note-title,.calendar-toolbar strong,.endday-head h2,#new-reflect-page h2{font-size:calc((17px) * var(--kona-ui-scale,1))!important;color:#294651}
@@ -2368,7 +2368,7 @@ input::placeholder,textarea::placeholder{color:#64776D;opacity:1}
 #new-reflect-page .rv-head-title{min-width:0;max-width:100%}
 #new-reflect-page .rv-head-title h2{font-size:calc((17px) * var(--kona-ui-scale,1))!important;overflow-wrap:anywhere}
 #new-reflect-page .rv-selected-period{display:block;max-width:100%;white-space:normal!important;overflow-wrap:anywhere;font-size:calc((12px) * var(--kona-ui-scale,1))!important;line-height:1.35;color:#536B5F!important}
-#new-reflect-page textarea,#new-reflect-page .rv-label textarea,#new-reflect-page .weekly-form-label textarea,#new-reflect-page .reflection-context textarea{font-family:'Pretendard',var(--font-ui),sans-serif!important;font-size:calc((var(--reading-size,13.5px)) * var(--kona-ui-scale,1))!important;line-height:1.55!important}
+#new-reflect-page textarea,#new-reflect-page .rv-label textarea,#new-reflect-page .weekly-form-label textarea,#new-reflect-page .reflection-context textarea{font-family:var(--font-ui)!important;font-size:calc((var(--reading-size,13.5px)) * var(--kona-ui-scale,1))!important;line-height:1.55!important}
 #new-reflect-page .rv-nav button{font-size:calc((12px) * var(--kona-ui-scale,1))!important}
 #new-reflect-page .rv-entry-time,#new-reflect-page .rv-missing-time,#new-reflect-page .weekly-summary{font-size:calc((12px) * var(--kona-ui-scale,1))!important;color:#536B5F!important}
 #new-reflect-page .rv-note-preview{color:#294651}
@@ -2403,7 +2403,7 @@ input::placeholder,textarea::placeholder{color:#64776D;opacity:1}
 #kx-settings .review-reset-link{justify-content:flex-start;gap:8px;margin:8px 0 0;padding-top:8px}
 #kx-settings .review-reset-link button{min-height:44px}
 #kx-settings button:focus-visible{outline:2px solid #487F6C;outline-offset:2px}
-body #page-checkin #generalNoteCard #checkNote{font-family:'Pretendard',var(--font-ui),sans-serif!important;font-size:calc((var(--reading-size,13.5px)) * var(--kona-ui-scale,1))!important}
+body #page-checkin #generalNoteCard #checkNote{font-family:var(--font-ui)!important;font-size:calc((var(--reading-size,13.5px)) * var(--kona-ui-scale,1))!important}
 #page-capture #qc-v2 .qc-bottom{gap:2px 8px!important;}
 #page-capture #qc-state-group{display:flex;align-items:center;gap:6px;min-width:0;}
 #page-capture #qc-state{min-width:0;flex:1 1 auto;font-size:calc((11px) * var(--kona-ui-scale,1))!important;line-height:1.35;overflow-wrap:anywhere;color:#536B5F!important}

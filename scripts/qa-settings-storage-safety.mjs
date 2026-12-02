@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 
 // Exercises the actual staged Apply handler and the actual controller save() in a deterministic
 // storage mock. No live user records or browser storage are accessed.
-function runSettingsSafetyTests(settingsSource, controllerSource){
+function runSettingsSafetyTests(settingsSource, controllerSource, displaySource){
  const markerA="/* Settings storage safety: begin */",markerB="/* Settings storage safety: end */";
  const helperStart=settingsSource.indexOf(markerA),helperEnd=settingsSource.indexOf(markerB);
  const helper=helperStart<0?"":settingsSource.slice(helperStart+markerA.length,helperEnd);
@@ -19,14 +19,15 @@ function runSettingsSafetyTests(settingsSource, controllerSource){
   const ZONES=[{id:'Asia/Seoul'}],fields=()=>Object.entries(ctx.selected).map(([key,v])=>({dataset:{konaSetting:key},value:v})),value=f=>f.value;
   const categoryEditor={value:()=>({mode:'outreach',custom:[{id:'user-keep',name:'Keep',emoji:'🌿'}]})};
   const status={textContent:''},apply={disabled:false};
+  ${displaySource}
   ${saveFn}
   ${helper}
   ${handler}
   return ()=>{apply.onclick();return {db,lastKnownSavedRaw,storageConflict,status:status.textContent,reloads:ctx.reloads};};
  `);
  const R="kona.legacy.v1.dayframe",D="kona.legacy.v1.kona.display.v1",L="kona.legacy.v1.kona.language.v1";
- const oldDisplay=JSON.stringify({theme:"light",size:"13.5",spacing:"compact",motion:false});
- const newDisplay=JSON.stringify({theme:"dark",size:"19",spacing:"relaxed",motion:true});
+ const oldDisplay=JSON.stringify({theme:"light",size:"13.5",spacing:"compact",motion:false,skin:"original",font:"pretendard"});
+ const newDisplay=JSON.stringify({theme:"dark",size:"19",spacing:"relaxed",motion:true,skin:"sand",font:"batang"});
  const latest=JSON.stringify({version:61,settings:{zone:"Asia/Seoul",scheduleCategories:{mode:"dts",custom:[]}},events:[{id:"external",title:"New from another tab"}],days:{}});
  function check(condition,message){if(!condition)throw Error(message)}
  function setup(opts={}){
@@ -39,7 +40,7 @@ function runSettingsSafetyTests(settingsSource, controllerSource){
    setItem(key,val){writes.push({op:"set",key,val});hooks.set?.(key,val,map);map.set(key,String(val))},
    removeItem(key){writes.push({op:"remove",key});hooks.remove?.(key,map);map.delete(key)}
   };
-  const ctx={db,raw,store,lang:L,reloads:0,conflict:!!opts.conflict,recovery:!!opts.recovery,selected:{language:"ko",size:"19",theme:"dark",spacing:"relaxed",motion:true,reviewPreviewLines:"3",zone:"Asia/Seoul",reviewShowTimes:true,reviewShowEmpty:false}};
+  const ctx={db,raw,store,lang:L,reloads:0,conflict:!!opts.conflict,recovery:!!opts.recovery,selected:{language:"ko",size:"19",theme:"dark",spacing:"relaxed",motion:true,skin:"sand",font:"batang",reviewPreviewLines:"3",zone:"Asia/Seoul",reviewShowTimes:true,reviewShowEmpty:false}};
   const run=compile(ctx);
   return {map,writes,reads,hooks,ctx,raw,run,recordWrites:()=>writes.filter(w=>w.key===R)};
  }
@@ -55,7 +56,7 @@ function runSettingsSafetyTests(settingsSource, controllerSource){
   ["rollback failure is disclosed and record remains intact",()=>{const h=setup({set:(k,v)=>{if((k===L&&v==="ko")||(k===D&&v===oldDisplay))throw Error("quota")}}),r=h.run();intact(h,r);check(r.status.includes("not fully saved"),"partial rollback not disclosed");check(h.map.get(D)===newDisplay,"failure fixture did not retain display")}],
   ["recovery state blocks all writes",()=>{const h=setup({recovery:true}),r=h.run();intact(h,r);check(h.writes.length===0,"recovery path wrote storage")}],
   ["absent display key restored as absence",()=>{const h=setup({missingDisplay:true,set:(k,v)=>{if(k===L&&v==="ko")throw Error("quota")}}),r=h.run();intact(h,r);check(!h.map.has(D),"absent preference created");check(h.recordWrites().length===0,"record touched")}],
-  ["unchanged preferences do not get rewritten",()=>{const h=setup();Object.assign(h.ctx.selected,{language:"en",theme:"light",size:"13.5",spacing:"compact",motion:false});const r=h.run();check(r.reloads===1,"save failed");check(h.writes.every(w=>w.key===R),"unchanged preferences rewritten")}],
+  ["unchanged preferences do not get rewritten",()=>{const h=setup();Object.assign(h.ctx.selected,{language:"en",theme:"light",size:"13.5",spacing:"compact",motion:false,skin:"original",font:"pretendard"});const r=h.run();check(r.reloads===1,"save failed");check(h.writes.every(w=>w.key===R),"unchanged preferences rewritten")}],
   ["other tab writes during final save check",()=>{const h=setup({get:(k,n,m)=>{if(k===R&&n===3)m.set(R,latest)}}),r=h.run();check(h.reads.get(R)>=3,"final save check not exercised");check(h.map.get(R)===latest,"newer record overwritten");check(h.recordWrites().length===0&&r.storageConflict&&r.reloads===0,"final save did not fail closed")}]
  ];
  return cases.map(([name,test])=>{try{test();return {name,pass:true}}catch(error){return {name,pass:false,error:error.message}}});
@@ -63,7 +64,8 @@ function runSettingsSafetyTests(settingsSource, controllerSource){
 
 const settings=readFileSync(new URL('../public/legacy/runtime/settings.58b48f87b05a.js',import.meta.url),'utf8');
 const controller=readFileSync(new URL('../public/legacy/runtime/legacy-controllers.9a6fbb5e22cc.js',import.meta.url),'utf8');
-const results=runSettingsSafetyTests(settings,controller);
+const display=readFileSync(new URL('../public/legacy/runtime/display-preferences.v1.js',import.meta.url),'utf8').split('\n\n(() => {')[0];
+const results=runSettingsSafetyTests(settings,controller,display);
 for(const test of results)console.log(`${test.pass?'PASS':'FAIL'} ${test.name}${test.error?' — '+test.error:''}`);
 if(results.some(test=>!test.pass))process.exitCode=1;
 console.log(`${results.filter(test=>test.pass).length}/${results.length} passed`);
