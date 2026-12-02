@@ -23,8 +23,10 @@ try{
    const fixture=await page.evaluate(t=>{
     document.getElementById('launchScreen')?.remove();const modal=document.getElementById('tutorialModal');if(modal){modal.hidden=true;modal.style.display='none'}
     document.documentElement.dataset.appearance=t;document.documentElement.style.colorScheme=t;
-    date='2026-11-04';const event=dayEvents(date).find(e=>e.id&&e.title);
-    if(!event)throw Error('No schedule in synthetic fixture');
+    date='2026-11-04';
+    const event={id:'qa-label-event',title:'QA morning schedule',category:'lecture',
+     start:'08:30',end:'10:00',since:date,until:'',repeat:'none',days:[]};
+    db.events.push(event);
     day(date).quickCaptureEntries=[{id:'qa-linked-tag',time:'08:51',createdAt:'2026-11-04T18:51:00Z',date,
       scheduleId:event.id,scheduleTitle:event.title,title:'QA linked title',text:'QA linked sample for schedule tag',tags:[]}];
     return {date,schedule:event.title};

@@ -25,8 +25,9 @@ try{
     document.documentElement.dataset.appearance=t;document.documentElement.style.colorScheme=t;
     date='2026-11-05';
     for(const [d,id] of [['2026-11-05','qa-today'],['2026-11-04','qa-yesterday']]){
-     const event=dayEvents(d).find(e=>e.id&&e.title);
-     if(!event)throw Error('Test fixture needs scheduled event on '+d);
+     const event={id:id+'-schedule',title:'QA schedule '+d,category:'personal',
+      start:'14:00',end:'15:00',since:d,until:'',repeat:'none',days:[]};
+     db.events.push(event);
      const entry=day(d);
      entry.quickCaptureEntries=[...(entry.quickCaptureEntries||[]),{
       id,time:'14:43',date:d,createdAt:d+'T20:43:00Z',title:'QA-AH title',

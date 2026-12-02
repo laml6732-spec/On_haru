@@ -33,7 +33,8 @@ jobs:
           test -n "$(fc-list :lang=ko)"
       - name: Start isolated local server
         run: |
-          python3 -m http.server 8080 --bind 127.0.0.1 --directory public > /tmp/onharu-server.log 2>&1 &
+          ln -s "$GITHUB_WORKSPACE/public" /tmp/onharu-parity-public
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory /tmp/onharu-parity-public > /tmp/onharu-server.log 2>&1 &
           for i in {1..15}; do curl -fsS http://127.0.0.1:8080/legacy/ > /dev/null && exit 0; sleep 1; done
           exit 1
       - name: Capture baseline and candidate in the same runner
@@ -42,13 +43,20 @@ jobs:
         run: |
           set -euo pipefail
           base=49d2467cfd825ff4101c70f769db8d4a39df5918
-          files=(public/legacy/app.7cb1b71d4eb6.css public/legacy/index.html public/legacy/sw.js public/legacy/runtime/legacy-controllers.9a6fbb5e22cc.js)
-          trap 'git restore --source=HEAD -- "${files[@]}"' EXIT
-          for f in "${files[@]}"; do git show "$base:$f" > "$f"; done
+          # Alignment is a deliberate visual change: compare against its actual pre-change main.
+          if [ "${{ github.head_ref }}" = "fix/ui-alignment-header-20261201" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+          fi
+          echo "Comparison baseline: $base"
+          # Compare complete, self-consistent asset trees; never mix baseline HTML with candidate scripts.
+          baseline_dir=$(mktemp -d)
+          git archive "$base" public | tar -xf - -C "$baseline_dir"
+          trap 'ln -sfn "$GITHUB_WORKSPACE/public" /tmp/onharu-parity-public; rm -rf "$baseline_dir"' EXIT
+          ln -sfn "$baseline_dir/public" /tmp/onharu-parity-public
           ONHARU_ARTIFACTS=test-results/css-parity/before node scripts/css-render-baseline.mjs
           # A/A negative control: repeat the unmodified baseline to isolate test noise.
           ONHARU_ARTIFACTS=test-results/css-parity/control node scripts/css-render-baseline.mjs
-          git restore --source=HEAD -- "${files[@]}"
+          ln -sfn "$GITHUB_WORKSPACE/public" /tmp/onharu-parity-public
           ONHARU_ARTIFACTS=test-results/css-parity/after node scripts/css-render-baseline.mjs
           candidate_status=0
           control_status=0
@@ -85,21 +93,29 @@ jobs:
           test -n "$(fc-list :lang=ko)"
       - name: Start isolated local server
         run: |
-          python3 -m http.server 8080 --bind 127.0.0.1 --directory public > /tmp/onharu-review-control.log 2>&1 &
+          ln -s "$GITHUB_WORKSPACE/public" /tmp/onharu-parity-public
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory /tmp/onharu-parity-public > /tmp/onharu-review-control.log 2>&1 &
           for i in {1..15}; do curl -fsS http://127.0.0.1:8080/legacy/ > /dev/null && exit 0; sleep 1; done
           exit 1
       - name: Compare strengthened review regression against baseline and candidate
         run: |
           set -euo pipefail
           base=49d2467cfd825ff4101c70f769db8d4a39df5918
-          files=(public/legacy/app.7cb1b71d4eb6.css public/legacy/index.html public/legacy/sw.js public/legacy/runtime/legacy-controllers.9a6fbb5e22cc.js)
-          trap 'git restore --source=HEAD -- "${files[@]}"' EXIT
+          # Alignment is a deliberate visual change: compare against its actual pre-change main.
+          if [ "${{ github.head_ref }}" = "fix/ui-alignment-header-20261201" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+          fi
+          echo "Comparison baseline: $base"
+          # Compare complete, self-consistent asset trees; never mix baseline HTML with candidate scripts.
+          baseline_dir=$(mktemp -d)
+          git archive "$base" public | tar -xf - -C "$baseline_dir"
+          trap 'ln -sfn "$GITHUB_WORKSPACE/public" /tmp/onharu-parity-public; rm -rf "$baseline_dir"' EXIT
           mkdir -p test-results/review-control
-          for f in "${files[@]}"; do git show "$base:$f" > "$f"; done
+          ln -sfn "$baseline_dir/public" /tmp/onharu-parity-public
           baseline_status=0
           node scripts/qa-review-edit-capture-order.mjs || baseline_status=$?
           mv test-results/review-edit-capture-order test-results/review-control/baseline
-          git restore --source=HEAD -- "${files[@]}"
+          ln -sfn "$GITHUB_WORKSPACE/public" /tmp/onharu-parity-public
           candidate_status=0
           node scripts/qa-review-edit-capture-order.mjs || candidate_status=$?
           mv test-results/review-edit-capture-order test-results/review-control/candidate
@@ -146,7 +162,11 @@ jobs:
           ONHARU_PARITY_DIR: test-results/css-inplace
         run: |
           set -euo pipefail
-          git show 49d2467cfd825ff4101c70f769db8d4a39df5918:public/legacy/app.7cb1b71d4eb6.css > /tmp/onharu-baseline.css
+          base=49d2467cfd825ff4101c70f769db8d4a39df5918
+          if [ "${{ github.head_ref }}" = "fix/ui-alignment-header-20261201" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+          fi
+          git show "$base:public/legacy/app.7cb1b71d4eb6.css" > /tmp/onharu-baseline.css
           node --check scripts/css-render-baseline.mjs
           capture_status=0
           ONHARU_INPLACE_BASELINE=/tmp/onharu-baseline.css node scripts/css-render-baseline.mjs || capture_status=$?

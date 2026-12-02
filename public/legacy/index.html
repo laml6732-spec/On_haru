@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" style="--dock-h: 76px; --review-header-height: 50px;"><head><meta name="kona-release" content="koreancopy1"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>try{const p=JSON.parse(localStorage.getItem('kona.legacy.v1.kona.display.v1')||'{}'),d=p.theme==='dark'||p.theme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.style.setProperty('--kona-ui-scale',String((['13.5','15','17','19'].includes(p.size)?Number(p.size):13.5)/13.5));document.documentElement.dataset.uiEnlarged=String(!!p.size&&p.size!=='13.5');document.documentElement.dataset.appearance=d?'dark':'light';document.documentElement.style.colorScheme=d?'dark':'light'}catch{}</script><meta name="theme-color" content="#F9FAF7">
+<!DOCTYPE html><html lang="en" style="--dock-h: 76px; --review-header-height: 50px;"><head><meta name="kona-release" content="schedulem5v1"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>try{const p=JSON.parse(localStorage.getItem('kona.legacy.v1.kona.display.v1')||'{}'),d=p.theme==='dark'||p.theme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.style.setProperty('--kona-ui-scale',String((['13.5','15','17','19'].includes(p.size)?Number(p.size):13.5)/13.5));document.documentElement.dataset.uiEnlarged=String(!!p.size&&p.size!=='13.5');document.documentElement.dataset.appearance=d?'dark':'light';document.documentElement.style.colorScheme=d?'dark':'light'}catch{}</script><meta name="theme-color" content="#F9FAF7">
 <style id="onharu-launch-edge-fix">
 /* True-alpha watercolor launch image; do not blend or mask its transparent edges. */
 #launchScreen{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;isolation:isolate;background:var(--onharu-launch-bg,#FDFDFB)!important;overflow:hidden}
@@ -49,7 +49,7 @@ html[data-onharu-daypart="night"]{--onharu-launch-bg:radial-gradient(ellipse at 
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&amp;family=Fredoka:wght@600&amp;family=Gaegu&amp;family=Manrope:wght@300&amp;family=Nunito:wght@400;600;700&amp;family=Pacifico&amp;display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-<link rel="stylesheet" href="./app.7cb1b71d4eb6.css?rev=koreancopy1">
+<link rel="stylesheet" href="./app.7cb1b71d4eb6.css?rev=integration126128v1">
 <style id="onharu-capture-sheep-visibility">
 /* Keep the original listening sheep artwork while giving it legibility at emoji size.
    This affects only its Capture tag. Selection remains a single green ring. */
@@ -161,7 +161,7 @@ body .app #page-records #new-reflect-page .review-check-record .review-record-me
 }
 body .app #page-records #new-reflect-page .review-check-record .review-record-meta>time{
  grid-column:3;grid-row:1;margin:0!important;justify-self:end;
- font-size:calc(11px * var(--kona-ui-scale,1))!important;white-space:nowrap;
+ font-size:calc(11px * var(--kona-ui-scale,1))!important;white-space:nowrap;font-variant-numeric:tabular-nums;
 }
 body .app #page-records #new-reflect-page .review-check-record .review-feeling-values{
  grid-column:2;grid-row:1;margin:0!important;min-width:0;
@@ -182,7 +182,7 @@ body .app #page-records #new-reflect-page .review-class-record .review-class-tit
  font-weight:600!important;line-height:1.45!important;
 }
 body .app #page-records #new-reflect-page .review-class-record .review-class-time{
- flex:none;margin:0!important;white-space:nowrap;font-size:calc(11px * var(--kona-ui-scale,1))!important;color:#77877c!important;
+ flex:none;margin:0!important;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:calc(11px * var(--kona-ui-scale,1))!important;color:#77877c!important;
 }
 body .app #page-records #new-reflect-page .review-class-record .review-class-part{
  display:block!important;margin:9px 0 0!important;padding:0!important;background:transparent!important;border:0!important;
@@ -459,13 +459,7 @@ html[data-appearance="dark"] body .app #page-records #archive-search .archive-mo
   color:#C3D4C5!important;
 }
 
-/* Focus: enlarge only small timer presets and Hide timer hit areas, keeping
-   existing colors, active state and duration behavior. Normal mode only. */
-body:not(.focus-immersive) .app #page-focus #focusDurations button {
-  box-sizing:border-box!important;
-  width:44px!important;min-width:44px!important;
-  height:44px!important;min-height:44px!important;
-}
+/* Focus: Hide timer hit area. Duration controls are owned by the main stylesheet. */
 body:not(.focus-immersive) .app #page-focus #quietTimerToggle{
   box-sizing:border-box!important;
   min-height:44px!important;height:44px!important;
@@ -701,9 +695,9 @@ body .app #page-records #archive-search-results .archive-record-schedule-title{
 }
 body .app #page-records #archive-search-results .archive-record-schedule-title + .archive-search-result{margin-top:0}
 </style>
-<link rel="stylesheet" href="./review-hierarchy.v1.css?rev=checkinfeeling20261112c">
+<link rel="stylesheet" href="./review-hierarchy.v1.css?rev=integration126128v1">
 <link rel="stylesheet" href="./archive-records.v1.css?rev=checkinfeeling20261112c">
-<link rel="stylesheet" href="./typography-preview.v1.css?rev=anchorread20261125a">
+<link rel="stylesheet" href="./typography-preview.v1.css?rev=integration126128v1">
 </head>
 <body>
 <div id="launchScreen" role="status" aria-label="On_Haru"><img id="launchArt" alt="On_Haru" fetchpriority="high"></div>
@@ -724,10 +718,10 @@ body .app #page-records #archive-search-results .archive-record-schedule-title +
   <div class="headright">
    <button id="zoneChip" class="zonechip" type="button" aria-label="Current time. Double-tap to change country and time zone." title="Hawaii, USA · Double-tap to change country">8:17 PM</button>
    <div class="datecontrol" aria-label="Date">
-    <span id="relativeDay" class="relative-day" aria-live="off">Today</span>
-    <label class="datebox"><span id="dateLabel"><span id="dateWeekday">Sat </span><span id="dateNumeric">10/24</span></span><input type="date" id="datePicker" aria-label="Choose date"></label>
     <button id="prevDay" aria-label="Go to previous day">‹</button>
+    <label class="datebox"><span id="dateLabel"><span id="dateWeekday">Sat </span><span id="dateNumeric">10/24</span></span><input type="date" id="datePicker" aria-label="Choose date"></label>
     <button id="nextDay" aria-label="Go to next day">›</button>
+    <span id="relativeDay" class="relative-day" aria-live="off">Today</span>
     <button id="todayChip" class="todaychip hidden" aria-label="Return to today">Today</button>
    </div>
   </div>
@@ -897,7 +891,7 @@ body .app #page-records #archive-search-results .archive-record-schedule-title +
  <form id="eventForm">
   <input id="eventTitle" class="title-input" maxlength="80" placeholder="Event name" required=""><details id="eventShortNameDetails" class="event-shortname-details"><summary><span>Short name</span><small>Optional</small></summary><div class="event-shortname-content"><label class="label" for="eventShortTitle">Short name</label><input id="eventShortTitle" class="field" maxlength="4" placeholder="Up to 4 characters"><p class="micro">This name appears in the plan column. Leave it blank to use the full title.</p><div id="eventShortPreview" class="short-preview">Schedule name / 18:30–20:30</div><label class="label" for="shortTitleScope">Apply short name to</label><select id="shortTitleScope" class="field"><option value="single">This event only (default)</option><option value="sameName">All events with the same title</option></select></div></details>
   <p class="event-scope-help" id="eventScopeHelp" hidden=""></p><div class="frow"><span class="flabel">Time</span><div class="pair"><input id="eventStart" type="time" class="pill-input" value="18:30" required=""><span class="sep">–</span><input id="eventEnd" type="time" class="pill-input" value="20:30" required=""></div></div>
-  <div class="frow col"><span class="flabel">Category</span><div class="chips" id="catChips"></div><details id="allScheduleCategories"><summary id="allScheduleCategoriesLabel">All categories</summary><select id="eventCategory" class="field" aria-label="Category"></select></details></div>
+  <div class="frow col"><span class="flabel" id="eventCategoryLabel">Category</span><div class="chips" id="catChips" role="group" aria-labelledby="eventCategoryLabel"></div><select id="eventCategory" hidden></select></div>
   <div class="frow col"><span class="flabel">Repeat</span><div class="chips" id="eventRepeatChips"><button class="chip active" type="button">Does not repeat</button><button class="chip" type="button">Daily</button><button class="chip" type="button">Weekly</button></div>
    <select id="eventRepeat" hidden=""><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option></select>
    <div id="eventWeekdaysWrap" class="hidden"><div class="weekdayselect" id="eventWeekdays"><label><input type="checkbox" value="1" name="eventDays">Mon</label><label><input type="checkbox" value="2" name="eventDays">Tue</label><label><input type="checkbox" value="3" name="eventDays">Wed</label><label><input type="checkbox" value="4" name="eventDays">Thu</label><label><input type="checkbox" value="5" name="eventDays">Fri</label><label><input type="checkbox" value="6" name="eventDays">Sat</label><label><input type="checkbox" value="0" name="eventDays">Sun</label></div></div></div>
@@ -981,7 +975,7 @@ body .app #page-records #archive-search-results .archive-record-schedule-title +
 
 
 
-<link rel="stylesheet" href="./scripture-memory.v1.css?rev=scripturelicensed20261122b"><link rel="stylesheet" href="./prayer-linked.v1.css?rev=prayerrecords20261123a"><link rel="stylesheet" href="./plan-manage-compact.v1.css?rev=reflection-ko-nav-clean20261115a"><link rel="stylesheet" href="./checkin-auto-midday.v1.css?rev=autoclassmidday20261115b"><link rel="stylesheet" href="./morning-prayer-anchor.v1.css?rev=anchorread20261125a"><link rel="stylesheet" href="./ios-keyboard.v1.css?rev=captureios20261122a"><script src="./runtime/morning-prayer-rotation.v1.js?rev=inkAssetsEye20261122b"></script><script src="./runtime/schedule-categories.v1.js?rev=schedulecategories1"></script><script src="./runtime/legacy-controllers.9a6fbb5e22cc.js?rev=koreancopy1"></script><script src="./runtime/prayer-linked.v1.js?rev=morningguide20261123a"></script><script src="./runtime/plan-manage-compact.v1.js?rev=reflection-ko-plan-only20261115b"></script><script src="./runtime/settings.58b48f87b05a.js?rev=schedulecategories1"></script><script src="./runtime/scripture-memory.v1.js?rev=koreancopy1"></script><script src="./runtime/ios-keyboard.v1.js?rev=captureios20261122a" defer></script>
+<link rel="stylesheet" href="./scripture-memory.v1.css?rev=scripturelicensed20261122b"><link rel="stylesheet" href="./prayer-linked.v1.css?rev=prayerrecords20261123a"><link rel="stylesheet" href="./plan-manage-compact.v1.css?rev=reflection-ko-nav-clean20261115a"><link rel="stylesheet" href="./checkin-auto-midday.v1.css?rev=autoclassmidday20261115b"><link rel="stylesheet" href="./morning-prayer-anchor.v1.css?rev=integration126128v1"><link rel="stylesheet" href="./ios-keyboard.v1.css?rev=captureios20261122a"><script src="./runtime/morning-prayer-rotation.v1.js?rev=inkAssetsEye20261122b"></script><script src="./runtime/schedule-categories.v1.js?rev=schedulem5v1"></script><script src="./runtime/legacy-controllers.9a6fbb5e22cc.js?rev=schedulem5v1"></script><script src="./runtime/prayer-linked.v1.js?rev=morningguide20261123a"></script><script src="./runtime/plan-manage-compact.v1.js?rev=reflection-ko-plan-only20261115b"></script><script src="./runtime/settings.58b48f87b05a.js?rev=integration126128v1"></script><script src="./runtime/scripture-memory.v1.js?rev=koreancopy1"></script><script src="./runtime/ios-keyboard.v1.js?rev=captureios20261122a" defer></script>
 <!-- Cloudflare Web Analytics: On_HARU workers.dev -->
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"f9b29e261a624202a5e611671cd6e2b9"}'></script>
 <link rel="stylesheet" href="./dark-appearance.v1.css?rev=tutorialwrite20261124c">

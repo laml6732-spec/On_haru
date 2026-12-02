@@ -58,6 +58,11 @@ try{
      const dateGroup=document.querySelector('.datecontrol').getBoundingClientRect();
      const brandGap=dateGroup.left-brand.right,settingsGap=settings.left-dateGroup.right;
      if(Math.abs(brandGap-settingsGap)>2)issues.push('Date group is not centered between logo and settings');
+     const date=boxes.find(box=>box.selector==='#dateLabel').rect;
+     const next=boxes.find(box=>box.selector==='#nextDay').rect;
+     const status=boxes.find(box=>box.selector==='#todayChip'||box.selector==='#relativeDay');
+     if(row.right>date.left+.1||date.right>next.left+.1)issues.push('Date must sit between previous and next');
+     if(!status||status.rect.left<next.right-.1||Math.abs(status.rect.width-44)>1)issues.push('Status/return action must share the trailing 44px slot');
      const centerY=(row.top+row.bottom)/2;
      const mark=document.querySelector('.brand-mark');
      if(!mark?.complete||mark.naturalWidth!==384||mark.getBoundingClientRect().width<64)issues.push('Brand mark missing');

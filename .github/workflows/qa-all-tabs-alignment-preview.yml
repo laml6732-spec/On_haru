@@ -6,12 +6,14 @@ on:
     paths:
       - 'public/legacy/**'
       - 'scripts/qa-all-tabs-alignment-preview.mjs'
+      - 'scripts/qa-date-navigation.mjs'
       - '.github/workflows/qa-all-tabs-alignment-preview.yml'
   push:
     branches: ['preview/typography-hierarchy-20261112']
     paths:
       - 'public/legacy/**'
       - 'scripts/qa-all-tabs-alignment-preview.mjs'
+      - 'scripts/qa-date-navigation.mjs'
       - '.github/workflows/qa-all-tabs-alignment-preview.yml'
 jobs:
   alignment:
@@ -27,10 +29,42 @@ jobs:
       - run: node scripts/verify-ui-static.mjs
       - run: python3 -m http.server 8080 --directory public > /tmp/onharu-tabs-http.log 2>&1 &
       - run: node scripts/qa-capture-connection-menu.mjs
+      - run: node scripts/qa-date-navigation.mjs
       - run: node scripts/qa-all-tabs-alignment-preview.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: onharu-all-tabs-closed-open-qa
+          path: test-results/all-tabs-alignment-preview/
+          retention-days: 14
+
+  responsive-matrix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [320, 360, 390, 430, 768, 1024]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright-core@1.56.1
+      - run: npx playwright-core install --with-deps chromium
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk
+      - run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory public > /tmp/onharu-matrix.log 2>&1 &
+          for i in {1..15}; do curl -fsS http://127.0.0.1:8080/legacy/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - name: Audit 8 language, theme and text-size combinations
+        env:
+          ONHARU_ALIGNMENT_MODE: matrix
+          ONHARU_WIDTH: ${{ matrix.width }}
+        run: node scripts/qa-all-tabs-alignment-preview.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: alignment-matrix-${{ matrix.width }}
           path: test-results/all-tabs-alignment-preview/
           retention-days: 14

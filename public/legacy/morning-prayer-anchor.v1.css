@@ -752,24 +752,6 @@ body .app #page-capture #qc-v2 > button#qc-important-highlighter {
 body .app #page-capture #qc-v2 #qc-note-title {
   padding-right:54px!important;
 }
-@media(min-width:350px) {
-  body .app #page-records #new-reflect-page .rv-seven-strip {
-    box-sizing:border-box!important;
-    width:100%!important;
-    min-width:0!important;
-    max-width:100%!important;
-    left:auto!important;
-    transform:none!important;
-  }
-}
-@media(max-width:349px) {
-  body .app #page-records #new-reflect-page .rv-seven-strip {
-    box-sizing:border-box!important;
-    width:calc(100vw - 16px)!important;
-    min-width:0!important;
-    max-width:none!important;
-  }
-}
 
 /* Capture seven-tag optical grid / 2026-11-21.
    Keep seven existing tags and a separate More button visible in one row at
