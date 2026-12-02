@@ -109,8 +109,90 @@ try{
    assert.equal(await page.locator('#eventCategory').inputValue(),customId);
    assert.match(await page.locator('#catChips .active').textContent(),/⭐ QA renamed label/);
    assert.equal((await records()).events.find(event=>event.title==='QA customized event').scheduleCategory,customId);
+
+   // Older backups can carry values outside the limits for new input.
+   const original=await page.evaluate(()=>{
+    const saved={
+     mode:'custom',sourceVersion:17,
+     custom:[
+      {id:'user-old',name:'  '+('기존 이름 '.repeat(8))+'  ',emoji:'👩🏽‍🤝‍👩🏻'.repeat(2),kind:'lecture',cls:'purple',source:{id:'original'}},
+      {id:'user-old',name:'Duplicate definition',hidden:true},
+      {id:'user-blank',name:'  ',emoji:'📝'},
+      {id:'nonstandard:id',name:'Older ID format'},
+      null,
+     ],
+    };
+    db.settings.scheduleCategories=saved;
+    const make=(id,fields={})=>({id,title:id,category:'lecture',start:'14:00',end:'15:00',since:date,until:'',repeat:'none',days:[],...fields});
+    db.events.push(make('older-unknown',{scheduleCategory:'missing:id'}),make('older-none',{scheduleCategory:'none'}),
+     make('older-legacy'),make('older-empty',{scheduleCategory:''}),make('older-null',{scheduleCategory:null}),
+     make('older-kind',{category:'missing-kind'}),make('older-malformed',{scheduleCategory:42}),make('older-override',{scheduleCategory:'missing:id'}),
+     make('older-inherited',{scheduleCategory:'user-old'}),make('older-null-override',{scheduleCategory:'user-old'}),
+     make('older-empty-override',{scheduleCategory:'user-old'}));
+    db.overrides['older-override|'+date]={scheduleCategory:'none'};
+    db.overrides['older-inherited|'+date]={title:'Dated title'};
+    db.overrides['older-null-override|'+date]={scheduleCategory:null};
+    db.overrides['older-empty-override|'+date]={scheduleCategory:''};
+    if(!save())throw Error('Fixture not saved');
+    return saved;
+   });
+   await page.reload();
+   await settings();await preset.selectOption('everyday');await apply();
+   assert.deepEqual((await records()).settings.scheduleCategories,{...original,mode:'everyday'});
+   await settings();await editor.locator('summary').first().click();
+   assert.match(await editor.locator('.schedule-category-list .micro').textContent(),/그대로 보관|is kept/);
+   assert.equal(await editor.locator('[data-category-name=user-old]').inputValue(),original.custom[0].name);
+   assert.equal(await editor.locator('input[aria-label^="이모지"],input[aria-label^="Emoji"]').first().inputValue(),original.custom[0].emoji);
+   await editor.locator('input[aria-label^="이모지"],input[aria-label^="Emoji"]').first().fill('⭐');
+   await apply();
+   original.custom[0].emoji='⭐';
+   assert.deepEqual((await records()).settings.scheduleCategories,{...original,mode:'everyday'});
+
+   const cases=[
+    ['older-unknown','missing:id',/이전 분류|Previous category/],
+    ['older-none','none',/분류 없음|No category/],
+    ['older-legacy','lecture'],
+    ['older-empty','lecture'],
+    ['older-null','lecture'],
+    ['older-kind','missing-kind',/이전 분류|Previous category/],
+    ['older-malformed','',/이전 분류|Previous category/],
+   ];
+   for(const [id,category,label] of cases){
+    const before=(await records()).events.find(event=>event.id===id);
+    await page.evaluate(id=>beginEditEvent(db.events.find(event=>event.id===id)),id);
+    assert.equal(await page.locator('#eventCategory').inputValue(),category);
+    if(label)assert.match(await page.locator('#catChips .active').textContent(),label);
+    await page.locator('#eventTitle').fill(id+' edited');
+    await page.locator('#eventSave').click();
+    await page.locator('#eventFormModal').waitFor({state:'hidden'});
+    const after=(await records()).events.find(event=>event.id===id);
+    assert.equal(after.category,before.category);
+    assert.equal(Object.hasOwn(after,'scheduleCategory'),Object.hasOwn(before,'scheduleCategory'));
+    assert.equal(after.scheduleCategory,before.scheduleCategory);
+   }
+   await page.evaluate(()=>beginEditEvent(db.events.find(event=>event.id==='older-unknown')));
+   await page.locator('#catChips [data-category-id="none"]').click();
+   await page.locator('#eventSave').click();
+   await page.locator('#eventFormModal').waitFor({state:'hidden'});
+   assert.equal((await records()).events.find(event=>event.id==='older-unknown').scheduleCategory,'none');
+   for(const [id,value,own,raw] of [
+    ['older-override','none',true,'none'],
+    ['older-inherited','user-old',false,undefined],
+    ['older-null-override','user-old',true,null],
+    ['older-empty-override','lecture',true,''],
+   ]){
+    const key=await page.evaluate(id=>{openEventMemo(dayEvents(date).find(event=>event.id===id));return id+'|'+date},id);
+    assert.equal(await page.locator('#ovCategory').inputValue(),value);
+    await page.locator('#ovTitle').fill('Edited '+id);
+    await page.locator('#saveEventMemo').click();
+    await page.locator('#eventModal').waitFor({state:'hidden'});
+    const override=(await records()).overrides[key];
+    assert.equal(Object.hasOwn(override,'scheduleCategory'),own);
+    assert.equal(override.scheduleCategory,raw);
+    assert.equal(Object.hasOwn(override,'category'),false);
+   }
    assert.deepEqual(errors,[]);
-   console.log(`PASS ${width}px ${theme} ${language} · presets, legacy links, custom list and archived category`);
+   console.log(`PASS ${width}px ${theme} ${language} · presets, legacy links, custom list, archived category and lossless legacy settings/event edits`);
   }finally{await context.close();}
  }
 }finally{await browser.close();}

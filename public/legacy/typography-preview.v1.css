@@ -329,12 +329,7 @@ body .app #page-today.kona-plan-schedule-first #konaScheduleMore > .kona-more-pa
    The three equal-side grid columns preserve the centered date. */
 body .app #page-records #new-reflect-page .rv-seven-toolbar {
   box-sizing:border-box !important;
-  width:100% !important;
-  max-width:100% !important;
-  left:auto !important;
-  transform:none !important;
-  margin-left:0 !important;
-  margin-right:0 !important;
+  /* Calendar width and centering are owned by review-hierarchy.v1.css. */
   grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) !important;
   column-gap:4px !important;
 }

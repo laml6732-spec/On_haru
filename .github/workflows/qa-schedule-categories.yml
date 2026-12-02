@@ -1,0 +1,27 @@
+name: OnHaru schedule category safety
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/legacy/runtime/schedule-categories.v1.js'
+      - 'public/legacy/runtime/legacy-controllers.9a6fbb5e22cc.js'
+      - 'public/legacy/runtime/settings.58b48f87b05a.js'
+      - 'scripts/qa-schedule-categories.mjs'
+      - '.github/workflows/qa-schedule-categories.yml'
+jobs:
+  category-safety:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright-core@1.56.1
+      - run: npx playwright-core install --with-deps chromium
+      - name: Test settings and event edits with synthetic records
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory public > /tmp/onharu-categories.log 2>&1 &
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/legacy/ > /dev/null
+          node scripts/qa-schedule-categories.mjs

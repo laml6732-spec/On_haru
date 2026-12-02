@@ -544,8 +544,14 @@ const dayEvents=d=>db.events.filter(e=>e.since<=d&&(!e.until||e.until>=d)&&!db.s
   .map(e=>{
    const override=db.overrides[e.id+'|'+d];
    if(!override)return e;
-   const scheduleCategory=override.scheduleCategory??(Object.hasOwn(override,'category')?'':e.scheduleCategory);
-   return {...e,...override,scheduleCategory,overridden:true};
+   const occurrence={...e,...override,overridden:true};
+   if(override.scheduleCategory==null){
+    if(Object.hasOwn(override,'category')){
+     if(!Object.hasOwn(override,'scheduleCategory'))delete occurrence.scheduleCategory;
+    }else if(Object.hasOwn(e,'scheduleCategory'))occurrence.scheduleCategory=e.scheduleCategory;
+    else delete occurrence.scheduleCategory;
+   }
+   return occurrence;
   })
   .sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end));
 function konaSavedScheduleLabel(entry,d){
@@ -1269,7 +1275,7 @@ function renderScheduleCategoryChips(){
  const select=$('eventCategory'),root=$('catChips');
  const focusId=root.contains(document.activeElement)?document.activeElement.dataset.categoryId:null;
  const chips=scheduleCategories.ids(db.settings,select.value).map(id=>{
-  const meta=scheduleCategories.get(id)||scheduleCategories.get('none'),active=id===select.value;
+  const meta=scheduleCategories.display(id),active=id===select.value;
   const chip=el('button','chip'+(active?' active':''));
   chip.type='button';chip.dataset.categoryId=id;
   chip.textContent=[meta.emoji,meta.name].filter(Boolean).join(' ');
@@ -1400,8 +1406,10 @@ function saveEventModal(){
   const e=selectedEvent;if(!e)return;const snapshot=JSON.stringify(db),previousLectureUndo=lectureUndo,base=db.events.find(x=>x.id===e.id)||e;
   const start=$('ovStart').value,end=$('ovEnd').value,title=$('ovTitle').value.trim();
   if(!title||!start||!end||mins(start)>=mins(end)){toast(KonaI18n.t("Check the event name, start, and end times."));return}
-  const key=e.id+'|'+date,override={title,start,end,...scheduleCategories.eventFields($('ovCategory').value,e),shortTitle:$('ovShortTitle').value.trim()};
-  if(Object.entries(override).some(([k,v])=>v!==(base[k]||'')))db.overrides[key]=override;else delete db.overrides[key];
+  const key=e.id+'|'+date,previous=db.overrides[key]||{};
+  const categoryFields=scheduleCategories.eventFields($('ovCategory').value,e,previous);
+  const override={title,start,end,shortTitle:$('ovShortTitle').value.trim(),...categoryFields};
+  if(Object.keys(categoryFields).length||Object.entries(override).some(([k,v])=>v!==(base[k]||'')))db.overrides[key]=override;else delete db.overrides[key];
   setEventNoteTitle(date,e.id,$('eventNoteTitle').value);
   const dv=day(date);dv.legacyMergedIds??=[];if(!dv.legacyMergedIds.includes(e.id))dv.legacyMergedIds.push(e.id);
   const dvNote=day(date);dvNote.unifiedNotesSaved??=[];if(!dvNote.unifiedNotesSaved.includes(e.id))dvNote.unifiedNotesSaved.push(e.id);const memo=$('eventMemo').value;if(memo.trim())day(date).eventNotes[e.id]=memo;else if(db.days[date])delete db.days[date].eventNotes[e.id];if(isFoodMeal(e)){day(date).meals??={};if(memo.trim())day(date).meals[e.id]=memo;else delete day(date).meals[e.id];day(date).legacyMergedIds??=[];if(!day(date).legacyMergedIds.includes(e.id))day(date).legacyMergedIds.push(e.id)}
