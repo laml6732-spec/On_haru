@@ -153,6 +153,7 @@ try{
     await Promise.all([page.waitForEvent('load'),page.locator('#konaApplySettings').click()]);
     await page.locator('.app-settings-shortcut').waitFor({state:'visible'});
    };
+   const applyButton=panel.locator('#konaApplySettings');
    const settings=async()=>{
     await page.locator('.app-settings-shortcut').click();
     await panel.locator('.settings-panel-body').waitFor({state:'visible'});
@@ -212,6 +213,12 @@ try{
 
    await settings();await preset.selectOption('custom');
    assert.equal(await editor.locator('[data-category-name]').count(),0);
+   await apply();
+   await openForm();
+   assert.deepEqual(await ids(),['none']);
+   await page.keyboard.press('Escape');
+   await settings();await editor.locator('summary').first().click();
+   assert.equal(await editor.locator('[data-category-name]').count(),0);
    await editor.locator('select').selectOption('outreach');
    await editor.getByRole('button',{name:/프리셋 복사|Copy preset/}).click();
    await editor.getByRole('button',{name:/분류 추가|Add category/}).click();
@@ -239,6 +246,88 @@ try{
    assert.equal(await page.locator('#eventCategory').inputValue(),customId);
    assert.match(await page.locator('#catChips .active').textContent(),/⭐ QA renamed label/);
    assert.equal((await records()).events.find(event=>event.title==='QA customized event').scheduleCategory,customId);
+
+   await page.keyboard.press('Escape');
+   await settings();await editor.locator('summary').first().click();
+   const archived=editor.locator('.schedule-category-list details');
+   await archived.locator('summary').click();
+   await archived.getByRole('button',{name:/다시 표시|Show again/}).click();
+   await apply();
+   const restored=await records();
+   const customList=restored.settings.scheduleCategories.custom;
+   assert.deepEqual(customList.find(entry=>entry.id===customId),{
+    id:customId,name:'QA renamed label',emoji:'⭐',kind:'personal',cls:'gray',hidden:false,
+   });
+
+   // Closing a draft discards the change. A failed Apply keeps it available for retry.
+   const closeSettings=async()=>{
+    await panel.locator('.settings-close').click();
+    await panel.locator('.settings-panel-body').waitFor({state:'hidden'});
+   };
+   await settings();
+   await preset.selectOption('everyday');
+   await closeSettings();
+   assert.deepEqual(await records(),restored);
+   await settings();
+   assert.equal(await preset.inputValue(),'custom');
+   assert.equal(await applyButton.isDisabled(),true);
+   await preset.selectOption('dts');
+   const rawSnapshot=await page.evaluate(()=>localStorage.getItem('kona.legacy.v1.dayframe'));
+   await page.evaluate(()=>{
+    const setItem=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(key,value){
+     if(key==='kona.legacy.v1.dayframe'){
+      Storage.prototype.setItem=setItem;
+      throw new DOMException('Synthetic quota error','QuotaExceededError');
+     }
+     return setItem.call(this,key,value);
+    };
+   });
+   await applyButton.click();
+   await panel.locator('.settings-apply-actions [role=status]').filter({hasText:/저장|saved|save/i}).waitFor();
+   assert.equal(await page.evaluate(()=>localStorage.getItem('kona.legacy.v1.dayframe')),rawSnapshot);
+   assert.equal(await page.evaluate(()=>db.settings.scheduleCategories.mode),'custom');
+   assert.equal(await preset.inputValue(),'dts');
+   assert.equal(await applyButton.isEnabled(),true);
+   await apply();
+
+   const expectedIds={
+    everyday:['none','work','learning','faith','social','health','meals','dailyLife','rest'],
+    dts:['none','lecture','dtsPrayer','oneOnOne','smallGroup','duty','meals','personal'],
+    outreach:['none','ministry','preparation','team','dtsPrayer','travel','meals','dailyLife','rest'],
+    custom:['none',...customList.map(entry=>entry.id)],
+   };
+   // Visit every ordered pair once, including reopening each current mode.
+   const modes=['custom','dts','dts','outreach','dts','custom','outreach','outreach','custom',
+    'custom','everyday','everyday','dts','everyday','outreach','everyday','custom'];
+   const checkedPairs=new Set();
+   const assertMode=async mode=>{
+    assert.deepEqual(await records(),{
+     ...restored,settings:{
+      ...restored.settings,scheduleCategories:{...restored.settings.scheduleCategories,mode},
+     },
+    });
+    await openForm();
+    assert.deepEqual(await ids(),expectedIds[mode]);
+    assert.equal(await page.locator('#eventCategory').inputValue(),'none');
+    await page.keyboard.press('Escape');
+   };
+   await assertMode('dts');
+   checkedPairs.add('custom:dts');
+   for(let index=2;index<modes.length;index++){
+    const from=modes[index-1],to=modes[index];
+    await settings();
+    assert.equal(await preset.inputValue(),from);
+    await preset.selectOption(to);
+    if(from===to){
+     assert.equal(await applyButton.isDisabled(),true);
+     await closeSettings();
+    }else await apply();
+    await assertMode(to);
+    checkedPairs.add(from+':'+to);
+   }
+   assert.equal(checkedPairs.size,16);
+   console.log(`PASS ${width}px ${theme} ${language} · 16/16 mode pairs, empty custom list, restore, discard and failed Apply retry`);
 
    // Older backups can carry values outside the limits for new input.
    const original=await page.evaluate(()=>{
