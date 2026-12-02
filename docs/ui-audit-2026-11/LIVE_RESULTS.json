@@ -1,10 +1,10 @@
 {
-  "runId": "46717164963",
-  "sourceCommit": "5eab3dbbe8b5782f0343c460992ad044a8a9180d",
+  "runId": "46848684105",
+  "sourceCommit": "a5686aebe955a129c6d20b8a5c5feb67d3c20b71",
   "url": "https://on-haru.laml6732.workers.dev/",
   "static": {
     "url": "https://on-haru.laml6732.workers.dev/",
-    "release": "koreancopy1",
+    "release": "schedulem5v1",
     "verifier": "hash-content-v2",
     "cases": [
       {
@@ -12,15 +12,15 @@
         "ok": true,
         "status": 200,
         "finalURL": "https://on-haru.laml6732.workers.dev/",
-        "expectedSha256": "5eef238453aba8e4d071113e4c4fe719c90cd00f24c8a19559d7cba0be33246a",
-        "sourceSha256": "633cfa3a0b7ddf5d7658728594cdfa3be0e7f204574bdaa0e392cec8a114cbaf",
-        "actualSha256": "5eef238453aba8e4d071113e4c4fe719c90cd00f24c8a19559d7cba0be33246a",
+        "expectedSha256": "79bdd24998a5e6bd24df4a945b315a6d75979a7c7cf4715db727b1ea387379f2",
+        "sourceSha256": "2cc68e7c97d73b7bce8180265e529841dad20ba6d513192ccb931f0f80146a80",
+        "actualSha256": "79bdd24998a5e6bd24df4a945b315a6d75979a7c7cf4715db727b1ea387379f2",
         "hashMatch": true,
         "sourceHashMatch": false,
         "contentVariant": "worker-startup-20261109",
         "urlMatch": true,
         "bodyReleaseMatch": true,
-        "workerRelease": "koreancopy1",
+        "workerRelease": "schedulem5v1",
         "releaseHeaderPresent": true,
         "releaseEvidence": "sha256 of exact source or versioned production startup rewrite + same-origin path + HTML/SW embedded release; header optional but checked when present"
       },
@@ -28,16 +28,16 @@
         "path": "app.7cb1b71d4eb6.css",
         "ok": true,
         "status": 200,
-        "finalURL": "https://on-haru.laml6732.workers.dev/app.7cb1b71d4eb6.css?rev=koreancopy1",
-        "expectedSha256": "bccf4458ab6fd5c206a217f41dbaf098244225ccc2055dfbc545a2dd0c1b1531",
-        "sourceSha256": "bccf4458ab6fd5c206a217f41dbaf098244225ccc2055dfbc545a2dd0c1b1531",
-        "actualSha256": "bccf4458ab6fd5c206a217f41dbaf098244225ccc2055dfbc545a2dd0c1b1531",
+        "finalURL": "https://on-haru.laml6732.workers.dev/app.7cb1b71d4eb6.css?rev=schedulem5v1",
+        "expectedSha256": "188147639e2fc23a6629cd0dfd0e71e9541100b48b1fca3e8c0d0ca0d371fa9d",
+        "sourceSha256": "188147639e2fc23a6629cd0dfd0e71e9541100b48b1fca3e8c0d0ca0d371fa9d",
+        "actualSha256": "188147639e2fc23a6629cd0dfd0e71e9541100b48b1fca3e8c0d0ca0d371fa9d",
         "hashMatch": true,
         "sourceHashMatch": true,
         "contentVariant": "source",
         "urlMatch": true,
         "bodyReleaseMatch": true,
-        "workerRelease": "koreancopy1",
+        "workerRelease": "schedulem5v1",
         "releaseHeaderPresent": true,
         "releaseEvidence": "sha256 of exact source or versioned production startup rewrite + same-origin path + HTML/SW embedded release; header optional but checked when present"
       },
@@ -45,16 +45,16 @@
         "path": "runtime/legacy-controllers.9a6fbb5e22cc.js",
         "ok": true,
         "status": 200,
-        "finalURL": "https://on-haru.laml6732.workers.dev/runtime/legacy-controllers.9a6fbb5e22cc.js?rev=koreancopy1",
-        "expectedSha256": "b3606857def0bb5c0f8495d7c7ba503b2bceadf446455d08be267d9c53096b77",
-        "sourceSha256": "b3606857def0bb5c0f8495d7c7ba503b2bceadf446455d08be267d9c53096b77",
-        "actualSha256": "b3606857def0bb5c0f8495d7c7ba503b2bceadf446455d08be267d9c53096b77",
+        "finalURL": "https://on-haru.laml6732.workers.dev/runtime/legacy-controllers.9a6fbb5e22cc.js?rev=schedulem5v1",
+        "expectedSha256": "85d1c1da106d81a01fe7bf5eb6a86b73ac0a69c847fdee61f392a086dd856734",
+        "sourceSha256": "85d1c1da106d81a01fe7bf5eb6a86b73ac0a69c847fdee61f392a086dd856734",
+        "actualSha256": "85d1c1da106d81a01fe7bf5eb6a86b73ac0a69c847fdee61f392a086dd856734",
         "hashMatch": true,
         "sourceHashMatch": true,
         "contentVariant": "source",
         "urlMatch": true,
         "bodyReleaseMatch": true,
-        "workerRelease": "koreancopy1",
+        "workerRelease": "schedulem5v1",
         "releaseHeaderPresent": true,
         "releaseEvidence": "sha256 of exact source or versioned production startup rewrite + same-origin path + HTML/SW embedded release; header optional but checked when present"
       },
@@ -62,16 +62,16 @@
         "path": "runtime/settings.58b48f87b05a.js",
         "ok": true,
         "status": 200,
-        "finalURL": "https://on-haru.laml6732.workers.dev/runtime/settings.58b48f87b05a.js?rev=koreancopy1",
-        "expectedSha256": "0abb70e6034cbf6e615ca29d2b6a33051e8898929b5e724e3c0161f2f799fa07",
-        "sourceSha256": "0abb70e6034cbf6e615ca29d2b6a33051e8898929b5e724e3c0161f2f799fa07",
-        "actualSha256": "0abb70e6034cbf6e615ca29d2b6a33051e8898929b5e724e3c0161f2f799fa07",
+        "finalURL": "https://on-haru.laml6732.workers.dev/runtime/settings.58b48f87b05a.js?rev=schedulem5v1",
+        "expectedSha256": "28b9cc14ed278100c4567e18af177ca24b86d4e2c9e163860a0e62ac9e5a3172",
+        "sourceSha256": "28b9cc14ed278100c4567e18af177ca24b86d4e2c9e163860a0e62ac9e5a3172",
+        "actualSha256": "28b9cc14ed278100c4567e18af177ca24b86d4e2c9e163860a0e62ac9e5a3172",
         "hashMatch": true,
         "sourceHashMatch": true,
         "contentVariant": "source",
         "urlMatch": true,
         "bodyReleaseMatch": true,
-        "workerRelease": "koreancopy1",
+        "workerRelease": "schedulem5v1",
         "releaseHeaderPresent": true,
         "releaseEvidence": "sha256 of exact source or versioned production startup rewrite + same-origin path + HTML/SW embedded release; header optional but checked when present"
       },
@@ -79,16 +79,16 @@
         "path": "sw.js",
         "ok": true,
         "status": 200,
-        "finalURL": "https://on-haru.laml6732.workers.dev/sw.js?rev=koreancopy1",
-        "expectedSha256": "519892c5b9fd7c2386c3baacb3647b6a02ad72d2ef091bb0c3889c6c05812c71",
-        "sourceSha256": "fd3359c5fcc4f99cb86f7bc78b360f633e7d988466ed88337f8ab0736ad3dff8",
-        "actualSha256": "519892c5b9fd7c2386c3baacb3647b6a02ad72d2ef091bb0c3889c6c05812c71",
+        "finalURL": "https://on-haru.laml6732.workers.dev/sw.js?rev=schedulem5v1",
+        "expectedSha256": "634fe26ee77a2dcb4a20c88ea8f45bf9232d9ca613b3afeffbce53b4a45416c9",
+        "sourceSha256": "8753b5840153081f8868bd3fb4d202f703384a68f06a94a3cb41b690d266eabb",
+        "actualSha256": "634fe26ee77a2dcb4a20c88ea8f45bf9232d9ca613b3afeffbce53b4a45416c9",
         "hashMatch": true,
         "sourceHashMatch": false,
         "contentVariant": "worker-startup-20261109",
         "urlMatch": true,
         "bodyReleaseMatch": true,
-        "workerRelease": "koreancopy1",
+        "workerRelease": "schedulem5v1",
         "releaseHeaderPresent": true,
         "releaseEvidence": "sha256 of exact source or versioned production startup rewrite + same-origin path + HTML/SW embedded release; header optional but checked when present"
       }
@@ -167,7 +167,8 @@
         },
         {
           "name": "Plan name and time contrast",
-          "ok": true
+          "ok": false,
+          "details": "TimeoutError: locator.evaluate: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('#kx-summary .kona-event-name').first()\n"
         },
         {
           "name": "Review tab contrast",
@@ -195,18 +196,6 @@
           "fg": "rgb(41, 70, 81)",
           "bg": "rgb(255, 255, 255)",
           "ratio": 10.051871741322568
-        },
-        {
-          "label": "Plan name",
-          "fg": "rgb(54, 91, 73)",
-          "bg": "rgb(237, 244, 233)",
-          "ratio": 6.8077265644385
-        },
-        {
-          "label": "Plan time",
-          "fg": "rgb(88, 109, 86)",
-          "bg": "rgb(237, 244, 233)",
-          "ratio": 5.009084243359029
         },
         {
           "label": "rev-reflect",
@@ -238,7 +227,8 @@
         },
         {
           "name": "Plan name and time contrast",
-          "ok": true
+          "ok": false,
+          "details": "TimeoutError: locator.evaluate: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('#kx-summary .kona-event-name').first()\n"
         },
         {
           "name": "Review tab contrast",
@@ -266,18 +256,6 @@
           "fg": "rgb(231, 233, 227)",
           "bg": "rgb(32, 38, 34)",
           "ratio": 12.603227464968562
-        },
-        {
-          "label": "Plan name",
-          "fg": "rgb(240, 247, 240)",
-          "bg": "rgb(43, 51, 46)",
-          "ratio": 11.92524009624676
-        },
-        {
-          "label": "Plan time",
-          "fg": "rgb(176, 185, 174)",
-          "bg": "rgb(43, 51, 46)",
-          "ratio": 6.434859949833986
         },
         {
           "label": "rev-reflect",
@@ -309,7 +287,8 @@
         },
         {
           "name": "Plan name and time contrast",
-          "ok": true
+          "ok": false,
+          "details": "TimeoutError: locator.evaluate: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('#kx-summary .kona-event-name').first()\n"
         },
         {
           "name": "Review tab contrast",
@@ -337,18 +316,6 @@
           "fg": "rgb(41, 70, 81)",
           "bg": "rgb(255, 255, 255)",
           "ratio": 10.051871741322568
-        },
-        {
-          "label": "Plan name",
-          "fg": "rgb(54, 91, 73)",
-          "bg": "rgb(237, 244, 233)",
-          "ratio": 6.8077265644385
-        },
-        {
-          "label": "Plan time",
-          "fg": "rgb(88, 109, 86)",
-          "bg": "rgb(237, 244, 233)",
-          "ratio": 5.009084243359029
         },
         {
           "label": "rev-reflect",
@@ -380,7 +347,8 @@
         },
         {
           "name": "Plan name and time contrast",
-          "ok": true
+          "ok": false,
+          "details": "TimeoutError: locator.evaluate: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('#kx-summary .kona-event-name').first()\n"
         },
         {
           "name": "Review tab contrast",
@@ -408,18 +376,6 @@
           "fg": "rgb(231, 233, 227)",
           "bg": "rgb(32, 38, 34)",
           "ratio": 12.603227464968562
-        },
-        {
-          "label": "Plan name",
-          "fg": "rgb(240, 247, 240)",
-          "bg": "rgb(43, 51, 46)",
-          "ratio": 11.92524009624676
-        },
-        {
-          "label": "Plan time",
-          "fg": "rgb(176, 185, 174)",
-          "bg": "rgb(43, 51, 46)",
-          "ratio": 6.434859949833986
         },
         {
           "label": "rev-reflect",
@@ -451,7 +407,8 @@
         },
         {
           "name": "Plan name and time contrast",
-          "ok": true
+          "ok": false,
+          "details": "TimeoutError: locator.evaluate: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('#kx-summary .kona-event-name').first()\n"
         },
         {
           "name": "Review tab contrast",
@@ -479,18 +436,6 @@
           "fg": "rgb(41, 70, 81)",
           "bg": "rgb(255, 255, 255)",
           "ratio": 10.051871741322568
-        },
-        {
-          "label": "Plan name",
-          "fg": "rgb(54, 91, 73)",
-          "bg": "rgb(237, 244, 233)",
-          "ratio": 6.8077265644385
-        },
-        {
-          "label": "Plan time",
-          "fg": "rgb(88, 109, 86)",
-          "bg": "rgb(237, 244, 233)",
-          "ratio": 5.009084243359029
         },
         {
           "label": "rev-reflect",
@@ -522,7 +467,8 @@
         },
         {
           "name": "Plan name and time contrast",
-          "ok": true
+          "ok": false,
+          "details": "TimeoutError: locator.evaluate: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('#kx-summary .kona-event-name').first()\n"
         },
         {
           "name": "Review tab contrast",
@@ -550,18 +496,6 @@
           "fg": "rgb(231, 233, 227)",
           "bg": "rgb(32, 38, 34)",
           "ratio": 12.603227464968562
-        },
-        {
-          "label": "Plan name",
-          "fg": "rgb(240, 247, 240)",
-          "bg": "rgb(43, 51, 46)",
-          "ratio": 11.92524009624676
-        },
-        {
-          "label": "Plan time",
-          "fg": "rgb(176, 185, 174)",
-          "bg": "rgb(43, 51, 46)",
-          "ratio": 6.434859949833986
         },
         {
           "label": "rev-reflect",
@@ -681,65 +615,65 @@
         "ok": true
       }
     ],
-    "release": "koreancopy1"
+    "release": "schedulem5v1"
   },
   "runs": [
     {
-      "id": 46717165617,
-      "sha": "5eab3dbbe8b5782f0343c460992ad044a8a9180d",
-      "name": "On_HARU Review schedule tags in Daily Weekly Archive",
-      "status": "completed",
-      "conclusion": "success"
-    },
-    {
-      "id": 46717165366,
-      "sha": "5eab3dbbe8b5782f0343c460992ad044a8a9180d",
-      "name": "On_HARU Review Weekly Archive hierarchy QA",
-      "status": "completed",
-      "conclusion": "success"
-    },
-    {
-      "id": 46717165326,
-      "sha": "5eab3dbbe8b5782f0343c460992ad044a8a9180d",
-      "name": "On_HARU Capture emoji grid visual regression",
-      "status": "completed",
-      "conclusion": "success"
-    },
-    {
-      "id": 46717165237,
-      "sha": "5eab3dbbe8b5782f0343c460992ad044a8a9180d",
-      "name": "QA On_HARU time-of-day appearance",
-      "status": "completed",
-      "conclusion": "success"
-    },
-    {
-      "id": 46717165138,
-      "sha": "5eab3dbbe8b5782f0343c460992ad044a8a9180d",
+      "id": 46848684154,
+      "sha": "a5686aebe955a129c6d20b8a5c5feb67d3c20b71",
       "name": "On_HARU storage safety regression",
       "status": "completed",
       "conclusion": "success"
     },
     {
-      "id": 46717165012,
-      "sha": "5eab3dbbe8b5782f0343c460992ad044a8a9180d",
-      "name": "OnHaru metrics privacy and regression checks",
+      "id": 46848684123,
+      "sha": "a5686aebe955a129c6d20b8a5c5feb67d3c20b71",
+      "name": "On_HARU Archive Mood tooltip QA",
       "status": "completed",
       "conclusion": "success"
     },
     {
-      "id": 46717165000,
-      "sha": "5eab3dbbe8b5782f0343c460992ad044a8a9180d",
+      "id": 46848684105,
+      "sha": "a5686aebe955a129c6d20b8a5c5feb67d3c20b71",
+      "name": "OnHaru Workers production verification",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 46848684029,
+      "sha": "a5686aebe955a129c6d20b8a5c5feb67d3c20b71",
       "name": "On_HARU Check-in and Archive Mood touch regression",
       "status": "completed",
       "conclusion": "success"
     },
     {
-      "id": 46717164995,
-      "sha": "5eab3dbbe8b5782f0343c460992ad044a8a9180d",
-      "name": "On_HARU Archive Mood tooltip QA",
+      "id": 46848684018,
+      "sha": "a5686aebe955a129c6d20b8a5c5feb67d3c20b71",
+      "name": "On_HARU Review schedule tags in Daily Weekly Archive",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46848684004,
+      "sha": "a5686aebe955a129c6d20b8a5c5feb67d3c20b71",
+      "name": "On_HARU Review Weekly Archive hierarchy QA",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46848683989,
+      "sha": "a5686aebe955a129c6d20b8a5c5feb67d3c20b71",
+      "name": "OnHaru metrics privacy and regression checks",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46848683948,
+      "sha": "a5686aebe955a129c6d20b8a5c5feb67d3c20b71",
+      "name": "QA On_HARU time-of-day appearance",
       "status": "completed",
       "conclusion": "success"
     }
   ],
-  "allPassed": true
+  "allPassed": false
 }
