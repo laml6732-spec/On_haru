@@ -1158,8 +1158,11 @@ body .app #page-records #new-reflect-page .rv-timeline .rv-daily-record.review-i
 :root[data-ui-enlarged=true] body .app #page-records #new-reflect-page .rv-seven-toolbar-right{grid-column:2;grid-row:2}
 
 /* Read-only task list at the end of Daily Review. */
-#new-reflect-page .rv-task-summary {
+body .app #page-records #new-reflect-page .rv-task-summary + .rv-weekly-inline {
   margin-block-start: 8px;
+}
+#new-reflect-page .rv-task-summary {
+  margin-block-start: 24px;
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -1213,3 +1216,27 @@ html[data-appearance="dark"] body .app #page-records .rv-task-status.is-done {
   font-size: .88em;
   line-height: inherit;
 }
+
+/* Review anchor time is secondary metadata, not another card or row. */
+body .app #page-records #new-reflect-page .rv-anchor-date .rv-anchor-time{
+ margin-inline-start:8px; font-size:calc(12px * var(--kona-ui-scale,1));
+ font-weight:500; color:#52665B; font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+html[data-appearance="dark"] body .app #page-records #new-reflect-page .rv-anchor-date .rv-anchor-time{color:#BED0C4}
+/* Archive-only notebook: one compact expandable section, existing UI tokens. */
+#page-records #archive-search .notebook-section{margin:0 0 12px; padding:0 0 8px; border-bottom:1px solid var(--line); min-width:0}
+#page-records #archive-search .notebook-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#page-records #archive-search .notebook-heading button{min-height:44px;max-width:100%;font-family:inherit}
+#page-records #archive-search .notebook-toggle{border:0;background:transparent;color:var(--ink);font-weight:650;font-size:calc(14px * var(--kona-ui-scale,1));text-align:start;padding:0 4px;min-width:0}
+#page-records #archive-search .notebook-toggle::after{content:' ⌄';font-weight:400}
+#page-records #archive-search .notebook-toggle[aria-expanded="true"]::after{content:' ⌃'}
+#page-records #archive-search .notebook-content[hidden]{display:none!important}
+#page-records #archive-search .notebook-content{padding:2px 4px 0}
+#page-records #archive-search .notebook-content input{width:100%;min-width:0;box-sizing:border-box;margin:4px 0 8px}
+#page-records #archive-search .notebook-row{padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
+#page-records #archive-search .notebook-row:last-child{border-bottom:0}
+#page-records #archive-search .notebook-row strong,#page-records #archive-search .notebook-preview{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);font-size:calc(13.5px * var(--kona-ui-scale,1));line-height:1.5}
+#page-records #archive-search .notebook-preview{margin:3px 0}
+#page-records #archive-search .notebook-actions{display:flex;justify-content:flex-end;gap:4px;flex-wrap:wrap}
+#page-records #archive-search .notebook-actions button{min-height:44px}
+#page-records #archive-search .notebook-empty{font-size:calc(12px * var(--kona-ui-scale,1));color:var(--sub);margin:6px 0}
