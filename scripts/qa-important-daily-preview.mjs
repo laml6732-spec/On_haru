@@ -14,7 +14,7 @@ const check=(row,name,pass,detail)=>{
  row.checks.push({name,pass:!!pass,detail});
  if(!pass){failures.push(row.key+': '+name);console.error('DAILY_PIN_FAIL',row.key,name,JSON.stringify(detail));}
 };
-const configs=[{width:320,theme:'light'},{width:390,theme:'dark'},{width:1024,theme:'light'}];
+const configs=[{width:320,theme:'light'},{width:320,theme:'dark'},{width:390,theme:'light'},{width:390,theme:'dark'},{width:1024,theme:'light'}];
 for(const {width,theme} of configs){
  const row={key:width+'-'+theme,checks:[],errors:[]};results.push(row);
  const context=await browser.newContext({
@@ -100,8 +100,8 @@ for(const {width,theme} of configs){
   await page.locator('#taskFormModal .close[data-close]').click();
   await page.locator('#taskFormModal').waitFor({state:'hidden'});
   const box=top().locator('.task-check');
-  const square=await box.evaluate(el=>({marker:getComputedStyle(el,'::before').width,img:el.querySelector('img')!==null,checked:el.getAttribute('aria-checked')}));
-  check(row,'Important uses 20px square, not flower',square.marker==='20px'&&!square.img&&square.checked==='false',square);
+  const square=await box.evaluate(el=>({marker:getComputedStyle(el,'::before').content,img:el.querySelector('img')!==null,checked:el.getAttribute('aria-checked')}));
+  check(row,'Daily routine uses open circle',square.marker.includes('○')&&!square.img&&square.checked==='false',square);
   await box.click();
   await page.waitForTimeout(160);
   check(row,'Completed Daily Important stays above composer',await top().count()===1 && await top().isVisible(),daily);
@@ -120,22 +120,22 @@ for(const {width,theme} of configs){
   const once='QA Important Once '+width;
   await make(once,'none');
   await open('capture');
-  const onceTop=()=>page.locator('#page-capture #konaPriorityTask .pinned-item').filter({hasText:once});
-  check(row,'Pending one-off Important appears at top',await onceTop().count()===1,once);
+  const onceTop=()=>page.locator('#captureTasks > .capture-task-row').filter({hasText:once});
+  check(row,'Pending one-off Important appears in pending tasks',await onceTop().count()===1,once);
   const shortOne=await measure(onceTop().locator('.task-name'));
   check(row,'Short important task stays on one line',shortOne.height<=shortOne.lineHeight+2,shortOne);
   await onceTop().locator('.task-check').click();await page.waitForTimeout(140);
-  check(row,'Completed one-off Important leaves top',await onceTop().count()===0,once);
+  check(row,'Completed one-off Important leaves pending tasks',await onceTop().count()===0,once);
   check(row,'Completed one-off is present in Done disclosure',
     await page.locator('#captureTasks .done-tasks .capture-task-row').filter({hasText:once}).count()===1,once);
 
   const weekly='QA Important Weekly '+width;
   await make(weekly,'weekly');
   await open('capture');
-  const weeklyTop=()=>page.locator('#page-capture #konaPriorityTask .pinned-item').filter({hasText:weekly});
-  check(row,'Pending weekly Important appears at top',await weeklyTop().count()===1,weekly);
+  const weeklyTop=()=>page.locator('#captureTasks > .capture-task-row').filter({hasText:weekly});
+  check(row,'Pending weekly Important appears in pending tasks',await weeklyTop().count()===1,weekly);
   await weeklyTop().locator('.task-check').click();await page.waitForTimeout(140);
-  check(row,'Completed weekly Important leaves top',await weeklyTop().count()===0,weekly);
+  check(row,'Completed weekly Important leaves pending tasks',await weeklyTop().count()===0,weekly);
   check(row,'Completed weekly is present in Done disclosure',
     await page.locator('#captureTasks .done-tasks .capture-task-row').filter({hasText:weekly}).count()===1,weekly);
   check(row,'Completed Daily Important still visible after other changes',await top().count()===1 && await top().locator('.task-check').getAttribute('aria-checked')==='true',daily);
@@ -148,6 +148,25 @@ for(const {width,theme} of configs){
   check(row,'Write task title displays two tight lines',tightTwoLines(writeTwo),writeTwo);
   const noOverflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
   check(row,'No horizontal overflow',noOverflow<=2,noOverflow);
+  await page.evaluate(({daily,plain})=>{
+   db.prayers.push({id:'qa-prayer',title:'QA prayer'});
+   for(const task of db.tasks.filter(t=>[daily,plain].includes(t.title)))task.linkedPrayerId='qa-prayer';
+   render();
+  },{daily,plain});
+  check(row,'Daily routine heading',await page.locator('#konaPriorityTask h2').innerText()==='Daily routine',daily);
+  for(const item of [top(),plainRow]){
+   const prayer=item.getByRole('button',{name:'Open prayer: QA prayer'});
+   check(row,'Prayer action is text',await prayer.innerText()==='Pray',plain);
+   await prayer.click();
+   check(row,'Prayer opens selected request',await page.evaluate(()=>page==='focus'&&focusPrayerId==='qa-prayer'&&sessKind==='prayer'),plain);
+   await open('capture');
+  }
+  await page.evaluate(plain=>{
+   db.tasks.find(t=>t.title===plain).due=dayAdd(date,-1);render();
+  },plain);
+  await plainRow.locator('.task-title').click();
+  await page.locator('#taskSnooze').click();
+  check(row,'Snooze moves overdue task to tomorrow',await page.evaluate(plain=>db.tasks.find(t=>t.title===plain).due===dayAdd(nowLocal(),1),plain),plain);
   await page.screenshot({path:output+'/'+row.key+'-all-types.png',animations:'disabled',fullPage:true});
  }catch(e){row.errors.push(String(e));console.error('DAILY_PIN_ABORT',row.key,String(e));}
  await context.close();
