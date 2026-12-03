@@ -68,9 +68,9 @@ for(const {width,theme,lang} of [
   const marker=page.locator('#page-capture #konaPriorityTask .pinned-title.important .task-name');
   const capture=await marker.evaluate(el=>{
    const ink=el.querySelector('.task-highlight-ink'),range=document.createRange();range.selectNodeContents(ink);const p=el.closest('#konaPriorityTask');
-   const outerRect=el.getBoundingClientRect(),rects=[...range.getClientRects()];return {fragments:rects.length,visibleFragments:rects.filter(r=>r.top<outerRect.bottom-1&&r.bottom>outerRect.top).length,inkBg:getComputedStyle(ink).backgroundImage,outerBg:getComputedStyle(el).backgroundImage,outerHeight:el.getBoundingClientRect().height,parentHeight:p.getBoundingClientRect().height,parentMaxHeight:getComputedStyle(p).maxHeight};
+   const outerRect=el.getBoundingClientRect(),rects=[...range.getClientRects()];return {visibleLines:new Set(rects.filter(r=>r.top<outerRect.bottom-1&&r.bottom>outerRect.top).map(r=>Math.round(r.top))).size,inkBg:getComputedStyle(ink).backgroundImage,outerBg:getComputedStyle(el).backgroundImage,outerHeight:el.getBoundingClientRect().height,parentHeight:p.getBoundingClientRect().height,parentMaxHeight:getComputedStyle(p).maxHeight};
   });
-  check(row,'Write routine keeps one highlighted line',capture.visibleFragments===1&&capture.inkBg.includes('linear-gradient')&&capture.outerBg==='none',capture);
+  check(row,'Write routine keeps one highlighted line',capture.visibleLines===1&&capture.inkBg.includes('linear-gradient')&&capture.outerBg==='none',capture);
   check(row,'Write routine row fits its title',capture.parentHeight>=capture.outerHeight&&capture.parentMaxHeight==='none',capture);
   await page.screenshot({path:output+'/'+key+'-write.png',animations:'disabled'});
 
