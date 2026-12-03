@@ -1,0 +1,106 @@
+/* Palette roles for the shell, active navigation, writing cards and Settings. */
+:root[data-skin="sand"],
+.display-reading-preview[data-skin="sand"] {
+  --skin-bg: #f7eee3;
+  --skin-card: #fffbf5;
+  --skin-line: #ddcbbc;
+  --skin-tint: #edddce;
+  --skin-accent: #694632;
+  --skin-on-accent: #fff9f1;
+}
+:root[data-skin="mist"],
+.display-reading-preview[data-skin="mist"] {
+  --skin-bg: #edf2f8;
+  --skin-card: #f8fbff;
+  --skin-line: #c5d3e4;
+  --skin-tint: #dce7f3;
+  --skin-accent: #334f75;
+  --skin-on-accent: #f7fbff;
+}
+:root[data-skin="sand"][data-appearance="dark"],
+.display-reading-preview[data-skin="sand"][data-appearance="dark"] {
+  --skin-bg: #26201b;
+  --skin-card: #332a23;
+  --skin-line: #685344;
+  --skin-tint: #45362c;
+  --skin-accent: #efc6a8;
+  --skin-on-accent: #322219;
+}
+:root[data-skin="mist"][data-appearance="dark"],
+.display-reading-preview[data-skin="mist"][data-appearance="dark"] {
+  --skin-bg: #1c2330;
+  --skin-card: #263244;
+  --skin-line: #526682;
+  --skin-tint: #33425a;
+  --skin-accent: #bed5f5;
+  --skin-on-accent: #202e44;
+}
+:root:is([data-skin="sand"],[data-skin="mist"]) {
+  --bg: var(--skin-bg);
+  --surface: var(--skin-card);
+  --line: var(--skin-line);
+  --dark-raised: var(--skin-card);
+  --dark-selected: var(--skin-tint);
+  --dark-accent: var(--skin-accent);
+  --dark-on-accent: var(--skin-on-accent);
+}
+:root:is([data-skin="sand"],[data-skin="mist"]) body:not(.focus-immersive) :is(.app, .app > header.pagehead, #dock, #dock .tabs) {
+  background: var(--skin-bg) !important;
+}
+:root:is([data-skin="sand"],[data-skin="mist"]) body .app #dock .tabs button.active {
+  background: var(--skin-tint) !important;
+  color: var(--skin-accent) !important;
+}
+:root:is([data-skin="sand"],[data-skin="mist"]) body .app #dock .tabs button.active * {
+  color: inherit !important;
+}
+:root:is([data-skin="sand"],[data-skin="mist"]) body .app :is(#kx-settings[open] .settings-panel-body, #page-capture #qc-v2, #page-capture .capture-recent-note, #page-records .review-record) {
+  background: var(--skin-card) !important;
+  border-color: var(--skin-line) !important;
+}
+:root:is([data-skin="sand"],[data-skin="mist"]) body .app #page-capture #konaCarryToday.day-signature {
+  background: var(--skin-tint) !important;
+}
+:root:is([data-skin="sand"],[data-skin="mist"]) body .app #page-capture #konaCarryToday :is(.carry-label,#dayHeadline),
+:root:is([data-skin="sand"],[data-skin="mist"]) body .app #page-capture #konaCarryToday #dayHeadline::placeholder {
+  color: var(--skin-accent) !important;
+}
+:root:is([data-skin="sand"],[data-skin="mist"]) body .app #page-capture #qc-v2 #qc-submit:not(:disabled),
+:root:is([data-skin="sand"],[data-skin="mist"]) body .app #kx-settings #konaApplySettings:not(:disabled) {
+  background: var(--skin-accent) !important;
+  color: var(--skin-on-accent) !important;
+  border-color: var(--skin-accent) !important;
+}
+
+:root[data-ui-font="system"], .display-reading-preview[data-ui-font="system"] {
+  --font-ui: system-ui, 'Noto Sans KR', sans-serif;
+}
+:root[data-ui-font="batang"], .display-reading-preview[data-ui-font="batang"] {
+  --font-ui: 'Gowun Batang', 'AppleMyungjo', 'Noto Serif KR', serif;
+}
+:root[data-ui-font="gaegu"], .display-reading-preview[data-ui-font="gaegu"] {
+  --font-ui: 'Gaegu', 'Pretendard', system-ui, sans-serif;
+}
+body .app #kx-settings .display-reading-preview[data-ui-font="pretendard"] {
+  --font-ui: 'Pretendard', 'Pretendard Variable', 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
+}
+:root:is([data-ui-font="system"],[data-ui-font="batang"],[data-ui-font="gaegu"]) body :is(input,textarea,button,select) {
+  font-family: var(--font-ui) !important;
+}
+body .app #kx-settings .display-reading-preview[data-appearance] {
+  font-family: var(--font-ui) !important;
+  font-size: calc(16px * var(--kona-ui-scale, 1));
+  background: var(--skin-tint, #eef3ee) !important;
+  color: var(--skin-accent, #315f4f) !important;
+}
+body .app #kx-settings .display-reading-preview[data-ui-font="gaegu"] {
+  font-size: calc(18px * var(--kona-ui-scale, 1));
+}
+body .app #kx-settings .display-reading-preview[data-appearance="light"][data-skin="original"] {
+  --skin-tint: #eef3ee;
+  --skin-accent: #315f4f;
+}
+body .app #kx-settings .display-reading-preview[data-appearance="dark"][data-skin="original"] {
+  --skin-tint: #303b32;
+  --skin-accent: #dceade;
+}
