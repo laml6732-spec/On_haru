@@ -1236,10 +1236,12 @@ html[data-appearance=light] body .app #page-records #new-review-switch #rev-note
 #page-records #new-notebook-page .notebook-count{margin:0;color:var(--ink);font-weight:650;font-size:calc(14px * var(--kona-ui-scale,1));min-width:0}
 #page-records #new-notebook-page .notebook-content{padding:4px 0 0}
 #page-records #new-notebook-page .notebook-content input{width:100%;min-width:0;box-sizing:border-box;margin:4px 0 8px;min-height:44px}
-#page-records #new-notebook-page .notebook-row{padding:12px 0;border-bottom:1px solid var(--line);min-width:0}
-#page-records #new-notebook-page .notebook-row:last-child{border-bottom:0}
+#page-records #new-notebook-page .notebook-list{display:grid;gap:8px}
+#page-records #new-notebook-page .notebook-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start;gap:4px;padding:10px 8px 10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);min-width:0}
+#page-records #new-notebook-page .notebook-edit-target{min-width:0;min-height:44px;padding:4px 0;cursor:pointer;outline-offset:3px}
+#page-records #new-notebook-page .notebook-menu{display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border:0;background:transparent;color:var(--sub);box-shadow:none;font-size:calc(18px * var(--kona-ui-scale,1));line-height:1}
+#page-records #new-notebook-page :is(.notebook-edit-target,.notebook-menu):focus-visible{outline:2px solid #487F6C;outline-offset:2px}
 #page-records #new-notebook-page .notebook-row strong,#page-records #new-notebook-page .notebook-preview{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);font-size:calc(13.5px * var(--kona-ui-scale,1));line-height:1.5}
 #page-records #new-notebook-page .notebook-preview{margin:3px 0}
-#page-records #new-notebook-page .notebook-actions{display:flex;justify-content:flex-end;gap:4px;flex-wrap:wrap}
-#page-records #new-notebook-page .notebook-actions button{min-height:44px}
+body #konaActionInputModal #konaInputNoteTitle{display:block;box-sizing:border-box;width:100%;min-height:44px;margin:0 0 8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
 #page-records #new-notebook-page .notebook-empty{font-size:calc(12px * var(--kona-ui-scale,1));color:var(--sub);margin:12px 0}
