@@ -368,13 +368,16 @@ body .app #page-capture #konaPriorityTask {
   flex-direction:column !important;
   align-items:stretch !important;
   justify-content:center !important;
-  gap:3px !important;
+  gap:0 !important;
   max-height:none !important;
 }
 body .app #page-capture #konaPriorityTask .pinned-item {
   flex:0 0 auto !important;
   width:100% !important;
   min-height:40px !important;
+}
+body .app #page-capture #konaPriorityTask:has(.pinned-item + .pinned-item) :is(.pinned-item,.pinned-title) {
+  min-height:34px !important;
 }
 body .app #page-capture #konaPriorityTask .task-check {
   position:relative !important;
