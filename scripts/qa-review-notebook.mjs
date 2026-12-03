@@ -35,14 +35,18 @@ try{
    await shot('anchor');
    await archive();assert.equal(await page.locator('#new-notebook-page').isVisible(),false);await notebook();
    const section=page.locator('#notebookSection');await section.waitFor({state:'visible'});
-   const add=section.locator('.notebook-add'),modal=page.locator('#konaActionInputModal'),field=page.locator('#konaActionInputField');
+   const add=section.locator('.notebook-add'),modal=page.locator('#konaActionInputModal'),field=page.locator('#konaActionInputField'),titleField=page.locator('#konaInputNoteTitle');
    await add.click();await modal.waitFor({state:'visible'});await field.fill('QA independent note');await page.locator('#konaInputSubmit').click();await modal.waitFor({state:'hidden'});
    assert.equal(await section.locator('.notebook-row').count(),1);
    await archive();assert.equal(await page.locator('#new-notebook-page').isVisible(),false);assert.equal(await page.locator('#archive-search-results').getByText('QA independent note',{exact:true}).count(),0,'Notebook must not duplicate in dated archive results');await notebook();
    const label=(ko,en)=>cfg.lang==='ko'?ko:en;
-   await section.getByRole('button',{name:label('제목','Title'),exact:true}).click();await field.fill('QA title');await page.locator('#konaInputSubmit').click();await modal.waitFor({state:'hidden'});
+   const edit=()=>section.locator('.notebook-edit-target').click();
+   const chooseOption=async(ko,en)=>{await section.locator('.notebook-menu').click();await page.locator('#choiceList').getByRole('button',{name:label(ko,en),exact:true}).click()};
+   assert.equal(await section.locator('.notebook-actions').count(),0);
+   assert.equal(await section.locator('.notebook-menu').count(),1);
+   await edit();assert.equal(await titleField.inputValue(),'');assert.equal(await field.inputValue(),'QA independent note');await titleField.fill('QA title');await field.fill('QA edited note');await page.locator('#konaInputSubmit').click();await modal.waitFor({state:'hidden'});
    assert.equal(await section.locator('.notebook-row strong').innerText(),'QA title');
-   await section.getByRole('button',{name:label('수정','Edit'),exact:true}).click();await field.fill('QA edited note');await page.locator('#konaInputSubmit').click();await modal.waitFor({state:'hidden'});
+   await chooseOption('수정','Edit');assert.equal(await titleField.inputValue(),'QA title');assert.equal(await field.inputValue(),'QA edited note');await shot('editor');await page.locator('#konaInputCancel').click();
    assert.equal(await section.locator('.notebook-preview').innerText(),'QA edited note');
    const search=section.locator('input[type="search"]');await search.fill('no match');assert.equal(await section.locator('.notebook-row').count(),0);await search.fill('QA title');assert.equal(await section.locator('.notebook-row').count(),1);await search.fill('');
    await shot('notebook');
@@ -56,10 +60,10 @@ try{
    await add.click();await field.fill('QA failed new note');await deny();
    try{await page.locator('#konaInputSubmit').click();assert.equal(await modal.isVisible(),true);assert.equal(await field.inputValue(),'QA failed new note');await unchanged()}finally{await allow()}
    await page.locator('#konaInputCancel').click();
-   await section.getByRole('button',{name:label('수정','Edit'),exact:true}).click();await field.fill('QA failed edit');await deny();
-   try{await page.locator('#konaInputSubmit').click();assert.equal(await modal.isVisible(),true);assert.equal(await field.inputValue(),'QA failed edit');await unchanged()}finally{await allow()}
+   await edit();await titleField.fill('QA failed title');await field.fill('QA failed edit');await deny();
+   try{await page.locator('#konaInputSubmit').click();assert.equal(await modal.isVisible(),true);assert.equal(await field.inputValue(),'QA failed edit');assert.equal(await titleField.inputValue(),'QA failed title');await unchanged()}finally{await allow()}
    await page.locator('#konaInputCancel').click();
-   await section.getByRole('button',{name:label('삭제','Delete'),exact:true}).click();await deny();
+   await chooseOption('삭제','Delete');await deny();
    try{await page.locator('dialog[open] .onharu-dialog-accept').click();await page.waitForFunction(()=>!document.querySelector('dialog[open]'));await unchanged();assert.equal(await section.locator('.notebook-preview').innerText(),'QA edited note')}finally{await allow()}
    await page.locator('.tabs [data-page="capture"]').click();
    await deny();
@@ -74,13 +78,13 @@ try{
    assert.equal(backupData.days['2026-12-02'].headlineCreatedAt,first);
    assert.equal(backupData.days['2026-12-02'].quickCaptureEntries.filter(q=>q.notebook===true)[0].text,'QA edited note');
    row.quotaRollback=true;row.backupExport=true;
-   await add.click();await field.fill('cancelled');await page.locator('#konaInputCancel').click();assert.equal(await section.locator('.notebook-row').count(),1);
+   await add.click();await titleField.fill('cancelled title');await field.fill('cancelled');await page.locator('#konaInputCancel').click();assert.equal(await section.locator('.notebook-row').count(),1);
    await review();assert.equal(await page.locator('#new-reflect-page').getByText('QA edited note',{exact:true}).count(),0,'Notebook note must not appear in dated review');assert.equal(await page.locator('#notebookSection').isVisible(),false,'Notebook must be hidden on daily review');
    await page.reload({waitUntil:'domcontentloaded'});await review();assert.equal(await page.locator('.rv-anchor-time').getAttribute('datetime'),first);
    await notebook();
    assert.equal(await section.locator('.notebook-preview').innerText(),'QA edited note');
-   await section.getByRole('button',{name:label('삭제','Delete'),exact:true}).click();await page.locator('dialog[open] .onharu-dialog-cancel').click();assert.equal(await section.locator('.notebook-row').count(),1);
-   await section.getByRole('button',{name:label('삭제','Delete'),exact:true}).click();await page.locator('dialog[open] .onharu-dialog-accept').click();assert.equal(await section.locator('.notebook-row').count(),0);
+   await chooseOption('삭제','Delete');await page.locator('dialog[open] .onharu-dialog-cancel').click();assert.equal(await section.locator('.notebook-row').count(),1);
+   await chooseOption('삭제','Delete');await page.locator('dialog[open] .onharu-dialog-accept').click();assert.equal(await section.locator('.notebook-row').count(),0);
    assert.equal(await page.evaluate(()=>Object.values(db.days).flatMap(v=>v.quickCaptureEntries||[]).filter(q=>q.notebook===true).length),0);
    // Restore the real JSON downloaded above, through the app's own FileReader
    // and confirmation flow. Cancellation must leave the deleted note deleted.
