@@ -15,6 +15,7 @@ try{
   const page=await ctx.newPage();page.setDefaultTimeout(8000);page.on('pageerror',e=>row.errors.push(String(e)));
   const review=async()=>{await page.locator('.tabs [data-page="records"]').click();await page.locator('#rev-reflect').click()};
   const archive=async()=>{await page.locator('.tabs [data-page="records"]').click();await page.locator('#rev-archive').click()};
+  const notebook=async()=>{await page.locator('.tabs [data-page="records"]').click();await page.locator('#rev-notebook').click();assert.equal(await page.locator('#rev-notebook').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('#archive-search').isVisible(),false);assert.equal(await page.locator('#new-reflect-page').isVisible(),false);await page.locator('#new-notebook-page').waitFor({state:'visible'});};
   const shot=async name=>page.screenshot({path:dir+'/'+cfg.width+'-'+cfg.theme+'-'+name+'.png',animations:'disabled',fullPage:true});
   try{
    await page.clock.setFixedTime(new Date('2026-12-02T08:42:00-10:00'));
@@ -32,12 +33,12 @@ try{
    assert.match(await page.locator('.rv-anchor-time').innerText(),/^\d{2}:\d{2}$/);
    assert.match(await page.locator('.rv-anchor-date').innerText(),cfg.lang==='ko'?/\(수\)/:/\(Wed\)/);
    await shot('anchor');
-   await archive();
+   await archive();assert.equal(await page.locator('#new-notebook-page').isVisible(),false);await notebook();
    const section=page.locator('#notebookSection');await section.waitFor({state:'visible'});
    const add=section.locator('.notebook-add'),modal=page.locator('#konaActionInputModal'),field=page.locator('#konaActionInputField');
    await add.click();await modal.waitFor({state:'visible'});await field.fill('QA independent note');await page.locator('#konaInputSubmit').click();await modal.waitFor({state:'hidden'});
    assert.equal(await section.locator('.notebook-row').count(),1);
-   assert.equal(await page.locator('#archive-search-results').getByText('QA independent note',{exact:true}).count(),0,'Notebook must not duplicate in dated archive results');
+   await archive();assert.equal(await page.locator('#new-notebook-page').isVisible(),false);assert.equal(await page.locator('#archive-search-results').getByText('QA independent note',{exact:true}).count(),0,'Notebook must not duplicate in dated archive results');await notebook();
    const label=(ko,en)=>cfg.lang==='ko'?ko:en;
    await section.getByRole('button',{name:label('제목','Title'),exact:true}).click();await field.fill('QA title');await page.locator('#konaInputSubmit').click();await modal.waitFor({state:'hidden'});
    assert.equal(await section.locator('.notebook-row strong').innerText(),'QA title');
@@ -64,7 +65,7 @@ try{
    await deny();
    try{await anchor.fill('QA failed anchor');assert.equal(await anchor.inputValue(),'QA failed anchor');await unchanged()}finally{await allow()}
    // Replace unsaved text with the previously saved value before leaving.
-   await anchor.fill('QA anchor edited');await archive();
+   await anchor.fill('QA anchor edited');await notebook();
    assert.equal(await page.evaluate(()=>day(date).headlineCreatedAt),first);
    const backupEvent=page.waitForEvent('download');
    await page.evaluate(()=>backupJson());
@@ -76,7 +77,7 @@ try{
    await add.click();await field.fill('cancelled');await page.locator('#konaInputCancel').click();assert.equal(await section.locator('.notebook-row').count(),1);
    await review();assert.equal(await page.locator('#new-reflect-page').getByText('QA edited note',{exact:true}).count(),0,'Notebook note must not appear in dated review');assert.equal(await page.locator('#notebookSection').isVisible(),false,'Notebook must be hidden on daily review');
    await page.reload({waitUntil:'domcontentloaded'});await review();assert.equal(await page.locator('.rv-anchor-time').getAttribute('datetime'),first);
-   await archive();if(await section.locator('.notebook-toggle').getAttribute('aria-expanded')!=='true')await section.locator('.notebook-toggle').click();
+   await notebook();
    assert.equal(await section.locator('.notebook-preview').innerText(),'QA edited note');
    await section.getByRole('button',{name:label('삭제','Delete'),exact:true}).click();await page.locator('dialog[open] .onharu-dialog-cancel').click();assert.equal(await section.locator('.notebook-row').count(),1);
    await section.getByRole('button',{name:label('삭제','Delete'),exact:true}).click();await page.locator('dialog[open] .onharu-dialog-accept').click();assert.equal(await section.locator('.notebook-row').count(),0);
@@ -90,7 +91,7 @@ try{
    await page.waitForFunction(()=>Object.values(db.days).flatMap(v=>v.quickCaptureEntries||[]).filter(q=>q.notebook===true).length===1);
    assert.equal(await page.evaluate(()=>Object.values(db.days).flatMap(v=>v.quickCaptureEntries||[]).find(q=>q.notebook===true)?.text),'QA edited note');
    assert.equal(await page.evaluate(()=>day('2026-12-02').headlineCreatedAt),first);
-   await page.reload({waitUntil:'domcontentloaded'});await archive();
+   await page.reload({waitUntil:'domcontentloaded'});await notebook();
    assert.equal(await page.evaluate(()=>Object.values(db.days).flatMap(v=>v.quickCaptureEntries||[]).find(q=>q.notebook===true)?.text),'QA edited note');
    assert.equal(await page.evaluate(()=>day('2026-12-02').headlineCreatedAt),first);
    row.backupRestore=true;
