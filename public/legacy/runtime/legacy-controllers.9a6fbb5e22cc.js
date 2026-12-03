@@ -560,7 +560,7 @@ function konaSavedScheduleLabel(entry,d){
  if(event&&(!entry.scheduleTitle||entry.scheduleTitle===event.title))return KonaI18n.eventLabel(event);
  return entry.scheduleTitle||KonaI18n.t('Linked event');
 }
-const itemsDue=d=>db.tasks.filter(t=>t.since<=d&&(!t.until||t.until>=d)&&(t.repeat==='daily'||t.repeat==='weekly'&&(t.days||[]).includes(weekday(d))||t.repeat==='none'&&(!db.checks[t.id+'|single']||db.checks[t.id+'|single'].date>=d))).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+const itemsDue=d=>db.tasks.filter(t=>t.since<=d&&(!t.until||t.until>=d)&&!db.skip['task:'+t.id+'|'+d]&&(t.repeat==='daily'||t.repeat==='weekly'&&(t.days||[]).includes(weekday(d))||t.repeat==='none'&&(!db.checks[t.id+'|single']||db.checks[t.id+'|single'].date>=d))).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
 const taskKey=(t,d)=>t.id+'|'+(t.repeat==='none'?'single':d);
 const isTaskImportant=t=>t.important===true;
 const isTaskDone=(t,d)=>!!db.checks[taskKey(t,d)];
@@ -1330,7 +1330,7 @@ function renderSchedule(){
   db.tasks.slice().sort((a,b)=>a.title.localeCompare(b.title,'ko')).forEach(t=>{
     const rep=t.repeat==='none'?(t.due?short(t.due):'–'):repeatText(t);
     const type=TASK_KIND[t.kind]||TASK_KIND.task;const item=el('div','record-item tap',KonaI18n.format("<span class=\"grow ellip\" style=\"font-weight:700\">⟪0⟫ ⟪1⟫</span><span class=\"meta-r\">⟪2⟫⟪3⟫</span>",[type.icon,escapeHTML(t.title),t.repeat==='none'?'':'🔁 ',rep],false)),b=el('div','buttons');
-    b.append(btn('iconbtn','×',KonaI18n.t("Delete"),async ev=>{ev.stopPropagation();if(!await onHaruConfirm(KonaI18n.t("Delete this task and its recurring records?")))return;if(guardedMutation(()=>{db.tasks=db.tasks.filter(x=>x.id!==t.id)},KonaI18n.t("Task deletion failed."))){render();toast(KonaI18n.t("Deleted"))}}));
+    b.append(btn('iconbtn','×',KonaI18n.t("Delete"),ev=>{ev.stopPropagation();openTaskDeleteOptions(t,date)}));
     item.setAttribute('role','button');item.tabIndex=0;item.setAttribute('aria-label',KonaI18n.format("Edit task: ⟪0⟫",[t.title],true));item.onkeydown=ev=>{if(ev.target===item&&(ev.key==="Enter"||ev.key===' ')){ev.preventDefault();beginEditTask(t)}};item.onclick=()=>beginEditTask(t);
     item.append(b);taskRoot.append(item);
   });
@@ -1349,9 +1349,44 @@ function openDeleteSheet(e){
 }
 function clearEventForm(){editEvent=null;$('eventShortNameDetails').open=false;$('eventScopeHelp').hidden=true;$('eventForm').reset();scheduleCategories.fill($('eventCategory'),'none');$('eventStart').value='18:30';$('eventEnd').value='20:30';$('eventRepeat').value='none';$('eventSince').value=date;$('eventUntil').value='';weekdayMarkup('eventWeekdays','event');$('eventFormHeading').textContent=KonaI18n.t("New event");$('eventCancel').classList.add('hidden');updateRepeatUI();renderShortPreview()}
 function beginEditEvent(e){if(!e)return;$('eventShortNameDetails').open=false;editEvent=e.id;editFrom=date;$('eventTitle').value=e.title;$('eventShortTitle').value=e.shortTitle||'';$('eventStart').value=e.start;$('eventEnd').value=e.end;scheduleCategories.fill($('eventCategory'),scheduleCategories.eventId(e),e);$('eventRepeat').value=e.repeat;$('eventSince').value=e.since;$('eventUntil').value=e.until||'';weekdayMarkup('eventWeekdays','event',e.days||[]);$('eventFormHeading').textContent=e.repeat==='none'?KonaI18n.t("Edit event"):KonaI18n.t("Edit recurring event");$('eventScopeHelp').hidden=false;$('eventScopeHelp').textContent=e.repeat==='none'?KonaI18n.t("This event only."):KonaI18n.t("Choose when changes apply: from a date onward or to the whole series. Existing notes stay with their dates.");updateRepeatUI();renderShortPreview();openSheet('eventFormModal')}
+// A task's skipped date uses the existing skip map, namespaced apart from events.
+function openTaskDeleteOptions(task,from=date,fromEditor=false){
+  const id=task.id,base=db.tasks.find(t=>t.id===id);if(!base)return;
+  const local=(ko,en)=>KonaI18n.language==='ko'?ko:en;
+  const selectedToday=from===nowLocal();
+  const apply=mutate=>{
+    if(!guardedMutation(()=>{
+      const current=db.tasks.find(t=>t.id===id);
+      if(!current)throw Error('Missing task');
+      mutate(current);
+    },KonaI18n.t("Task deletion failed.")))return;
+    if(fromEditor){clearTaskForm();closeSheet('taskFormModal')}
+    render();toast(KonaI18n.t("Deleted"));
+  };
+  const remove=()=>apply(()=>{db.tasks=db.tasks.filter(t=>t.id!==id)});
+  const confirmRemove=async()=>{if(await onHaruConfirm(base.repeat==='none'?local('이 할 일을 삭제할까요?','Delete this task?'):local('지난 날짜를 포함해 반복 할 일을 모두 삭제할까요?','Delete this entire recurring task, including past dates?')))remove()};
+  if(base.repeat==='none'){void confirmRemove();return}
+  const choices=[];
+  if(itemsDue(from).some(t=>t.id===id))choices.push({
+    label:selectedToday?local('오늘만 삭제','Delete today only'):local('이 날짜만 삭제','Delete this date only'),
+    sub:fmt(from),fn:()=>apply(()=>{db.skip['task:'+id+'|'+from]=true})
+  });
+  if(!base.until||base.until>=from)choices.push({
+    label:selectedToday?local('오늘부터 삭제','Delete from today onward'):local('이 날짜부터 삭제','Delete from this date onward'),
+    sub:local('이전 날짜의 할 일과 완료 기록은 유지돼요.','Earlier tasks and completion history are kept.'),
+    fn:()=>apply(current=>{
+      if(current.since>=from)db.tasks=db.tasks.filter(t=>t.id!==id);
+      else{const end=dayAdd(from,-1);if(!current.until||current.until>end)current.until=end}
+    })
+  });
+  choices.push({label:local('반복 할 일 전체 삭제','Delete entire recurring task'),sub:local('지난 날짜도 포함','Includes past dates'),danger:true,fn:confirmRemove});
+  choices.push({label:local('취소','Cancel'),fn:()=>{}});
+  openChoices(local('할 일 삭제','Delete task'),choices);
+}
+$('taskDelete').onclick=()=>{const t=db.tasks.find(item=>item.id===editTask);if(t)openTaskDeleteOptions(t,date,true)};
 let pinNewTask=false;
-function clearTaskForm(){editTask=null;pinNewTask=false;$('taskForm').reset();$('taskKind').value='task';$('taskRepeat').value='none';$('taskSince').value=date;$('taskUntil').value='';$('taskDueNone').checked=true;$('taskDue').value='';weekdayMarkup('taskWeekdays','task');$('taskFormHeading').textContent=KonaI18n.t("New task");$('taskCancel').classList.add('hidden');updateRepeatUI()}
-function beginEditTask(t){editTask=t.id;pinNewTask=false;$('taskImportant').checked=isTaskImportant(t);$('taskTitle').value=t.title;$('taskKind').value=t.kind||'task';$('taskSince').value=t.since;$('taskRepeat').value=t.repeat;$('taskDueNone').checked=!t.due;$('taskDue').value=t.due||'';$('taskUntil').value=t.until||'';weekdayMarkup('taskWeekdays','task',t.days||[]);$('taskFormHeading').textContent=KonaI18n.t("Edit task");updateRepeatUI();openSheet('taskFormModal')}
+function clearTaskForm(){editTask=null;pinNewTask=false;$('taskForm').reset();$('taskKind').value='task';$('taskRepeat').value='none';$('taskSince').value=date;$('taskUntil').value='';$('taskDueNone').checked=true;$('taskDue').value='';weekdayMarkup('taskWeekdays','task');$('taskFormHeading').textContent=KonaI18n.t("New task");$('taskDelete').classList.add('hidden');$('taskCancel').classList.add('hidden');updateRepeatUI()}
+function beginEditTask(t){editTask=t.id;pinNewTask=false;$('taskImportant').checked=isTaskImportant(t);$('taskTitle').value=t.title;$('taskKind').value=t.kind||'task';$('taskSince').value=t.since;$('taskRepeat').value=t.repeat;$('taskDueNone').checked=!t.due;$('taskDue').value=t.due||'';$('taskUntil').value=t.until||'';weekdayMarkup('taskWeekdays','task',t.days||[]);$('taskFormHeading').textContent=KonaI18n.t("Edit task");$('taskDelete').textContent=KonaI18n.t("Delete");$('taskDelete').classList.remove('hidden');updateRepeatUI();openSheet('taskFormModal')}
 function splitEvent(prev,obj,from){
   const oldId=prev.id,newId=uid();
   const moveKey=(map,fromKey,toKey)=>{
