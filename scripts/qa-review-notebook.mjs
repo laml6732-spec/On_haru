@@ -46,6 +46,14 @@ try{
    assert.equal(await section.locator('.notebook-menu').count(),1);
    await edit();assert.equal(await modal.locator('.notebook-tag-editor .kona-tag-chip').first().getAttribute('aria-pressed'),'true');assert.equal(await titleField.inputValue(),'');assert.equal(await field.inputValue(),'QA independent note');await titleField.fill('QA title');await field.fill('QA edited note');await page.locator('#konaInputSubmit').click();await modal.waitFor({state:'hidden'});
    assert.equal(await section.locator('.notebook-row strong').innerText(),'QA title');
+   assert.equal(await section.locator('.notebook-title-line').evaluate(n=>n.firstElementChild.classList.contains('notebook-tags')),true,'Tags must precede title');
+   const view=async(ko,en)=>{await section.locator('.notebook-view').click();await page.locator('#choiceList').getByRole('button',{name:label(ko,en),exact:true}).click()};
+   assert.equal(await section.getAttribute('data-note-view'),'five');
+   assert.equal(await section.locator('.notebook-preview').evaluate(n=>getComputedStyle(n).webkitLineClamp),'4');
+   await view('제목만','Title only');assert.equal(await section.getAttribute('data-note-view'),'title');assert.equal(await section.locator('.notebook-preview').count(),0);
+   await page.reload({waitUntil:'domcontentloaded'});await notebook();assert.equal(await section.getAttribute('data-note-view'),'title');
+   await view('전체 보기','Full view');assert.equal(await section.locator('.notebook-preview').innerText(),'QA edited note');assert.equal(await section.locator('.notebook-preview').evaluate(n=>getComputedStyle(n).webkitLineClamp),'none');
+   await view('5줄 보기','5 lines');assert.equal(await section.getAttribute('data-note-view'),'five');
    await chooseOption('수정','Edit');assert.equal(await titleField.inputValue(),'QA title');assert.equal(await field.inputValue(),'QA edited note');await shot('editor');await page.locator('#konaInputCancel').click();
    assert.equal(await section.locator('.notebook-preview').innerText(),'QA edited note');
    const search=section.locator('input[type="search"]');await search.fill('no match');assert.equal(await section.locator('.notebook-row').count(),0);await search.fill('QA title');assert.equal(await section.locator('.notebook-row').count(),1);await search.fill('');

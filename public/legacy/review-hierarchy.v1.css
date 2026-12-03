@@ -1247,7 +1247,19 @@ body #konaActionInputModal #konaInputNoteTitle{display:block;box-sizing:border-b
 #page-records #new-notebook-page .notebook-empty{font-size:calc(12px * var(--kona-ui-scale,1));color:var(--sub);margin:12px 0}
 
 /* Notebook uses the same optional note tags as Write, without additional cards. */
-.notebook-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.notebook-heading-actions{display:flex;flex-shrink:0;align-items:center;gap:4px}
+#page-records #new-notebook-page .notebook-view{display:grid;place-items:center;width:44px;min-width:44px;height:44px;padding:0;color:var(--ink);background:transparent;box-shadow:none;border:1px solid var(--line);border-radius:8px}
+#page-records #new-notebook-page .notebook-view:focus-visible{outline:2px solid #487F6C;outline-offset:2px}
+#page-records #new-notebook-page .notebook-title-line{min-width:0;color:var(--ink);font-size:calc(13.5px * var(--kona-ui-scale,1));line-height:1.5;overflow-wrap:anywhere}
+#page-records #new-notebook-page [data-note-view]:not([data-note-view="all"]) .notebook-title-line{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#page-records #new-notebook-page [data-note-view]:not([data-note-view="all"]) .notebook-title-line strong{white-space:inherit}
+#page-records #new-notebook-page [data-note-view="five"] .notebook-preview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+#page-records #new-notebook-page [data-note-view="five"] .notebook-preview.notebook-untitled{-webkit-line-clamp:5}
+#page-records #new-notebook-page [data-note-view="title"] .notebook-row{padding-block:2px;align-items:center}
+#page-records #new-notebook-page [data-note-view="title"] .notebook-edit-target{display:flex;flex-direction:column;justify-content:center}
+.notebook-tags{display:inline;vertical-align:baseline;margin-inline-end:5px}
+.notebook-tags .notebook-tag+.notebook-tag,.notebook-tag-more{margin-inline-start:3px}
+.notebook-tag-more{font-size:.8em;color:var(--sub)}
 .notebook-tag{display:inline-flex;align-items:center;font-size:0.95em;line-height:1.35}
 #konaActionInputModal .notebook-tag-editor{margin:8px 0;min-width:0}
 #konaActionInputModal .notebook-tag-editor .kona-note-tag-chips{min-width:0;max-width:100%}

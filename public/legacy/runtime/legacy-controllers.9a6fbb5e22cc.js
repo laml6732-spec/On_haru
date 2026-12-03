@@ -3370,6 +3370,11 @@ function archivePracticeName(record){
 // Date-free notes reuse the existing capture schema and backup path, without
 // appearing a second time among dated records. Dedicated Review subview.
 let notebookQuery='';
+const notebookViewKey='kona.legacy.v1.notebook.view';
+const notebookViewModes=['title','five','all'];
+let notebookViewMode='five';
+try{const saved=localStorage.getItem(notebookViewKey);if(notebookViewModes.includes(saved))notebookViewMode=saved}catch{}
+function setNotebookViewMode(mode){if(!notebookViewModes.includes(mode))return;notebookViewMode=mode;try{localStorage.setItem(notebookViewKey,mode)}catch{}}
 function notebookRecords(data=db){
  return Object.entries(data.days||{}).flatMap(([d,v])=>(v.quickCaptureEntries||[]).filter(q=>q.notebook===true).map(q=>({d,q}))).sort((a,b)=>String(b.q.updatedAt||b.q.createdAt||'').localeCompare(String(a.q.updatedAt||a.q.createdAt||'')));
 }
@@ -3397,7 +3402,14 @@ function drawNotebookSection(){
  const all=notebookRecords();
  const head=node('div',undefined,'notebook-heading');
  const heading=node('h2',word('메모','Notes')+' · '+all.length,'notebook-count');
- head.append(heading,button(word('+ 메모','+ Note'),()=>edit(nowLocal(),null),'notebook-add mini-btn'));section.append(head);
+ const viewLabels={title:word('제목만','Title only'),five:word('5줄 보기','5 lines'),all:word('전체 보기','Full view')};
+ const viewButton=button('',()=>openChoices(word('보기 방식','View mode'),notebookViewModes.map(mode=>({label:viewLabels[mode],active:mode===notebookViewMode,fn:()=>{setNotebookViewMode(mode);syncView();drawList();viewButton.focus({preventScroll:true})}}))),'notebook-view mini-btn');
+ viewButton.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h13M4 12h13M4 18h13m3-7 2 2 2-2"/></svg>';
+ viewButton.setAttribute('aria-haspopup','dialog');
+ function syncView(){section.dataset.noteView=notebookViewMode;viewButton.title=word('보기 방식','View mode')+' · '+viewLabels[notebookViewMode];viewButton.setAttribute('aria-label',viewButton.title)}
+ syncView();
+ const actions=node('div',undefined,'notebook-heading-actions');actions.append(viewButton,button(word('+ 메모','+ Note'),()=>edit(nowLocal(),null),'notebook-add mini-btn'));
+ head.append(heading,actions);section.append(head);
  const content=node('div',undefined,'notebook-content');content.id='notebookContents';section.append(content);
  const input=node('input');input.type='search';input.className='field';input.placeholder=word('메모 검색','Search notes');input.setAttribute('aria-label',input.placeholder);input.value=notebookQuery;if(all.length)content.append(input);
  const list=node('div',undefined,'notebook-list');content.append(list);
@@ -3407,10 +3419,11 @@ function drawNotebookSection(){
   for(const {d,q} of records){
    const item=node('article',undefined,'notebook-row');
    const body=node('div',undefined,'notebook-edit-target');
-   if(q.title)body.append(node('strong',q.title));
-   body.append(node('p',q.text,'notebook-preview'));
-   if(q.tags?.length){const tags=node('div',undefined,'notebook-tags');for(const id of q.tags){const label=KONA_NOTE_TAGS.find(([key])=>key===id)?.[1];if(!label)continue;const chip=node('span',konaNoteTagEmoji(id),'notebook-tag');chip.title=label;chip.setAttribute('aria-label',label);konaApplyNoteTagIcon(chip,[id]);tags.append(chip)}if(tags.children.length)body.append(tags)}
-   konaBindEditTarget(body,word('메모 수정','Edit note')+(q.title?' · '+q.title:''),()=>edit(d,q.id));
+   const title=String(q.title||'').trim(),text=String(q.text||''),firstLine=text.split(/\r?\n/)[0].trim(),tagIds=(q.tags||[]).filter(id=>KONA_NOTE_TAGS.some(([key])=>key===id));
+   const tags=()=>{const group=node('span',undefined,'notebook-tags');const shown=notebookViewMode==='all'?tagIds:tagIds.slice(0,3);for(const id of shown){const label=KONA_NOTE_TAGS.find(([key])=>key===id)[1];const chip=node('span',konaNoteTagEmoji(id),'notebook-tag');chip.title=label;chip.setAttribute('aria-label',label);konaApplyNoteTagIcon(chip,[id]);group.append(chip)}if(tagIds.length>shown.length){const more=node('span','+'+(tagIds.length-shown.length),'notebook-tag-more');more.setAttribute('aria-label',word('추가 태그 ','More tags ')+(tagIds.length-shown.length));group.append(more)}return group};
+   if(title||notebookViewMode==='title'){const heading=node('div',undefined,'notebook-title-line');if(tagIds.length)heading.append(tags());heading.append(node('strong',title||firstLine||word('제목 없는 메모','Untitled note')));body.append(heading)}
+   if(notebookViewMode!=='title'){const preview=node('p',undefined,'notebook-preview');if(!title){preview.classList.add('notebook-untitled');if(tagIds.length)preview.append(tags())}preview.append(document.createTextNode(text));body.append(preview)}
+   konaBindEditTarget(body,word('메모 수정','Edit note')+' · '+(title||firstLine)+ (tagIds.length?' · '+tagIds.map(id=>KONA_NOTE_TAGS.find(([key])=>key===id)[1]).join(', '):''),()=>edit(d,q.id));
    const remove=async()=>{
     if(!reviewCanEdit()||!await onHaruConfirm(word('이 메모를 삭제할까요?','Delete this note?')))return;
     if(guardedMutation(()=>{if(!find(d,q.id))throw Error('Missing note');db.days[d].quickCaptureEntries=db.days[d].quickCaptureEntries.filter(x=>x.id!==q.id)},fail()))refresh()
