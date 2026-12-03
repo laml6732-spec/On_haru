@@ -68,9 +68,9 @@ jobs:
               const page=await ctx.newPage();page.setDefaultTimeout(15000);const errors=[];
               page.on('pageerror',e=>errors.push(String(e)));
               await ctx.route('**/*',r=>new URL(r.request().url()).origin===new URL(url).origin?r.continue():r.abort());
-              const data=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+              const data=()=>page.evaluate(k=>JSON.parse(window.localStorage.getItem(k)),key);
               const find=async text=>Object.values((await data()).days).flatMap(v=>v.quickCaptureEntries||[]).find(q=>q.text===text);
-              const note=async text=>{await page.locator('.tabs [data-page="capture"]').click();await page.locator('#qc-text').fill(text);await page.locator('#qc-submit').click();await page.waitForFunction(({key,text})=>Object.values(JSON.parse(localStorage.getItem(key)||'{}').days||{}).some(v=>v.quickCaptureEntries?.some(q=>q.text===text)),{key,text})};
+              const note=async text=>{await page.locator('.tabs [data-page="capture"]').click();await page.locator('#qc-text').fill(text);await page.locator('#qc-submit').click();await page.waitForFunction(({key,text})=>Object.values(JSON.parse(window.localStorage.getItem(key)||'{}').days||{}).some(v=>v.quickCaptureEntries?.some(q=>q.text===text)),{key,text})};
               const ready=async b=>page.waitForFunction(async ({tag,core,url})=>{
                 const reg=await navigator.serviceWorker.getRegistration();
                 if(!navigator.serviceWorker.controller||reg?.active?.state!=='activated'||reg.installing||reg.waiting)return false;
@@ -85,7 +85,7 @@ jobs:
                 await note('QA before upgrade');const original=await find('QA before upgrade');assert.ok(original);
                 await switchTo(candidate);assert.deepEqual(await find('QA before upgrade'),original);pass(width+' upgrade preserves old note');
                 await page.locator('.tabs [data-page="records"]').click();await page.locator('#rev-notebook').click();await page.locator('.notebook-add').click();await page.locator('#konaInputNoteTitle').fill('QA title');await page.locator('#konaActionInputField').fill('QA notebook');await page.locator('#konaInputSubmit').click();
-                await page.waitForFunction(key=>Object.values(JSON.parse(localStorage.getItem(key)).days).some(v=>v.quickCaptureEntries?.some(q=>q.text==='QA notebook'&&q.notebook===true)),key);
+                await page.waitForFunction(key=>Object.values(JSON.parse(window.localStorage.getItem(key)).days).some(v=>v.quickCaptureEntries?.some(q=>q.text==='QA notebook'&&q.notebook===true)),key);
                 const saved=await find('QA notebook');assert.equal(saved.title,'QA title');pass(width+' notebook created');
                 await ctx.setOffline(true);await page.reload({waitUntil:'domcontentloaded'});await page.locator('.tabs [data-page="records"]').click();await page.locator('#rev-notebook').click();assert.equal(await page.locator('.notebook-preview').innerText(),'QA notebook');
                 await note('QA offline');pass(width+' candidate offline restart and save');await ctx.setOffline(false);
