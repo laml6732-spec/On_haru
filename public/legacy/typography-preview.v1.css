@@ -64,7 +64,7 @@ body .app #page-capture #konaPriorityTask .pinned-title .task-name {
   white-space: nowrap !important;
   font-size: calc(14px * var(--kona-ui-scale, 1)) !important;
   font-weight: 600 !important;
-  line-height: calc(21px * var(--kona-ui-scale, 1)) !important;
+  line-height: calc(18px * var(--kona-ui-scale, 1)) !important;
   letter-spacing: -0.1px !important;
 }
 /* Match the existing pink text-only emphasis in Plan without tinting the row. */
@@ -97,19 +97,10 @@ body .app #page-today .quicktask .task-title.important .task-name {
 /* 4. Existing review body 13.5px/21px and Weekly 15px typography are deliberate:
    no blanket font-size override here. Entry fields keep iOS-safe 16px focus sizing. */
 
-/* 5. Accessibility: allow long important titles to wrap at enlarged app text sizes.
-   Normal-scale remains one line because tapping the title already opens the editor. */
+/* 5. Keep focus outlines visible at enlarged text sizes. The title opens its full editor. */
 :root[data-ui-enlarged="true"] body .app #page-capture #konaPriorityTask {
   max-height: none !important;
   overflow: visible !important;
-}
-:root[data-ui-enlarged="true"] body .app #page-capture #konaPriorityTask .pinned-title .task-name {
-  display: -webkit-box !important;
-  white-space: normal !important;
-  -webkit-line-clamp: 2 !important;
-  -webkit-box-orient: vertical !important;
-  overflow: hidden !important;
-  overflow-wrap: anywhere !important;
 }
 
 /* 6. Precision alignment pass — shared Capture edges and vertical centers.
@@ -439,7 +430,6 @@ body .app #page-capture .capture-tasks .capture-task-row .task-title {
 }
 body .app #page-today #todayTaskCard .quicktask .task-title .task-name,
 body .app #page-today #pinRow .pinned-title .task-name,
-body .app #page-capture #konaPriorityTask .pinned-title .task-name,
 body .app #page-capture .capture-tasks .capture-task-row .task-title .task-name {
   display:-webkit-box !important;
   -webkit-box-orient:vertical !important;

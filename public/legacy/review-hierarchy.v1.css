@@ -989,10 +989,10 @@ html[data-appearance="dark"] body .app #page-records #new-reflect-page .rv-seven
 }
 
 
-/* Review v4.1: exactly two equal navigation tabs, Daily and Archive. */
+/* Review: three equal navigation tabs, Daily, Archive and Notebook. */
 body .app #page-records #new-review-switch{
  display:grid!important;
- grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
  width:100%!important;max-width:100%!important;
  gap:0!important;padding:0!important;margin:0 0 10px!important;
  background:transparent!important;
@@ -1001,7 +1001,7 @@ body .app #page-records #new-review-switch{
 body .app #page-records #new-review-switch>button{
  box-sizing:border-box!important;
  width:100%!important;min-width:0!important;
- flex:1 1 50%!important;
+ flex:1 1 0!important;
  text-align:center!important;
 }
 
@@ -1158,8 +1158,11 @@ body .app #page-records #new-reflect-page .rv-timeline .rv-daily-record.review-i
 :root[data-ui-enlarged=true] body .app #page-records #new-reflect-page .rv-seven-toolbar-right{grid-column:2;grid-row:2}
 
 /* Read-only task list at the end of Daily Review. */
-#new-reflect-page .rv-task-summary {
+body .app #page-records #new-reflect-page .rv-task-summary + .rv-weekly-inline {
   margin-block-start: 8px;
+}
+#new-reflect-page .rv-task-summary {
+  margin-block-start: 24px;
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -1213,3 +1216,32 @@ html[data-appearance="dark"] body .app #page-records .rv-task-status.is-done {
   font-size: .88em;
   line-height: inherit;
 }
+
+/* Review anchor time is secondary metadata, not another card or row. */
+body .app #page-records #new-reflect-page .rv-anchor-date .rv-anchor-time{
+ margin-inline-start:8px; font-size:calc(12px * var(--kona-ui-scale,1));
+ font-weight:500; color:#52665B; font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+html[data-appearance="dark"] body .app #page-records #new-reflect-page .rv-anchor-date .rv-anchor-time{color:#BED0C4}
+/* Dedicated, date-independent notebook view. Reuse the app's existing tokens. */
+#new-notebook-page[hidden]{display:none!important}
+body .app:has(#page-records.active.review-notebook-open) .datecontrol{display:none!important}
+body .app #page-records.review-notebook-open :is(#archive-search,[data-review-panel],.kx-archive-select,#archivedWeeklyReflection){display:none!important}
+html[data-appearance=dark] body .app #page-records #new-review-switch #rev-notebook{color:#C8DDCE!important}
+html[data-appearance=dark] body .app #page-records #new-review-switch #rev-notebook.on{color:#F0F7F0!important;border-bottom-color:#9ACBB0!important}
+html[data-appearance=light] body .app #page-records #new-review-switch #rev-notebook:not(.on){color:#5B7063!important}
+#page-records #new-notebook-page .notebook-section{margin:0;padding:4px 0 20px;min-width:0}
+#page-records #new-notebook-page .notebook-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#page-records #new-notebook-page .notebook-heading button{min-height:44px;max-width:100%;font-family:var(--font-ui)}
+#page-records #new-notebook-page .notebook-count{margin:0;color:var(--ink);font-weight:650;font-size:calc(14px * var(--kona-ui-scale,1));min-width:0}
+#page-records #new-notebook-page .notebook-content{padding:4px 0 0}
+#page-records #new-notebook-page .notebook-content input{width:100%;min-width:0;box-sizing:border-box;margin:4px 0 8px;min-height:44px}
+#page-records #new-notebook-page .notebook-list{display:grid;gap:8px}
+#page-records #new-notebook-page .notebook-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start;gap:4px;padding:10px 8px 10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);min-width:0}
+#page-records #new-notebook-page .notebook-edit-target{min-width:0;min-height:44px;padding:4px 0;cursor:pointer;outline-offset:3px}
+#page-records #new-notebook-page .notebook-menu{display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border:0;background:transparent;color:var(--sub);box-shadow:none;font-size:calc(18px * var(--kona-ui-scale,1));line-height:1}
+#page-records #new-notebook-page :is(.notebook-edit-target,.notebook-menu):focus-visible{outline:2px solid #487F6C;outline-offset:2px}
+#page-records #new-notebook-page .notebook-row strong,#page-records #new-notebook-page .notebook-preview{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);font-size:calc(13.5px * var(--kona-ui-scale,1));line-height:1.5}
+#page-records #new-notebook-page .notebook-preview{margin:3px 0}
+body #konaActionInputModal #konaInputNoteTitle{display:block;box-sizing:border-box;width:100%;min-height:44px;margin:0 0 8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+#page-records #new-notebook-page .notebook-empty{font-size:calc(12px * var(--kona-ui-scale,1));color:var(--sub);margin:12px 0}

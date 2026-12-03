@@ -1,0 +1,108 @@
+name: OnHaru current release PWA and rollback QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/legacy/**'
+      - '.github/workflows/qa-current-release.yml'
+      - 'scripts/ui-pwa.mjs'
+permissions:
+  contents: read
+jobs:
+  current-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright-core@1.56.1
+      - run: npx playwright-core install --with-deps chromium
+      - name: Verify current PR shell, upgrade, offline save and rollback
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          base=$(mktemp -d)
+          git archive "$BASE_SHA" public | tar -xf - -C "$base"
+          export BASE_PUBLIC="$base/public"
+          export CANDIDATE_PUBLIC="$GITHUB_WORKSPACE/public"
+          export SERVE_LINK=/tmp/onharu-release-public
+          ln -s "$CANDIDATE_PUBLIC" "$SERVE_LINK"
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory "$SERVE_LINK" >/tmp/onharu-release.log 2>&1 &
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/legacy/ >/dev/null
+          node scripts/verify-ui-static.mjs
+          node scripts/ui-pwa.mjs
+          mkdir -p test-results/current-release
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs/promises';
+          import path from 'node:path';
+          import { chromium } from 'playwright-core';
+          const url='http://127.0.0.1:8080/legacy/',key='kona.legacy.v1.dayframe';
+          const link=process.env.SERVE_LINK,report={checks:[],errors:[]};
+          const build=async root=>{
+            const html=await fs.readFile(path.join(root,'legacy/index.html'),'utf8');
+            const sw=await fs.readFile(path.join(root,'legacy/sw.js'),'utf8');
+            const tag=html.match(/name="kona-release" content="([^"]+)"/)?.[1];
+            assert.ok(tag);assert.equal(tag,sw.match(/const RELEASE='([^']+)'/)?.[1]);
+            const core=JSON.parse(sw.match(/const CORE=(\[[^\n]*\]);/)[1]);
+            for(const asset of core){const u=new URL(asset,url);const file=u.pathname.endsWith('/')?'index.html':u.pathname.slice('/legacy/'.length);await fs.access(path.join(root,'legacy',file))}
+            return {root,tag,core};
+          };
+          const base=await build(process.env.BASE_PUBLIC),candidate=await build(process.env.CANDIDATE_PUBLIC);
+          assert.notEqual(base.tag,candidate.tag);
+          const serve=async b=>{await fs.rm(link+'.next',{force:true});await fs.symlink(b.root,link+'.next','dir');await fs.rename(link+'.next',link)};
+          const pass=s=>{report.checks.push(s);console.log('PASS',s)};
+          const browser=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage']});
+          try{
+            for(const width of [390,1024]){
+              await serve(base);
+              const ctx=await browser.newContext({viewport:{width,height:844},serviceWorkers:'allow',timezoneId:'Pacific/Honolulu',locale:'en-US'});
+              const page=await ctx.newPage();page.setDefaultTimeout(15000);const errors=[];
+              page.on('pageerror',e=>errors.push(String(e)));
+              await ctx.route('**/*',r=>new URL(r.request().url()).origin===new URL(url).origin?r.continue():r.abort());
+              const data=()=>page.evaluate(k=>JSON.parse(window.localStorage.getItem(k)),key);
+              const find=async text=>Object.values((await data()).days).flatMap(v=>v.quickCaptureEntries||[]).find(q=>q.text===text);
+              const note=async text=>{await page.locator('.tabs [data-page="capture"]').click();await page.locator('#qc-text').fill(text);await page.locator('#qc-submit').click();await page.waitForFunction(({key,text})=>Object.values(JSON.parse(window.localStorage.getItem(key)||'{}').days||{}).some(v=>v.quickCaptureEntries?.some(q=>q.text===text)),{key,text})};
+              const ready=async b=>page.waitForFunction(async ({tag,core,url})=>{
+                const reg=await navigator.serviceWorker.getRegistration();
+                if(!navigator.serviceWorker.controller||reg?.active?.state!=='activated'||reg.installing||reg.waiting)return false;
+                const name='kona-legacy-shell-'+tag,names=await caches.keys();
+                if(!names.includes(name)||names.some(n=>n.startsWith('kona-legacy-shell-')&&!n.includes('media-')&&n!==name))return false;
+                const cached=(await (await caches.open(name)).keys()).map(r=>r.url);
+                return core.every(p=>cached.includes(new URL(p,url).href));
+              },{tag:b.tag,core:b.core,url},{timeout:60000});
+              const switchTo=async b=>{await serve(b);await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();if(!r)throw Error('Missing service worker');await r.update()});await ready(b);await page.reload({waitUntil:'domcontentloaded'});await page.locator('.tabs [data-page="capture"]').waitFor({state:'visible'});assert.equal(await page.locator('meta[name="kona-release"]').getAttribute('content'),b.tag)};
+              try{
+                await page.goto(url);await page.locator('#tutorialChooseEn').click();await page.locator('#welcomeSkip').click();await ready(base);
+                await note('QA before upgrade');const original=await find('QA before upgrade');assert.ok(original);
+                await switchTo(candidate);assert.deepEqual(await find('QA before upgrade'),original);pass(width+' upgrade preserves old note');
+                await page.locator('.tabs [data-page="records"]').click();await page.locator('#rev-notebook').click();await page.locator('.notebook-add').click();await page.locator('#konaInputNoteTitle').fill('QA title');await page.locator('#konaActionInputField').fill('QA notebook');await page.locator('#konaInputSubmit').click();
+                await page.waitForFunction(key=>Object.values(JSON.parse(window.localStorage.getItem(key)).days).some(v=>v.quickCaptureEntries?.some(q=>q.text==='QA notebook'&&q.notebook===true)),key);
+                const saved=await find('QA notebook');assert.equal(saved.title,'QA title');pass(width+' notebook created');
+                await ctx.setOffline(true);await page.reload({waitUntil:'domcontentloaded'});await page.locator('.tabs [data-page="records"]').click();await page.locator('#rev-notebook').click();assert.equal(await page.locator('.notebook-preview').innerText(),'QA notebook');
+                await note('QA offline');pass(width+' candidate offline restart and save');await ctx.setOffline(false);
+                await switchTo(base);assert.deepEqual(await find('QA notebook'),saved);assert.ok(await find('QA offline'));await note('QA rollback');assert.deepEqual(await find('QA notebook'),saved);pass(width+' rollback preserves notebook after save');
+                await switchTo(candidate);assert.deepEqual(await find('QA notebook'),saved);assert.ok(await find('QA rollback'));assert.ok(await find('QA offline'));assert.deepEqual(await find('QA before upgrade'),original);
+                await page.locator('.tabs [data-page="records"]').click();await page.locator('#rev-notebook').click();assert.equal(await page.locator('.notebook-preview').innerText(),'QA notebook');assert.deepEqual(errors,[]);pass(width+' re-upgrade retains all records');
+                await page.screenshot({path:'test-results/current-release/'+width+'-restored.png',animations:'disabled'});
+              }finally{await ctx.close()}
+            }
+          }catch(error){report.errors.push(String(error.stack||error));throw error}
+          finally{await browser.close();await serve(candidate);await fs.writeFile('test-results/current-release/report.json',JSON.stringify(report,null,2));console.log('CURRENT_RELEASE_RESULTS',JSON.stringify(report))}
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: current-release-pwa-rollback
+          path: |
+            test-results/pwa/
+            test-results/current-release/
+          retention-days: 14
