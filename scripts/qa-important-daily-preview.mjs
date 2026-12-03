@@ -97,7 +97,7 @@ for(const {width,theme} of configs){
   await page.locator('#taskFormModal').waitFor({state:'visible'});
   check(row,'Full pinned title remains available in the edit form',
    await page.locator('#taskTitle').inputValue()===daily,daily);
-  await page.locator('#taskCancel').click();
+  await page.locator('#taskFormModal .close[data-close]').click();
   await page.locator('#taskFormModal').waitFor({state:'hidden'});
   const box=top().locator('.task-check');
   const square=await box.evaluate(el=>({marker:getComputedStyle(el,'::before').width,img:el.querySelector('img')!==null,checked:el.getAttribute('aria-checked')}));
