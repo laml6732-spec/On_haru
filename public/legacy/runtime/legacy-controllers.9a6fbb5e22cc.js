@@ -2645,10 +2645,11 @@ if(typeof db==='undefined'||window.__konaReflectControllerReady)return;
 const root=document.querySelector('#page-records'),navOld=root?.querySelector('.review-nav');if(!navOld)return;
 let box=root.querySelector('#new-review-switch'),panel=root.querySelector('#new-reflect-page');const other=[...root.querySelectorAll('[data-review-panel]')];
 if(!box){box=document.createElement('div');box.id='new-review-switch';navOld.before(box)}
-box.replaceChildren();box.setAttribute('role','group');box.setAttribute('aria-label',KonaI18n.t("Review view",true));for(const [id,label] of [['rev-reflect',KonaI18n.t("Daily")],['rev-archive',KonaI18n.t("Archive")]]){const button=document.createElement('button');button.id=id;button.type='button';button.textContent=label;button.setAttribute('aria-pressed','false');box.append(button)}
+box.replaceChildren();box.setAttribute('role','group');box.setAttribute('aria-label',KonaI18n.t("Review view",true));for(const [id,label] of [['rev-reflect',KonaI18n.t("Daily")],['rev-archive',KonaI18n.t("Archive")],['rev-notebook',KonaI18n.language==='ko'?'메모장':'Notebook']]){const button=document.createElement('button');button.id=id;button.type='button';button.textContent=label;button.setAttribute('aria-pressed','false');box.append(button)}
 if(!panel){panel=document.createElement('section');panel.id='new-reflect-page';box.after(panel)}
 let reflectionSettingsShortcut=root.querySelector('#review-reflection-settings');if(!reflectionSettingsShortcut){reflectionSettingsShortcut=document.createElement('button');reflectionSettingsShortcut.id='review-reflection-settings';reflectionSettingsShortcut.type='button';reflectionSettingsShortcut.className='reflection-settings-link';reflectionSettingsShortcut.setAttribute('aria-label',KonaI18n.t("Reflection settings",true));reflectionSettingsShortcut.title=KonaI18n.t("Reflection settings",true);reflectionSettingsShortcut.textContent='⚙';box.after(reflectionSettingsShortcut)}
 let archiveSearch=root.querySelector('#archive-search');if(!archiveSearch){archiveSearch=document.createElement('section');archiveSearch.id='archive-search';archiveSearch.className='archive-search';const label=document.createElement('label');label.htmlFor='archive-search-input';label.textContent=KonaI18n.t("Search records");const row=document.createElement('div');row.className='archive-search-row';const input=document.createElement('input');input.id='archive-search-input';input.type='search';input.setAttribute('aria-label',KonaI18n.t("Search records",true));const clear=document.createElement('button');clear.id='archive-search-clear';clear.type='button';clear.textContent=KonaI18n.t("Clear");clear.setAttribute('aria-label',KonaI18n.t("Clear record search",true));const status=document.createElement('p');status.id='archive-search-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');const results=document.createElement('div');results.id='archive-search-results';row.append(input,clear);archiveSearch.append(label,row,status,results);const picker=root.querySelector('.kx-archive-select');if(picker)picker.after(archiveSearch);else navOld.before(archiveSearch)}
+const notebookPanel=document.createElement('section');notebookPanel.id='new-notebook-page';notebookPanel.hidden=true;notebookPanel.setAttribute('aria-labelledby','rev-notebook');archiveSearch.after(notebookPanel);
 window.__konaReflectControllerReady=true;let mode='reflect',reflectPeriod='daily',weeklyOffset=0,weeklySelectedDate='',ratingEditorOpen=false,weeklyRecordsExpanded=false,archivePeriod='all',archiveFiltersOpen=false;
 function el(tag,text,cls){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function reflectTimestamp(iso){
@@ -3295,8 +3296,8 @@ function archivePracticeName(record){
  return labels[record.sessionKind]||archiveMoodText('Practice','활동');
 }
 // Date-free notes reuse the existing capture schema and backup path, without
-// appearing a second time among dated records. Scope is Archive only.
-let notebookExpanded=false,notebookQuery='';
+// appearing a second time among dated records. Dedicated Review subview.
+let notebookQuery='';
 function notebookRecords(data=db){
  return Object.entries(data.days||{}).flatMap(([d,v])=>(v.quickCaptureEntries||[]).filter(q=>q.notebook===true).map(q=>({d,q}))).sort((a,b)=>String(b.q.updatedAt||b.q.createdAt||'').localeCompare(String(a.q.updatedAt||a.q.createdAt||'')));
 }
@@ -3317,16 +3318,15 @@ function drawNotebookSection(){
     if(id){const entry=find(d,id);if(!entry)throw Error('Missing note');entry[field]=value;entry.updatedAt=stamp}
     else{const v=day(d);v.quickCaptureEntries??=[];v.quickCaptureEntries.push({id:uid(),title:'',text:value,createdAt:stamp,updatedAt:stamp,time:timeLocal(),date:d,scheduleId:'',scheduleTitle:KonaI18n.t('Personal note'),scheduleTime:'',tags:[],important:false,notebook:true})}
    },fail());
-   if(ok){notebookExpanded=true;notebookQuery='';refresh()}return ok;
+   if(ok){notebookQuery='';refresh()}return ok;
   }});
  };
  const section=node('section',undefined,'notebook-section');section.id='notebookSection';section.setAttribute('aria-label',word('메모장','Notebook'));
  const all=notebookRecords();
  const head=node('div',undefined,'notebook-heading');
- const toggle=button(word('메모장','Notebook')+' · '+all.length,()=>{notebookExpanded=!notebookExpanded;content.hidden=!notebookExpanded;toggle.setAttribute('aria-expanded',String(notebookExpanded))},'notebook-toggle');
- toggle.setAttribute('aria-expanded',String(notebookExpanded));toggle.setAttribute('aria-controls','notebookContents');
- head.append(toggle,button(word('+ 메모','+ Note'),()=>edit(nowLocal(),null),'notebook-add mini-btn'));section.append(head);
- const content=node('div',undefined,'notebook-content');content.id='notebookContents';content.hidden=!notebookExpanded;section.append(content);
+ const heading=node('h2',word('메모','Notes')+' · '+all.length,'notebook-count');
+ head.append(heading,button(word('+ 메모','+ Note'),()=>edit(nowLocal(),null),'notebook-add mini-btn'));section.append(head);
+ const content=node('div',undefined,'notebook-content');content.id='notebookContents';section.append(content);
  const input=node('input');input.type='search';input.className='field';input.placeholder=word('메모 검색','Search notes');input.setAttribute('aria-label',input.placeholder);input.value=notebookQuery;if(all.length)content.append(input);
  const list=node('div',undefined,'notebook-list');content.append(list);
  function drawList(){
@@ -3349,7 +3349,7 @@ function drawNotebookSection(){
 }
 function drawArchiveSearch(){
  const input=document.getElementById('archive-search-input'),results=document.getElementById('archive-search-results'),status=document.getElementById('archive-search-status');if(!input||!results||!status)return;
- archiveSearch.querySelector('#notebookSection')?.remove();archiveSearch.append(status);status.hidden=!!archiveDetailRecord;root.classList.add('review-modern-archive');root.classList.remove('archive-searching');other.forEach(p=>p.style.display='none');document.getElementById('archivedWeeklyReflection')?.remove();archiveSearch.querySelectorAll('.archive-toolbar,.archive-back,.archive-filter-disclosure,.archive-active-filters,.archive-filter-row,.archive-period-row,.review-archive-context,.review-saved-filters,.archive-mood-view-switch,.archive-mood-panel,.archive-records-search-button,.archive-records-search-back,.archive-records-star-button,.archive-records-condition-strip').forEach(n=>n.remove());
+ archiveSearch.append(status);status.hidden=!!archiveDetailRecord;root.classList.add('review-modern-archive');root.classList.remove('archive-searching');other.forEach(p=>p.style.display='none');document.getElementById('archivedWeeklyReflection')?.remove();archiveSearch.querySelectorAll('.archive-toolbar,.archive-back,.archive-filter-disclosure,.archive-active-filters,.archive-filter-row,.archive-period-row,.review-archive-context,.review-saved-filters,.archive-mood-view-switch,.archive-mood-panel,.archive-records-search-button,.archive-records-search-back,.archive-records-star-button,.archive-records-condition-strip').forEach(n=>n.remove());
  const searchRow=archiveSearch.querySelector('.archive-search-row'),label=archiveSearch.querySelector('label[for="archive-search-input"]');
  input.placeholder=archiveMoodText('Search records…','기록 검색…');
  // Preserve the input/clear controls across Archive rerenders while putting Filters beside search.
@@ -3365,7 +3365,6 @@ function drawArchiveSearch(){
   results.append(el('h3',fmt(record.date),'archive-date-group'));const row=reviewRow(record);results.append(row);if(record.kind==='weekly-reflection')konaBindEditTarget(row.querySelector('.rv-note-preview'),KonaI18n.t("Open reflection · ")+record.date,()=>{if(!reviewCanEdit())return;archiveDetailRecord=null;if(date!==record.date)changeDate(record.date);if(record.kind==='weekly-reflection')openWeeklyAt(record.date);else{mode='reflect';reflectPeriod='daily';renderRecords();reviewJumpToReflection()}});else if(record.kind==='meal')konaBindEditTarget(row.querySelector('.rv-note-preview'),KonaI18n.t("Change meal note · ")+record.date,()=>{if(date!==record.date)changeDate(record.date);const event=dayEvents(record.date).find(e=>e.id===record.sourceId);if(event)openMealLog(event)});return;
  }
  root.classList.remove('archive-detail');
- archiveSearch.prepend(drawNotebookSection());
  const toolbar=el('div',undefined,'archive-toolbar');searchRow.after(toolbar);
  const filters=el('div',undefined,'archive-filter-row review-filters');
  function selectFilter(label,options,value,change){const wrap=el('label',undefined,'review-filter');wrap.append(el('span',label));const select=el('select');select.setAttribute('aria-label',label);for(const [id,text] of options)select.append(new Option(text,id));select.value=value;select.onchange=()=>{if(!reviewCanEdit())return;archiveFiltersOpen=true;change(select.value);drawArchiveSearch()};wrap.append(select);filters.append(wrap)}
@@ -3645,7 +3644,17 @@ function drawReviewTasks(d){
 }
 
 function draw(){
-if(page!=='records')return;const focus=mode==='reflect',searching=mode==='archive'&&!!document.getElementById('archive-search-input')?.value.trim();root.classList.toggle('reflect-open',focus);root.classList.toggle('review-modern-archive',!focus);if(focus)root.classList.remove('archive-searching');if(focus)reflectPeriod='daily';panel.dataset.period=reflectPeriod;navOld.style.display='none';other.forEach(p=>p.style.display=focus||searching?'none':'');panel.hidden=!focus;reflectionSettingsShortcut.hidden=!focus;archiveSearch.hidden=focus;const settingsArea=document.getElementById('kx-settings');if(settingsArea)settingsArea.hidden=false;const archivePickerLabel=root.querySelector('.kx-archive-select');if(archivePickerLabel)archivePickerLabel.hidden=focus;box.querySelectorAll('button').forEach(b=>{const selected=b.id==='rev-archive'?mode==='archive':mode==='reflect';b.classList.toggle('on',selected);b.setAttribute('aria-pressed',String(selected))});if(!focus){drawArchiveSearch();return}
+if(page!=='records')return;
+const focus=mode==='reflect',archive=mode==='archive',notebook=mode==='notebook',searching=archive&&!!document.getElementById('archive-search-input')?.value.trim();
+root.classList.toggle('reflect-open',focus);root.classList.toggle('review-modern-archive',archive);root.classList.toggle('review-notebook-open',notebook);
+if(!archive)root.classList.remove('archive-searching','archive-detail');
+if(focus)reflectPeriod='daily';panel.dataset.period=reflectPeriod;navOld.style.display='none';
+other.forEach(p=>p.style.display=focus||notebook||searching?'none':'');panel.hidden=!focus;reflectionSettingsShortcut.hidden=!focus;archiveSearch.hidden=!archive;notebookPanel.hidden=!notebook;
+const settingsArea=document.getElementById('kx-settings');if(settingsArea)settingsArea.hidden=false;
+const archivePickerLabel=root.querySelector('.kx-archive-select');if(archivePickerLabel)archivePickerLabel.hidden=!archive;
+box.querySelectorAll('button').forEach(b=>{const selected=b.id===(focus?'rev-reflect':archive?'rev-archive':'rev-notebook');b.classList.toggle('on',selected);b.setAttribute('aria-pressed',String(selected))});
+if(notebook){notebookPanel.replaceChildren(drawNotebookSection());return}
+if(archive){drawArchiveSearch();return}
 panel.replaceChildren();const sevenDayStrip=drawSevenDayStrip();panel.append(sevenDayStrip);
 const header=el('div',undefined,'rv-head rv-daily-head'),titleGroup=el('div',undefined,'rv-head-title');titleGroup.hidden=true;const change=el('div',undefined,'rv-nav');
 for(const [x,shift] of [['‹',-1],[KonaI18n.t("Today"),0],['›',1]]){const b=el('button',x);b.type='button';b.setAttribute('aria-label',shift===-1?KonaI18n.t("Previous day",true):shift===1?KonaI18n.t("Next day",true):KonaI18n.t("Go to today",true));b.title=shift===-1?KonaI18n.t("Previous day",true):shift===1?KonaI18n.t("Next day",true):KonaI18n.t("Go to today",true);b.onclick=()=>changeDate(shift?dayAdd(date,shift):nowLocal());change.append(b)}
@@ -3701,7 +3710,7 @@ if(tasks)panel.append(tasks);
 panel.append(drawInlineWeeklyReflection());
 }
 const archivePicker=root.querySelector('#kx-archive');if(archivePicker){if(!archivePicker.querySelector('option[value=all]'))archivePicker.prepend(new Option(KonaI18n.t("All records"),'all'));archivePicker.dataset.searchScope=archivePicker.dataset.searchScope||'all';archivePicker.value=archivePicker.dataset.searchScope;archivePicker.onchange=()=>{archivePicker.dataset.searchScope=archivePicker.value;reviewTab=archivePicker.value==='all'?'log':archivePicker.value;renderRecords();archivePicker.value=archivePicker.dataset.searchScope}}
-box.querySelector('#rev-reflect').onclick=()=>{if(!reviewCanEdit())return;mode='reflect';reflectPeriod='daily';renderRecords()};box.querySelector('#rev-archive').onclick=()=>{if(!reviewCanEdit())return;archiveDetailRecord=null;root.classList.remove('archive-detail');mode='archive';renderRecords()};reflectionSettingsShortcut.onclick=()=>openReflectionSettings();
+box.querySelector('#rev-reflect').onclick=()=>{if(!reviewCanEdit())return;mode='reflect';reflectPeriod='daily';renderRecords()};box.querySelector('#rev-archive').onclick=()=>{if(!reviewCanEdit())return;archiveDetailRecord=null;root.classList.remove('archive-detail');mode='archive';renderRecords()};box.querySelector('#rev-notebook').onclick=()=>{if(!reviewCanEdit())return;archiveDetailRecord=null;root.classList.remove('archive-detail');mode='notebook';renderRecords()};reflectionSettingsShortcut.onclick=()=>openReflectionSettings();
 function openReflectionSettings(){const field=document.getElementById('weeklyReflectionDay');field.value=String(db.settings.weeklyReflectionDay===1?1:0);document.getElementById('weeklyReflectionSettingsStatus').textContent='';openSheet('weeklyReflectionSettingsModal')}
 document.getElementById('saveWeeklyReflectionSettings').onclick=()=>{const old=db.settings.weeklyReflectionDay,value=Number(document.getElementById('weeklyReflectionDay').value);if(value!==0&&value!==1)return;db.settings.weeklyReflectionDay=value;if(!save()&&!tutorialPractice){db.settings.weeklyReflectionDay=old;document.getElementById('weeklyReflectionSettingsStatus').textContent=KonaI18n.t("Not saved. Please retry.");return}weeklyOffset=0;closeSheet('weeklyReflectionSettingsModal');renderRecords()};
 const appSettings=document.getElementById('kx-settings');if(appSettings){const button=el('button',KonaI18n.t("Reflection settings"),'mini-btn reflection-settings-open');button.type='button';button.onclick=openReflectionSettings;appSettings.append(button)}
