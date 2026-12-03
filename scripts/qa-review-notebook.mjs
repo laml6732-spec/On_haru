@@ -85,13 +85,13 @@ try{
    // and confirmation flow. Cancellation must leave the deleted note deleted.
    const restore=()=>page.evaluate(raw=>restoreJson(new File([raw],'qa-backup.json',{type:'application/json'})),backupRaw);
    await restore();await page.locator('dialog[open] .onharu-dialog-cancel').click();
-   assert.equal(await page.evaluate(()=>notebookRecords().length),0);
+   assert.equal(await page.evaluate(()=>Object.values(db.days).flatMap(v=>v.quickCaptureEntries||[]).filter(q=>q.notebook===true).length),0);
    await restore();await page.locator('dialog[open] .onharu-dialog-accept').click();
-   await page.waitForFunction(()=>notebookRecords().length===1);
-   assert.equal(await page.evaluate(()=>notebookRecords()[0].q.text),'QA edited note');
+   await page.waitForFunction(()=>Object.values(db.days).flatMap(v=>v.quickCaptureEntries||[]).filter(q=>q.notebook===true).length===1);
+   assert.equal(await page.evaluate(()=>Object.values(db.days).flatMap(v=>v.quickCaptureEntries||[]).find(q=>q.notebook===true)?.text),'QA edited note');
    assert.equal(await page.evaluate(()=>day('2026-12-02').headlineCreatedAt),first);
    await page.reload({waitUntil:'domcontentloaded'});await archive();
-   assert.equal(await page.evaluate(()=>notebookRecords()[0].q.text),'QA edited note');
+   assert.equal(await page.evaluate(()=>Object.values(db.days).flatMap(v=>v.quickCaptureEntries||[]).find(q=>q.notebook===true)?.text),'QA edited note');
    assert.equal(await page.evaluate(()=>day('2026-12-02').headlineCreatedAt),first);
    row.backupRestore=true;
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth<=2),true);
