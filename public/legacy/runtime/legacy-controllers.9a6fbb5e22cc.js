@@ -4265,8 +4265,8 @@ function renderHome(){
 
  // Write and Plan use the same due-task query and row actions, not copied task data.
  const tasks=node('section',null,'capture-tasks');tasks.id='captureTasks';
- const taskHead=node('div',null,'capture-recent-head'),taskHeading=node('h2',date===nowLocal()?KonaI18n.t("Today's tasks"):KonaI18n.t("Selected day's tasks"));taskHeading.id='captureTasksHeading';tasks.setAttribute('aria-labelledby',taskHeading.id);
- const addTask=node('button',KonaI18n.t("＋ Add task"),'mini-btn');addTask.type='button';addTask.setAttribute('aria-label',KonaI18n.t("Add task",true));addTask.onclick=()=>{clearTaskForm();openSheet('taskFormModal')};taskHead.append(taskHeading,addTask);tasks.append(taskHead);
+ const taskHead=node('div',null,'capture-recent-head'),taskHeading=node('h2',KonaI18n.language==='ko'?'할 일':'Tasks');taskHeading.id='captureTasksHeading';tasks.setAttribute('aria-labelledby',taskHeading.id);
+ const addTask=node('button',KonaI18n.language==='ko'?'＋ 추가':'＋ Add','mini-btn');addTask.type='button';addTask.setAttribute('aria-label',KonaI18n.t("Add task",true));addTask.onclick=()=>{clearTaskForm();openSheet('taskFormModal')};taskHead.append(taskHeading,addTask);tasks.append(taskHead);
  const due=itemsDue(date);
  // The highlighted task already appears above the composer: no duplicate in Write tasks.
  const remaining=due.filter(t=>!priorityTaskStaysVisible(t,date));
@@ -4274,10 +4274,10 @@ function renderHome(){
  pending.sort((a,b)=>Number(isTaskImportant(b))-Number(isTaskImportant(a)));
  // Write-only: reuse task actions but organize them in compact, accessible rows.
  function captureTaskRow(task){
-  const row=taskRow(task,date,{focusButton:true});
+  const row=taskRow(task,date);
   row.classList.add('capture-task-row');
-  const title=row.querySelector('.task-title'),meta=row.querySelector('.task-meta'),focus=row.querySelector('.task-start-btn');
-  // All controls and metadata share one visual line. The full title is kept for accessible editing.
+  const title=row.querySelector('.task-title'),meta=row.querySelector('.task-meta');
+  // Keep the full title available when the row wraps or truncates it.
   if(title)title.title=task.title;
   if(meta){
    const langKo=KonaI18n.language==='ko';
@@ -4290,12 +4290,16 @@ function renderHome(){
    }else meta.remove();
   }
   row.querySelector('.task-check img')?.remove();
-  if(focus){
-   focus.textContent='▶';
-   focus.classList.add('capture-focus-action');
+  const prayer=task.linkedPrayerId&&db.prayers.find(item=>item.id===task.linkedPrayerId);
+  if(prayer){
+   const openPrayer=node('button','🙏','capture-prayer-action');
+   openPrayer.type='button';
+   openPrayer.setAttribute('aria-label',(KonaI18n.language==='ko'?'기도 화면 열기: ':'Open prayer: ')+prayer.title);
+   openPrayer.onclick=()=>nav('focus',{kind:'prayer',prayerId:prayer.id});
+   row.insertBefore(openPrayer,meta?.parentNode===row?meta:null);
   }
-  // Vertical dots mean linked record, not a general-purpose action menu.
-  row.querySelectorAll('.mini-btn:not(.task-start-btn)').forEach(link=>{
+  // The overflow symbol opens the existing linked record.
+  row.querySelectorAll('.mini-btn').forEach(link=>{
    link.textContent='⋮';
    link.classList.add('capture-linked-action');
   });

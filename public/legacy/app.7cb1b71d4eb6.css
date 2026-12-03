@@ -5172,15 +5172,13 @@ body .app #page-capture .capture-tasks .capture-task-row .task-check{
 }
 body .app #page-capture .capture-tasks .capture-task-row .task-check img{display:none!important}
 body .app #page-capture .capture-tasks .capture-task-row .task-check::before{
- content:'';display:block;box-sizing:border-box;width:19px;height:19px;
- border:1.5px solid #889b8f;border-radius:5px;background:transparent;
+ content:'○';color:var(--sub);font:500 calc(17px * var(--kona-ui-scale, 1))/1 sans-serif;
 }
 body .app #page-capture .capture-tasks .capture-task-row .task-check.completed::before{
- background:#346451;border-color:#346451;
+ content:'✓';color:var(--kona-green);font-weight:700;
 }
-body .app #page-capture .capture-tasks .capture-task-row .task-check.completed::after{
- content:'✓';position:absolute;inset:0;display:grid;place-items:center;
- color:#fff!important;font:700 14px/1 sans-serif;
+html[data-appearance=dark] body .app #page-capture .capture-tasks .capture-task-row .task-check.completed::before{
+ color:var(--dark-accent, var(--ink));
 }
 body .app #page-capture .capture-tasks .capture-task-main{
  display:flex;flex:1 1 auto;min-width:0;flex-direction:column;align-items:stretch;
@@ -5276,14 +5274,14 @@ html[data-appearance=dark] body .app #page-capture .capture-tasks .capture-task-
 }
 
 
-/* Write Tasks v3: one whisper-sage section, hairline row separators (no individual cards). */
+/* Write uses the same compact outlined list as Daily Review. */
 body .app #page-capture .capture-tasks{
- min-width:0!important;margin:0!important;padding:5px 10px 3px!important;
- background:#F1F4EF!important;border:1px solid #E2E8DF!important;
- border-radius:12px!important;box-shadow:none!important;
+ min-width:0!important;margin:0!important;padding:9px 12px 7px!important;
+ background:transparent!important;border:1px solid var(--line)!important;
+ border-radius:8px!important;box-shadow:none!important;
 }
 body .app #page-capture .capture-tasks .capture-recent-head{
- min-height:28px!important;margin:0!important;padding:0 1px 2px!important;
+ min-height:28px!important;margin:0!important;padding:0 1px 6px!important;
  align-items:center!important;
 }
 body .app #page-capture .capture-tasks .capture-recent-head h2{
@@ -5296,9 +5294,9 @@ body .app #page-capture .capture-tasks .capture-recent-head .mini-btn{
 body .app #page-capture .capture-tasks .capture-task-row{
  display:flex!important;align-items:center!important;flex-wrap:nowrap!important;
  background:transparent!important;border:0!important;
- border-bottom:1px solid #DBE4DA!important;border-radius:0!important;
+ border-radius:0!important;
  box-shadow:none!important;margin:0!important;padding:0!important;
- gap:2px!important;min-height:38px!important;overflow:hidden!important;
+ gap:4px!important;min-height:44px!important;
 }
 body .app #page-capture .capture-tasks .capture-task-row:has(.task-title.important){
  border-left:0!important;padding-left:0!important;
@@ -5310,23 +5308,13 @@ body .app #page-capture .capture-tasks .capture-task-row .task-title{
  background:transparent!important;box-shadow:none!important;
 }
 body .app #page-capture .capture-tasks .done-tasks{
- margin-top:0!important;padding:0!important;
+ margin-top:6px!important;padding:5px 0 0!important;border-top:1px solid var(--line)!important;
 }
 body .app #page-capture .capture-tasks .done-tasks > summary{
- color:#5B7462!important;
+ color:var(--ink)!important;
 }
 body .app #page-capture .capture-tasks .capture-empty{
  margin:4px 0 8px!important;color:#677A6D!important;
-}
-html[data-appearance=dark] body .app #page-capture .capture-tasks{
- background:#293930!important;border-color:#45594B!important;
-}
-html[data-appearance=dark] body .app #page-capture .capture-tasks .capture-task-row{
- background:transparent!important;border:0!important;
- border-bottom:1px solid #45594B!important;
-}
-html[data-appearance=dark] body .app #page-capture .capture-tasks > .capture-task-row:last-child{
- border-bottom:0!important;
 }
 html[data-appearance=dark] body .app #page-capture .capture-tasks .capture-recent-head h2{
  color:#E6F0E6!important;
@@ -5335,10 +5323,19 @@ html[data-appearance=dark] body .app #page-capture .capture-tasks .capture-recen
  color:#C5DCC7!important;
 }
 
-/* Smaller tap areas only inside Write task rows; preserve all task actions. */
-body .app #page-capture .capture-tasks .capture-task-row .task-check{
- width:38px!important;min-width:38px!important;flex-basis:38px!important;
- height:38px!important;min-height:38px!important;
+body .app #page-capture .capture-tasks .capture-task-row .task-title .task-name{
+ display:-webkit-box;white-space:normal!important;word-break:keep-all;overflow-wrap:anywhere;
+ -webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+}
+body .app #page-capture .capture-tasks .capture-task-row .capture-prayer-action{
+ flex:0 0 44px;min-width:44px;min-height:44px;padding:0;
+ background:transparent;border:0;box-shadow:none;font-size:17px;line-height:1;
+}
+body .app #page-capture .capture-tasks .capture-task-row .mini{
+ flex-shrink:0;white-space:nowrap;
+}
+body .app #page-capture .capture-tasks .capture-task-row :is(.task-check,.capture-prayer-action):focus-visible{
+ outline:2px solid var(--solid);outline-offset:-4px;
 }
 body .app #page-capture .capture-tasks .capture-task-row :is(.capture-focus-action,.capture-linked-action){
  width:36px!important;min-width:36px!important;flex-basis:36px!important;
