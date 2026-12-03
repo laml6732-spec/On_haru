@@ -11,7 +11,7 @@ const report=[];
 try{
  for(const cfg of [{width:320,theme:'light',lang:'ko'},{width:390,theme:'dark',lang:'en'},{width:1024,theme:'light',lang:'en'}]){
   const row={...cfg,pass:false,errors:[]};report.push(row);
-  const ctx=await browser.newContext({viewport:{width:cfg.width,height:844},isMobile:cfg.width<600,hasTouch:cfg.width<600,locale:cfg.lang==='ko'?'ko-KR':'en-US',colorScheme:cfg.theme,timezoneId:'Pacific/Honolulu',serviceWorkers:'block',reducedMotion:'reduce'});
+  const ctx=await browser.newContext({viewport:{width:cfg.width,height:844},isMobile:cfg.width<600,hasTouch:cfg.width<600,locale:cfg.lang==='ko'?'ko-KR':'en-US',colorScheme:cfg.theme,timezoneId:'Pacific/Honolulu',serviceWorkers:'block',acceptDownloads:true,reducedMotion:'reduce'});
   const page=await ctx.newPage();page.setDefaultTimeout(8000);page.on('pageerror',e=>row.errors.push(String(e)));
   const review=async()=>{await page.locator('.tabs [data-page="records"]').click();await page.locator('#rev-reflect').click()};
   const archive=async()=>{await page.locator('.tabs [data-page="records"]').click();await page.locator('#rev-archive').click()};
@@ -30,6 +30,7 @@ try{
    assert.equal(await page.evaluate(()=>day(date).headlineCreatedAt),first);
    await review();assert.equal(await page.locator('.rv-anchor-time').getAttribute('datetime'),first);
    assert.match(await page.locator('.rv-anchor-time').innerText(),/^\d{2}:\d{2}$/);
+   assert.match(await page.locator('.rv-anchor-date').innerText(),cfg.lang==='ko'?/\(수\)/:/\(Wed\)/);
    await shot('anchor');
    await archive();
    const section=page.locator('#notebookSection');await section.waitFor({state:'visible'});
@@ -44,6 +45,34 @@ try{
    assert.equal(await section.locator('.notebook-preview').innerText(),'QA edited note');
    const search=section.locator('input[type="search"]');await search.fill('no match');assert.equal(await section.locator('.notebook-row').count(),0);await search.fill('QA title');assert.equal(await section.locator('.notebook-row').count(),1);await search.fill('');
    await shot('notebook');
+   // Real write-denial path, not a mock of the app's mutation functions.
+   const key='kona.legacy.v1.dayframe';
+   const stored=await page.evaluate(k=>window.localStorage.getItem(k),key);
+   const before=await page.evaluate(()=>JSON.stringify(db));
+   const deny=()=>page.evaluate(k=>{window.__qaOriginalSetItem=Storage.prototype.setItem;Storage.prototype.setItem=function(n,v){if(n===k)throw new DOMException('Synthetic quota failure','QuotaExceededError');return window.__qaOriginalSetItem.call(this,n,v)}},key);
+   const allow=()=>page.evaluate(()=>{if(window.__qaOriginalSetItem){Storage.prototype.setItem=window.__qaOriginalSetItem;delete window.__qaOriginalSetItem}});
+   const unchanged=async()=>{assert.equal(await page.evaluate(k=>window.localStorage.getItem(k),key),stored,'Failed save changed disk');assert.equal(await page.evaluate(()=>JSON.stringify(db)),before,'Failed save changed in-memory data')};
+   await add.click();await field.fill('QA failed new note');await deny();
+   try{await page.locator('#konaInputSubmit').click();assert.equal(await modal.isVisible(),true);assert.equal(await field.inputValue(),'QA failed new note');await unchanged()}finally{await allow()}
+   await page.locator('#konaInputCancel').click();
+   await section.getByRole('button',{name:label('수정','Edit'),exact:true}).click();await field.fill('QA failed edit');await deny();
+   try{await page.locator('#konaInputSubmit').click();assert.equal(await modal.isVisible(),true);assert.equal(await field.inputValue(),'QA failed edit');await unchanged()}finally{await allow()}
+   await page.locator('#konaInputCancel').click();
+   await section.getByRole('button',{name:label('삭제','Delete'),exact:true}).click();await deny();
+   try{await page.locator('dialog[open] .onharu-dialog-accept').click();await page.waitForFunction(()=>!document.querySelector('dialog[open]'));await unchanged();assert.equal(await section.locator('.notebook-preview').innerText(),'QA edited note')}finally{await allow()}
+   await page.locator('.tabs [data-page="capture"]').click();
+   await deny();
+   try{await anchor.fill('QA failed anchor');assert.equal(await anchor.inputValue(),'QA failed anchor');await unchanged()}finally{await allow()}
+   // Replace unsaved text with the previously saved value before leaving.
+   await anchor.fill('QA anchor edited');await archive();
+   assert.equal(await page.evaluate(()=>day(date).headlineCreatedAt),first);
+   const backupEvent=page.waitForEvent('download');
+   await page.evaluate(()=>backupJson());
+   const backup=await backupEvent,backupPath=await backup.path();
+   const backupRaw=await fs.readFile(backupPath,'utf8'),backupData=JSON.parse(backupRaw);
+   assert.equal(backupData.days['2026-12-02'].headlineCreatedAt,first);
+   assert.equal(backupData.days['2026-12-02'].quickCaptureEntries.filter(q=>q.notebook===true)[0].text,'QA edited note');
+   row.quotaRollback=true;row.backupExport=true;
    await add.click();await field.fill('cancelled');await page.locator('#konaInputCancel').click();assert.equal(await section.locator('.notebook-row').count(),1);
    await review();assert.equal(await page.locator('#new-reflect-page').getByText('QA edited note',{exact:true}).count(),0,'Notebook note must not appear in dated review');assert.equal(await page.locator('#notebookSection').isVisible(),false,'Notebook must be hidden on daily review');
    await page.reload({waitUntil:'domcontentloaded'});await review();assert.equal(await page.locator('.rv-anchor-time').getAttribute('datetime'),first);
@@ -52,6 +81,19 @@ try{
    await section.getByRole('button',{name:label('삭제','Delete'),exact:true}).click();await page.locator('dialog[open] .onharu-dialog-cancel').click();assert.equal(await section.locator('.notebook-row').count(),1);
    await section.getByRole('button',{name:label('삭제','Delete'),exact:true}).click();await page.locator('dialog[open] .onharu-dialog-accept').click();assert.equal(await section.locator('.notebook-row').count(),0);
    assert.equal(await page.evaluate(()=>Object.values(db.days).flatMap(v=>v.quickCaptureEntries||[]).filter(q=>q.notebook===true).length),0);
+   // Restore the real JSON downloaded above, through the app's own FileReader
+   // and confirmation flow. Cancellation must leave the deleted note deleted.
+   const restore=()=>page.evaluate(raw=>restoreJson(new File([raw],'qa-backup.json',{type:'application/json'})),backupRaw);
+   await restore();await page.locator('dialog[open] .onharu-dialog-cancel').click();
+   assert.equal(await page.evaluate(()=>notebookRecords().length),0);
+   await restore();await page.locator('dialog[open] .onharu-dialog-accept').click();
+   await page.waitForFunction(()=>notebookRecords().length===1);
+   assert.equal(await page.evaluate(()=>notebookRecords()[0].q.text),'QA edited note');
+   assert.equal(await page.evaluate(()=>day('2026-12-02').headlineCreatedAt),first);
+   await page.reload({waitUntil:'domcontentloaded'});await archive();
+   assert.equal(await page.evaluate(()=>notebookRecords()[0].q.text),'QA edited note');
+   assert.equal(await page.evaluate(()=>day('2026-12-02').headlineCreatedAt),first);
+   row.backupRestore=true;
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth<=2),true);
    assert.deepEqual(row.errors,[]);row.pass=true;
   }catch(e){row.error=String(e);row.stack=e.stack;console.error('REVIEW_NOTEBOOK_FAIL',cfg,e.stack||row.error)}
