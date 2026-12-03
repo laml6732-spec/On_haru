@@ -79,6 +79,7 @@
     const prior=editTask?db.tasks.find(t=>t.id===editTask):null;
     const obj={...(prior||{}),id:editTask||uid(),title,kind:prior?.kind||'task',
       repeat,days,since,until,due,important:$('taskImportant').checked};
+    if(isDailyRoutine(obj))obj.routineName=$('taskRoutineName').value.trim().slice(0,12);
     const linked=linkCheck.checked?linkTarget.value:'';
     if(linkCheck.checked&&linked!=='new'&&!db.prayers.some(p=>p.id===linked)){
       toast(local('연결할 기도제목을 다시 선택해 주세요.','Choose an existing prayer request.'));return;
