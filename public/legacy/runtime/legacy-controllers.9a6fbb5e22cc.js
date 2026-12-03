@@ -27,7 +27,7 @@ KonaI18n.translateStatic();
 
 function konaReviewClassHeading(d,c={}){const lecture=daytimeLectures(d)[0]||dayEvents(d).find(e=>e.category==='lecture'),info=db.days[d]?.eventInfo?.[lecture?.id]||{};const title=info.topic||KonaI18n.eventLabel(lecture)||KonaI18n.t("Class notes");return info.speaker?title+': '+info.speaker:c.classContext?.trim()||title}
 function konaReviewTagSource(v,id){if(id.startsWith('q-'))return (v.quickCaptureEntries||[]).find(q=>'q-'+q.id===id);if(id.startsWith('s-'))return (v.sessions||[]).find(s=>'s-'+(s.id||s.start)===id);if(id==='class-noon')return v.checkins?.noon;if(id.startsWith('check-'))return v.checkins?.[id.slice(6)];if(id.startsWith('free-')){const free=v.timeNotes?.[id.slice(5)]?.free;return typeof free==='object'?free:null}return null}
-function konaDeleteReviewSource(d,id){const v=db.days[d];if(!v)return;if(id==='headline'){v.headline='';v.emoji=''}else if(id.startsWith('q-'))v.quickCaptureEntries=(v.quickCaptureEntries||[]).filter(q=>'q-'+q.id!==id);else if(id.startsWith('s-')){const s=konaReviewTagSource(v,id);if(s)removeSessionRecord(d,s)}else if(id==='class-noon'){const c=v.checkins?.noon;if(c)for(const k of ['classContext','lectureQuote','lectureReflection','classResponse','classTags'])delete c[k]}else if(id.startsWith('check-')){delete v.checkins?.[id.slice(6)];if(id==='check-night')delete v.eventNotes?.__day_wrap}else if(id.startsWith('free-'))delete v.timeNotes?.[id.slice(5)]?.free;else if(id.startsWith('meal-'))delete v.meals?.[id.slice(5)];else deleteEventNote(d,id.replace(/^(event-|old-)/,''))}
+function konaDeleteReviewSource(d,id){const v=db.days[d];if(!v)return;if(id==='headline'){setDailyHeadline(v,'');v.emoji=''}else if(id.startsWith('q-'))v.quickCaptureEntries=(v.quickCaptureEntries||[]).filter(q=>'q-'+q.id!==id);else if(id.startsWith('s-')){const s=konaReviewTagSource(v,id);if(s)removeSessionRecord(d,s)}else if(id==='class-noon'){const c=v.checkins?.noon;if(c)for(const k of ['classContext','lectureQuote','lectureReflection','classResponse','classTags'])delete c[k]}else if(id.startsWith('check-')){delete v.checkins?.[id.slice(6)];if(id==='check-night')delete v.eventNotes?.__day_wrap}else if(id.startsWith('free-'))delete v.timeNotes?.[id.slice(5)]?.free;else if(id.startsWith('meal-'))delete v.meals?.[id.slice(5)];else deleteEventNote(d,id.replace(/^(event-|old-)/,''))}
 function konaOpenReviewEditor(d,id){
  const v=db.days[d];if(!v)return;const eventId=id.replace(/^(event-|old-)/,''),source=konaReviewTagSource(v,id),isClass=id==='class-noon',isEvent=/^(event-|old-)/.test(id),isCapture=id.startsWith('q-'),isSession=id.startsWith('s-'),isCheck=id.startsWith('check-'),isFree=id.startsWith('free-'),isMeal=id.startsWith('meal-'),isAnchor=id==='headline';
  if((isCapture||isSession||isCheck||isClass)&&!source)return;
@@ -70,7 +70,7 @@ function konaOpenReviewEditor(d,id){
     source.note=fields.note.value;source.tags=tags;
     if(id==='check-night'){dayValue.eventNotes??={};dayValue.eventNotes.__day_wrap=source.note}
    }else if(isAnchor){
-    dayValue.headline=normalizeDailyHeadline(fields.note.value);dayValue.headlineTags=tags;
+    setDailyHeadline(dayValue,normalizeDailyHeadline(fields.note.value));dayValue.headlineTags=tags;
    }else if(isFree){
     dayValue.timeNotes??={};dayValue.timeNotes[id.slice(5)]??={};
     dayValue.timeNotes[id.slice(5)].free={...(typeof oldFree==='object'?oldFree:{}),text:fields.note.value,tags};
@@ -560,7 +560,7 @@ function konaSavedScheduleLabel(entry,d){
  if(event&&(!entry.scheduleTitle||entry.scheduleTitle===event.title))return KonaI18n.eventLabel(event);
  return entry.scheduleTitle||KonaI18n.t('Linked event');
 }
-const itemsDue=d=>db.tasks.filter(t=>t.since<=d&&(!t.until||t.until>=d)&&(t.repeat==='daily'||t.repeat==='weekly'&&(t.days||[]).includes(weekday(d))||t.repeat==='none'&&(!db.checks[t.id+'|single']||db.checks[t.id+'|single'].date>=d))).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+const itemsDue=d=>db.tasks.filter(t=>t.since<=d&&(!t.until||t.until>=d)&&!db.skip['task:'+t.id+'|'+d]&&(t.repeat==='daily'||t.repeat==='weekly'&&(t.days||[]).includes(weekday(d))||t.repeat==='none'&&(!db.checks[t.id+'|single']||db.checks[t.id+'|single'].date>=d))).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
 const taskKey=(t,d)=>t.id+'|'+(t.repeat==='none'?'single':d);
 const isTaskImportant=t=>t.important===true;
 const isTaskDone=(t,d)=>!!db.checks[taskKey(t,d)];
@@ -643,6 +643,13 @@ function renderFooter(){
 
 /* ===== 오늘 ===== */
 function normalizeDailyHeadline(value){return String(value||'').replace(/[\r\n]+/g,' ').replace(/\s+/g,' ').trim().slice(0,144)}
+// Preserve the first successful write time; never infer a legacy record's time.
+function setDailyHeadline(v,value){
+ const previous=normalizeDailyHeadline(v.headline),next=normalizeDailyHeadline(value);
+ if(!next)delete v.headlineCreatedAt;
+ else if(!previous)v.headlineCreatedAt=new Date().toISOString();
+ v.headline=value;
+}
 function renderCapture(){
   renderToday();
   $('morningPrayerReadAfterAnchor').hidden=morningPrayerAnchorDate!==date;
@@ -842,7 +849,7 @@ function openRecordEditor(e,forcedPhase=null){
 function saveRecordEditor(){
  if(!editRecord)return;const snapshot=JSON.stringify(db);const {d,e,p}=editRecord,v=day(d),m=$('recordEditMood').value;
  if($('recordNoteTitle'))setEventNoteTitle(d,e.id,$('recordNoteTitle').value);
- if($('recordHeadlineText'))v.headline=normalizeDailyHeadline($('recordHeadlineText').value);
+ if($('recordHeadlineText'))setDailyHeadline(v,normalizeDailyHeadline($('recordHeadlineText').value));
  if($('recordEventText')){const value=$('recordEventText').value;if(value.trim())v.eventNotes[e.id]=value;else delete v.eventNotes[e.id];v.unifiedNotesSaved??=[];if(!v.unifiedNotesSaved.includes(e.id))v.unifiedNotesSaved.push(e.id)}if(!p&&e.id!=='__day_headline'){v.legacyMergedIds??=[];if(!v.legacyMergedIds.includes(e.id))v.legacyMergedIds.push(e.id)}
  if(p){const c=check(d,p);c.note=$('recordCheckText').value;if(p==='night')v.eventNotes.__day_wrap=c.note;if(p==='noon'){c.lectureQuote=$('recordLectureQuote').value;c.lectureReflection=$('recordLectureReflection').value}c.mood=m?{id:m}:null;c.moodTime=$('recordCheckTime')?.value||''}
  else if(e.id!=='__day_headline'){v.eventNoteTags??={};if(editRecord.tags.length)v.eventNoteTags[e.id]=[...editRecord.tags];else delete v.eventNoteTags[e.id]}
@@ -874,7 +881,7 @@ function removeSessionRecord(d,s){
 function deleteCurrentRecordEdit(){
  if(!editRecord)return;const {d,e,p}=editRecord,v=db.days[d];if(!v)return;
  const snapshot=JSON.stringify(db);
- if(e.id==='__day_headline'){v.headline='';v.emoji=''}
+ if(e.id==='__day_headline'){setDailyHeadline(v,'');v.emoji=''}
  if(p){delete v.checkins?.[p];if(p==='night')delete v.eventNotes?.__day_wrap}
  if(!e.id.startsWith('__checkin_')&&!['__morning_checkin','__day_wrap'].includes(e.id))deleteEventNote(d,e.id);
  if(!save()&&!tutorialPractice){db=JSON.parse(snapshot);$('recordEditStatus').textContent=KonaI18n.t("Delete was not saved. Please retry.");return}
@@ -1330,7 +1337,7 @@ function renderSchedule(){
   db.tasks.slice().sort((a,b)=>a.title.localeCompare(b.title,'ko')).forEach(t=>{
     const rep=t.repeat==='none'?(t.due?short(t.due):'–'):repeatText(t);
     const type=TASK_KIND[t.kind]||TASK_KIND.task;const item=el('div','record-item tap',KonaI18n.format("<span class=\"grow ellip\" style=\"font-weight:700\">⟪0⟫ ⟪1⟫</span><span class=\"meta-r\">⟪2⟫⟪3⟫</span>",[type.icon,escapeHTML(t.title),t.repeat==='none'?'':'🔁 ',rep],false)),b=el('div','buttons');
-    b.append(btn('iconbtn','×',KonaI18n.t("Delete"),async ev=>{ev.stopPropagation();if(!await onHaruConfirm(KonaI18n.t("Delete this task and its recurring records?")))return;if(guardedMutation(()=>{db.tasks=db.tasks.filter(x=>x.id!==t.id)},KonaI18n.t("Task deletion failed."))){render();toast(KonaI18n.t("Deleted"))}}));
+    b.append(btn('iconbtn','×',KonaI18n.t("Delete"),ev=>{ev.stopPropagation();openTaskDeleteOptions(t,date)}));
     item.setAttribute('role','button');item.tabIndex=0;item.setAttribute('aria-label',KonaI18n.format("Edit task: ⟪0⟫",[t.title],true));item.onkeydown=ev=>{if(ev.target===item&&(ev.key==="Enter"||ev.key===' ')){ev.preventDefault();beginEditTask(t)}};item.onclick=()=>beginEditTask(t);
     item.append(b);taskRoot.append(item);
   });
@@ -1349,9 +1356,44 @@ function openDeleteSheet(e){
 }
 function clearEventForm(){editEvent=null;$('eventShortNameDetails').open=false;$('eventScopeHelp').hidden=true;$('eventForm').reset();scheduleCategories.fill($('eventCategory'),'none');$('eventStart').value='18:30';$('eventEnd').value='20:30';$('eventRepeat').value='none';$('eventSince').value=date;$('eventUntil').value='';weekdayMarkup('eventWeekdays','event');$('eventFormHeading').textContent=KonaI18n.t("New event");$('eventCancel').classList.add('hidden');updateRepeatUI();renderShortPreview()}
 function beginEditEvent(e){if(!e)return;$('eventShortNameDetails').open=false;editEvent=e.id;editFrom=date;$('eventTitle').value=e.title;$('eventShortTitle').value=e.shortTitle||'';$('eventStart').value=e.start;$('eventEnd').value=e.end;scheduleCategories.fill($('eventCategory'),scheduleCategories.eventId(e),e);$('eventRepeat').value=e.repeat;$('eventSince').value=e.since;$('eventUntil').value=e.until||'';weekdayMarkup('eventWeekdays','event',e.days||[]);$('eventFormHeading').textContent=e.repeat==='none'?KonaI18n.t("Edit event"):KonaI18n.t("Edit recurring event");$('eventScopeHelp').hidden=false;$('eventScopeHelp').textContent=e.repeat==='none'?KonaI18n.t("This event only."):KonaI18n.t("Choose when changes apply: from a date onward or to the whole series. Existing notes stay with their dates.");updateRepeatUI();renderShortPreview();openSheet('eventFormModal')}
+// A task's skipped date uses the existing skip map, namespaced apart from events.
+function openTaskDeleteOptions(task,from=date,fromEditor=false){
+  const id=task.id,base=db.tasks.find(t=>t.id===id);if(!base)return;
+  const local=(ko,en)=>KonaI18n.language==='ko'?ko:en;
+  const selectedToday=from===nowLocal();
+  const apply=mutate=>{
+    if(!guardedMutation(()=>{
+      const current=db.tasks.find(t=>t.id===id);
+      if(!current)throw Error('Missing task');
+      mutate(current);
+    },KonaI18n.t("Task deletion failed.")))return;
+    if(fromEditor){clearTaskForm();closeSheet('taskFormModal')}
+    render();toast(KonaI18n.t("Deleted"));
+  };
+  const remove=()=>apply(()=>{db.tasks=db.tasks.filter(t=>t.id!==id)});
+  const confirmRemove=async()=>{if(await onHaruConfirm(base.repeat==='none'?local('이 할 일을 삭제할까요?','Delete this task?'):local('지난 날짜를 포함해 반복 할 일을 모두 삭제할까요?','Delete this entire recurring task, including past dates?')))remove()};
+  if(base.repeat==='none'){void confirmRemove();return}
+  const choices=[];
+  if(itemsDue(from).some(t=>t.id===id))choices.push({
+    label:selectedToday?local('오늘만 삭제','Delete today only'):local('이 날짜만 삭제','Delete this date only'),
+    sub:fmt(from),fn:()=>apply(()=>{db.skip['task:'+id+'|'+from]=true})
+  });
+  if(!base.until||base.until>=from)choices.push({
+    label:selectedToday?local('오늘부터 삭제','Delete from today onward'):local('이 날짜부터 삭제','Delete from this date onward'),
+    sub:local('이전 날짜의 할 일과 완료 기록은 유지돼요.','Earlier tasks and completion history are kept.'),
+    fn:()=>apply(current=>{
+      if(current.since>=from)db.tasks=db.tasks.filter(t=>t.id!==id);
+      else{const end=dayAdd(from,-1);if(!current.until||current.until>end)current.until=end}
+    })
+  });
+  choices.push({label:local('반복 할 일 전체 삭제','Delete entire recurring task'),sub:local('지난 날짜도 포함','Includes past dates'),danger:true,fn:confirmRemove});
+  choices.push({label:local('취소','Cancel'),fn:()=>{}});
+  openChoices(local('할 일 삭제','Delete task'),choices);
+}
+$('taskDelete').onclick=()=>{const t=db.tasks.find(item=>item.id===editTask);if(t)openTaskDeleteOptions(t,date,true)};
 let pinNewTask=false;
-function clearTaskForm(){editTask=null;pinNewTask=false;$('taskForm').reset();$('taskKind').value='task';$('taskRepeat').value='none';$('taskSince').value=date;$('taskUntil').value='';$('taskDueNone').checked=true;$('taskDue').value='';weekdayMarkup('taskWeekdays','task');$('taskFormHeading').textContent=KonaI18n.t("New task");$('taskCancel').classList.add('hidden');updateRepeatUI()}
-function beginEditTask(t){editTask=t.id;pinNewTask=false;$('taskImportant').checked=isTaskImportant(t);$('taskTitle').value=t.title;$('taskKind').value=t.kind||'task';$('taskSince').value=t.since;$('taskRepeat').value=t.repeat;$('taskDueNone').checked=!t.due;$('taskDue').value=t.due||'';$('taskUntil').value=t.until||'';weekdayMarkup('taskWeekdays','task',t.days||[]);$('taskFormHeading').textContent=KonaI18n.t("Edit task");updateRepeatUI();openSheet('taskFormModal')}
+function clearTaskForm(){editTask=null;pinNewTask=false;$('taskForm').reset();$('taskKind').value='task';$('taskRepeat').value='none';$('taskSince').value=date;$('taskUntil').value='';$('taskDueNone').checked=true;$('taskDue').value='';weekdayMarkup('taskWeekdays','task');$('taskFormHeading').textContent=KonaI18n.t("New task");$('taskDelete').classList.add('hidden');$('taskCancel').classList.add('hidden');updateRepeatUI()}
+function beginEditTask(t){editTask=t.id;pinNewTask=false;$('taskImportant').checked=isTaskImportant(t);$('taskTitle').value=t.title;$('taskKind').value=t.kind||'task';$('taskSince').value=t.since;$('taskRepeat').value=t.repeat;$('taskDueNone').checked=!t.due;$('taskDue').value=t.due||'';$('taskUntil').value=t.until||'';weekdayMarkup('taskWeekdays','task',t.days||[]);$('taskFormHeading').textContent=KonaI18n.t("Edit task");$('taskDelete').textContent=KonaI18n.t("Delete");$('taskDelete').classList.remove('hidden');updateRepeatUI();openSheet('taskFormModal')}
 function splitEvent(prev,obj,from){
   const oldId=prev.id,newId=uid();
   const moveKey=(map,fromKey,toKey)=>{
@@ -1527,7 +1569,7 @@ function renderDayReview(){
     const title=s.personalPrayer?KonaI18n.t("Personal prayer"):s.kind==='prayer'?(s.task||KonaI18n.t("Prayer")):s.kind==='focus'?(s.task||KonaI18n.t("Focus")):KonaI18n.t("Devotion");
     entries.push({id:'s-'+(s.id||s.start),t:/^\d{2}:\d{2}$/.test(s.start||'')?mins(s.start):Infinity,displayStamp:s.start?displayTime(mins(s.start)):'',label:`${KIND[s.kind]?.icon||'✍'} ${s.kind==='devotion'?(s.task||title):title} · ${formatSessionDuration(s.seconds)}${s.taskMarkedDone?KonaI18n.t(" · Task marked done"):''}`,mood:'',text:s.note||'',open:()=>openSessionNote(date,s),edit:()=>openSessionNote(date,s),remove:()=>removeSessionRecord(date,s)});
   }
-  for(const q of v.quickCaptureEntries||[]){if(!(q.text||'').trim()&&!(q.title||'').trim()&&!q.tags?.length)continue;entries.push({id:'q-'+q.id,important:!!q.important||q.tags?.includes('important'),t:/^\d{2}:\d{2}$/.test(q.time||'')?mins(q.time):Infinity,displayStamp:/^\d{2}:\d{2}$/.test(q.time||'')?displayTime(mins(q.time)):'',label:q.title?konaNoteDisplay(q.title,q.tags):KonaI18n.t("Personal note"),text:q.title?(q.text||''):konaNoteDisplay(q.text||'',q.tags||[]),edit:()=>window.konaOpenArchiveRecord?.(date,q.id,true),remove:()=>{v.quickCaptureEntries=v.quickCaptureEntries.filter(x=>x.id!==q.id)}})}
+  for(const q of v.quickCaptureEntries||[]){if(q.notebook===true)continue;if(!(q.text||'').trim()&&!(q.title||'').trim()&&!q.tags?.length)continue;entries.push({id:'q-'+q.id,important:!!q.important||q.tags?.includes('important'),t:/^\d{2}:\d{2}$/.test(q.time||'')?mins(q.time):Infinity,displayStamp:/^\d{2}:\d{2}$/.test(q.time||'')?displayTime(mins(q.time)):'',label:q.title?konaNoteDisplay(q.title,q.tags):KonaI18n.t("Personal note"),text:q.title?(q.text||''):konaNoteDisplay(q.text||'',q.tags||[]),edit:()=>window.konaOpenArchiveRecord?.(date,q.id,true),remove:()=>{v.quickCaptureEntries=v.quickCaptureEntries.filter(x=>x.id!==q.id)}})}
   for(const item of entries){const source=konaReviewTagSource(v,item.id),tags=item.id==='class-noon'?source?.classTags:source?.tags;if(!item.id.startsWith('q-')&&tags?.length){const emoji=konaNoteTagEmoji(tags[0]);if(emoji)item.label=emoji+' '+(item.id.startsWith('s-')?item.label.replace(/^[^\p{L}\p{N}]+\s*/u,''):item.label)}}
   // The legacy Daily log follows the same predictable check-in order.
   const checkinRank={'check-morning':0,'check-noon':1,'check-evening':2};
@@ -1810,9 +1852,9 @@ $('morningPrayerReadAfterAnchor').onclick=()=>{
   $('morningPrayerReadAfterAnchor').hidden=true;
  }
 };
-$('dayHeadline').oninput=e=>{const value=e.target.value;day(date).headline=value;save();$('useSuggest').classList.toggle('hidden',!!value.trim()||!headlineSuggest(date))};
-$('dayHeadline').onblur=e=>{const value=normalizeDailyHeadline(e.target.value);if(e.target.value!==value)e.target.value=value;if(day(date).headline!==value){day(date).headline=value;save()}renderToday()};
-$('useSuggest').onclick=()=>{const s=headlineSuggest(date);if(!s)return;if(!guardedMutation(()=>{day(date).headline=s}))return;render();toast(KonaI18n.t("Saved"))};
+$('dayHeadline').oninput=e=>{const value=e.target.value;guardedMutation(()=>setDailyHeadline(day(date),value));$('useSuggest').classList.toggle('hidden',!!value.trim()||!headlineSuggest(date))};
+$('dayHeadline').onblur=e=>{const value=normalizeDailyHeadline(e.target.value);if(e.target.value!==value)e.target.value=value;if(day(date).headline!==value){if(!guardedMutation(()=>setDailyHeadline(day(date),value)))return}renderToday()};
+$('useSuggest').onclick=()=>{const s=headlineSuggest(date);if(!s)return;if(!guardedMutation(()=>setDailyHeadline(day(date),s)))return;render();toast(KonaI18n.t("Saved"))};
 $('dayEmoji').onclick=()=>{makeEmojiChoices();$('emojiModal').hidden=false};
 function isSingleEmoji(s){const parts=[...new Intl.Segmenter('ko',{granularity:'grapheme'}).segment(s)];return parts.length===1&&/\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u.test(s)}
 function addCustomEmoji(){
@@ -2646,6 +2688,7 @@ function makeList(d=date){
   add(KonaI18n.t("Personal note"),KonaI18n.t("Free note"),val,valid?n*60:null,valid?String(n).padStart(2,'0')+':00':KonaI18n.t("Time not recorded"),'free-'+hour)
  }
  for(const q of v.quickCaptureEntries||[]){
+  if(q.notebook===true)continue;
   const recorded=validClockTime(q.time)||validClockTime(reflectTimestamp(q.createdAt));
   add(KonaI18n.t("Quick Capture"),q.scheduleTitle||KonaI18n.t("Personal note"),q.text,recorded?mins(recorded):null,recorded?recorded+KonaI18n.t(" · Captured"):KonaI18n.t("Time not recorded · Captured"),'q-'+q.id)
  }
@@ -3251,9 +3294,62 @@ function archivePracticeName(record){
  const labels={prayer:archiveMoodText('Prayer','기도'),focus:archiveMoodText('Focus','포커스'),devotion:archiveMoodText('Devotion','묵상')};
  return labels[record.sessionKind]||archiveMoodText('Practice','활동');
 }
+// Date-free notes reuse the existing capture schema and backup path, without
+// appearing a second time among dated records. Scope is Archive only.
+let notebookExpanded=false,notebookQuery='';
+function notebookRecords(data=db){
+ return Object.entries(data.days||{}).flatMap(([d,v])=>(v.quickCaptureEntries||[]).filter(q=>q.notebook===true).map(q=>({d,q}))).sort((a,b)=>String(b.q.updatedAt||b.q.createdAt||'').localeCompare(String(a.q.updatedAt||a.q.createdAt||'')));
+}
+function drawNotebookSection(){
+ const word=(ko,en)=>KonaI18n.language==='ko'?ko:en;
+ const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
+ const button=(text,action,cls='mini-btn')=>{const b=node('button',text,cls);b.type='button';b.onclick=action;return b};
+ const fail=()=>word('메모를 저장하지 못했어요. 다시 시도해 주세요.','Could not save the note. Please retry.');
+ const find=(d,id)=>db.days[d]?.quickCaptureEntries?.find(q=>q.id===id&&q.notebook===true);
+ const refresh=()=>renderRecords();
+ const edit=(d,id,field='text')=>{
+  if(!reviewCanEdit())return;
+  const q=id?find(d,id):null;if(id&&!q)return;
+  openKonaInput({title:field==='title'?word('메모 제목','Note title'):id?word('메모 수정','Edit note'):word('메모 작성','New note'),value:q?.[field]||'',placeholder:field==='title'?word('제목 (선택)','Title (optional)'):word('기억하고 싶은 내용을 적어주세요.','Write anything you want to remember.'),multiline:field==='text',allowEmpty:field==='title',onSave:value=>{
+   if(field==='text'&&!value.trim())return false;
+   const ok=guardedMutation(()=>{
+    const stamp=new Date().toISOString();
+    if(id){const entry=find(d,id);if(!entry)throw Error('Missing note');entry[field]=value;entry.updatedAt=stamp}
+    else{const v=day(d);v.quickCaptureEntries??=[];v.quickCaptureEntries.push({id:uid(),title:'',text:value,createdAt:stamp,updatedAt:stamp,time:timeLocal(),date:d,scheduleId:'',scheduleTitle:KonaI18n.t('Personal note'),scheduleTime:'',tags:[],important:false,notebook:true})}
+   },fail());
+   if(ok){notebookExpanded=true;notebookQuery='';refresh()}return ok;
+  }});
+ };
+ const section=node('section',undefined,'notebook-section');section.id='notebookSection';section.setAttribute('aria-label',word('메모장','Notebook'));
+ const all=notebookRecords();
+ const head=node('div',undefined,'notebook-heading');
+ const toggle=button(word('메모장','Notebook')+' · '+all.length,()=>{notebookExpanded=!notebookExpanded;content.hidden=!notebookExpanded;toggle.setAttribute('aria-expanded',String(notebookExpanded))},'notebook-toggle');
+ toggle.setAttribute('aria-expanded',String(notebookExpanded));toggle.setAttribute('aria-controls','notebookContents');
+ head.append(toggle,button(word('+ 메모','+ Note'),()=>edit(nowLocal(),null),'notebook-add mini-btn'));section.append(head);
+ const content=node('div',undefined,'notebook-content');content.id='notebookContents';content.hidden=!notebookExpanded;section.append(content);
+ const input=node('input');input.type='search';input.className='field';input.placeholder=word('메모 검색','Search notes');input.setAttribute('aria-label',input.placeholder);input.value=notebookQuery;if(all.length)content.append(input);
+ const list=node('div',undefined,'notebook-list');content.append(list);
+ function drawList(){
+  list.replaceChildren();
+  const records=notebookRecords().filter(({q})=>[q.title,q.text].join(' ').toLocaleLowerCase().includes(notebookQuery.toLocaleLowerCase()));
+  for(const {d,q} of records){
+   const item=node('article',undefined,'notebook-row');
+   if(q.title)item.append(node('strong',q.title));
+   item.append(node('p',q.text,'notebook-preview'));
+   const actions=node('div',undefined,'notebook-actions');
+   actions.append(button(word('수정','Edit'),()=>edit(d,q.id)),button(word('제목','Title'),()=>edit(d,q.id,'title')),button(word('삭제','Delete'),async()=>{
+    if(!reviewCanEdit()||!await onHaruConfirm(word('이 메모를 삭제할까요?','Delete this note?')))return;
+    if(guardedMutation(()=>{if(!find(d,q.id))throw Error('Missing note');db.days[d].quickCaptureEntries=db.days[d].quickCaptureEntries.filter(x=>x.id!==q.id)},fail()))refresh()
+   }));
+   item.append(actions);list.append(item);
+  }
+  if(!records.length)list.append(node('p',all.length?word('검색 결과가 없어요.','No matching notes.'):word('날짜와 관계없이 기억하고 싶은 내용을 적어보세요.','Keep a note independent of a date.'),'notebook-empty'));
+ }
+ input.oninput=()=>{notebookQuery=input.value;drawList()};drawList();return section;
+}
 function drawArchiveSearch(){
  const input=document.getElementById('archive-search-input'),results=document.getElementById('archive-search-results'),status=document.getElementById('archive-search-status');if(!input||!results||!status)return;
- archiveSearch.append(status);status.hidden=!!archiveDetailRecord;root.classList.add('review-modern-archive');root.classList.remove('archive-searching');other.forEach(p=>p.style.display='none');document.getElementById('archivedWeeklyReflection')?.remove();archiveSearch.querySelectorAll('.archive-toolbar,.archive-back,.archive-filter-disclosure,.archive-active-filters,.archive-filter-row,.archive-period-row,.review-archive-context,.review-saved-filters,.archive-mood-view-switch,.archive-mood-panel,.archive-records-search-button,.archive-records-search-back,.archive-records-star-button,.archive-records-condition-strip').forEach(n=>n.remove());
+ archiveSearch.querySelector('#notebookSection')?.remove();archiveSearch.append(status);status.hidden=!!archiveDetailRecord;root.classList.add('review-modern-archive');root.classList.remove('archive-searching');other.forEach(p=>p.style.display='none');document.getElementById('archivedWeeklyReflection')?.remove();archiveSearch.querySelectorAll('.archive-toolbar,.archive-back,.archive-filter-disclosure,.archive-active-filters,.archive-filter-row,.archive-period-row,.review-archive-context,.review-saved-filters,.archive-mood-view-switch,.archive-mood-panel,.archive-records-search-button,.archive-records-search-back,.archive-records-star-button,.archive-records-condition-strip').forEach(n=>n.remove());
  const searchRow=archiveSearch.querySelector('.archive-search-row'),label=archiveSearch.querySelector('label[for="archive-search-input"]');
  input.placeholder=archiveMoodText('Search records…','기록 검색…');
  // Preserve the input/clear controls across Archive rerenders while putting Filters beside search.
@@ -3269,6 +3365,7 @@ function drawArchiveSearch(){
   results.append(el('h3',fmt(record.date),'archive-date-group'));const row=reviewRow(record);results.append(row);if(record.kind==='weekly-reflection')konaBindEditTarget(row.querySelector('.rv-note-preview'),KonaI18n.t("Open reflection · ")+record.date,()=>{if(!reviewCanEdit())return;archiveDetailRecord=null;if(date!==record.date)changeDate(record.date);if(record.kind==='weekly-reflection')openWeeklyAt(record.date);else{mode='reflect';reflectPeriod='daily';renderRecords();reviewJumpToReflection()}});else if(record.kind==='meal')konaBindEditTarget(row.querySelector('.rv-note-preview'),KonaI18n.t("Change meal note · ")+record.date,()=>{if(date!==record.date)changeDate(record.date);const event=dayEvents(record.date).find(e=>e.id===record.sourceId);if(event)openMealLog(event)});return;
  }
  root.classList.remove('archive-detail');
+ archiveSearch.prepend(drawNotebookSection());
  const toolbar=el('div',undefined,'archive-toolbar');searchRow.after(toolbar);
  const filters=el('div',undefined,'archive-filter-row review-filters');
  function selectFilter(label,options,value,change){const wrap=el('label',undefined,'review-filter');wrap.append(el('span',label));const select=el('select');select.setAttribute('aria-label',label);for(const [id,text] of options)select.append(new Option(text,id));select.value=value;select.onchange=()=>{if(!reviewCanEdit())return;archiveFiltersOpen=true;change(select.value);drawArchiveSearch()};wrap.append(select);filters.append(wrap)}
@@ -3561,6 +3658,8 @@ const weekday=['일','월','화','수','목','금','토'][dayIndex]; // Intentio
 const anchorLabel=el('h3',anchorMonth+'/'+anchorDay+' ('+weekday+')','rv-anchor-date');
 const anchorCopy=el('div',undefined,'rv-anchor-copy');
 anchorCopy.append(anchorLabel);
+const anchorTime=reflectTimestamp(v.headlineCreatedAt);
+if(anchorTime&&konaReviewPreferences().showTimes){const stamp=el('time',anchorTime,'rv-anchor-time');stamp.dateTime=v.headlineCreatedAt;stamp.setAttribute('aria-label',(KonaI18n.language==='ko'?'작성 시각 ':'Written at ')+anchorTime);anchorLabel.append(stamp)}
 if(v.headline?.trim())anchorCopy.append(el('p',v.headline,'rv-anchor-text'));
 anchor.append(anchorCopy);
 konaBindEditTarget(anchor,KonaI18n.t("Change Daily Anchor · ")+date,()=>reviewInlineNote({date,kind:'anchor',body:v.headline||'',tags:[],id:'headline',type:KonaI18n.t("Daily Anchor")},anchor));const dailySummary=el('section',undefined,'rv-daily-summary');if(v.headline?.trim()){dailySummary.append(anchor);panel.append(dailySummary)}
@@ -3596,9 +3695,10 @@ filterPanel.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();filterPanel.hi
 sevenDayStrip.querySelector('.rv-seven-toolbar-left').append(momentCount,filterTrigger);
 // Daily Reflection input/complete UI retired; Check-in Reflection is the single input.
 sevenDayStrip.append(filterPanel);
-if(reviewFilter!=='all'&&!timeline.children.length)timeline.append(el('p',KonaI18n.t("No matching records."),'review-filter-empty'));panel.append(drawInlineWeeklyReflection());
+if(reviewFilter!=='all'&&!timeline.children.length)timeline.append(el('p',KonaI18n.t("No matching records."),'review-filter-empty'));
 const tasks=drawReviewTasks(date);
 if(tasks)panel.append(tasks);
+panel.append(drawInlineWeeklyReflection());
 }
 const archivePicker=root.querySelector('#kx-archive');if(archivePicker){if(!archivePicker.querySelector('option[value=all]'))archivePicker.prepend(new Option(KonaI18n.t("All records"),'all'));archivePicker.dataset.searchScope=archivePicker.dataset.searchScope||'all';archivePicker.value=archivePicker.dataset.searchScope;archivePicker.onchange=()=>{archivePicker.dataset.searchScope=archivePicker.value;reviewTab=archivePicker.value==='all'?'log':archivePicker.value;renderRecords();archivePicker.value=archivePicker.dataset.searchScope}}
 box.querySelector('#rev-reflect').onclick=()=>{if(!reviewCanEdit())return;mode='reflect';reflectPeriod='daily';renderRecords()};box.querySelector('#rev-archive').onclick=()=>{if(!reviewCanEdit())return;archiveDetailRecord=null;root.classList.remove('archive-detail');mode='archive';renderRecords()};reflectionSettingsShortcut.onclick=()=>openReflectionSettings();
@@ -4310,7 +4410,7 @@ function renderHome(){
  if(!due.length)tasks.append(node('p',(KonaI18n.language==='ko'?'등록된 할 일이 없어요.':'No tasks for this day.'),'capture-empty'));
  home.append(tasks);
 
- const allEntries=(db.days[date]?.quickCaptureEntries||[]),entries=allEntries.slice(-3).reverse();
+ const allEntries=(db.days[date]?.quickCaptureEntries||[]).filter(q=>q.notebook!==true),entries=allEntries.slice(-3).reverse();
  const recent=node('section',null,'capture-recent'),recentHead=node('div',null,'capture-recent-head');
  recentHead.append(node('h2',KonaI18n.t("Recent notes")));if(allEntries.length)recentHead.append(node('span',KonaI18n.format('⟪0⟫ saved',[allEntries.length]),'capture-recent-count'));recent.append(recentHead);
  for(const q of entries){const b=node('button',null,'capture-recent-note');b.type='button';b.classList.toggle('is-important',!!q.important);b.setAttribute('aria-label',KonaI18n.t("Open note and editing options",true));b.append(node('span',konaSavedScheduleLabel(q,date),'capture-recent-label'));if(q.title)b.append(node('strong',konaNoteDisplay(q.title,q.tags),'capture-recent-title'));b.append(node('span',q.title?q.text:konaNoteDisplay(q.text,q.tags),'capture-recent-body'));konaApplyNoteTagIcon(b.querySelector('.capture-recent-title,.capture-recent-body'),q.tags);b.onclick=()=>window.konaOpenArchiveRecord?.(date,q.id,true);recent.append(b)}
@@ -4353,7 +4453,7 @@ if(status&&statusGroup){
  syncStatus();
 }
 
-function hasRecord(v){return !!(v?.headline?.trim()||v?.quickCaptureEntries?.length||v?.sessions?.some(s=>s.seconds>0)||Object.values(v?.eventNotes||{}).some(x=>typeof x==='string'&&x.trim())||Object.values(v?.reflectionNotes||{}).some(x=>typeof x==='string'&&x.trim())||Object.values(v?.checkins||{}).some(c=>c.note?.trim()||c.mood||c.lectureQuote?.trim()||c.classContext?.trim()||c.lectureReflection?.trim()))}
+function hasRecord(v){return !!(v?.headline?.trim()||v?.quickCaptureEntries?.some(q=>q.notebook!==true)||v?.sessions?.some(s=>s.seconds>0)||Object.values(v?.eventNotes||{}).some(x=>typeof x==='string'&&x.trim())||Object.values(v?.reflectionNotes||{}).some(x=>typeof x==='string'&&x.trim())||Object.values(v?.checkins||{}).some(c=>c.note?.trim()||c.mood||c.lectureQuote?.trim()||c.classContext?.trim()||c.lectureReflection?.trim()))}
 const notice=node('aside',null,'backup-reminder');notice.id='backup-reminder';notice.hidden=true;records?.prepend(notice);let snoozed=0;try{snoozed=Number(localStorage.getItem('kona.backupReminderDismissedUntil'))||0}catch{}
 function reminder(){if(!records)return;const dates=Object.keys(db.days||{}).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&hasRecord(db.days[d])).concat(Object.keys(db.weeklyReflections||{}).filter(d=>Object.values(db.weeklyReflections[d]||{}).some(v=>typeof v==='string'&&v.trim()))).sort(),base=db.settings.lastBackup||dates[0],age=base?(Date.parse(nowLocal()+'T12:00:00Z')-Date.parse(base+'T12:00:00Z'))/86400000:0;notice.hidden=!dates.length||!Number.isFinite(age)||age<7||Date.now()<snoozed;if(notice.hidden)return;notice.replaceChildren(node('span',KonaI18n.t("Keep a copy of your records.")));const backup=node('button',KonaI18n.t("Back up"));backup.type='button';backup.onclick=()=>{document.getElementById('backupNow')?.click();reminder()};const dismiss=node('button','×');dismiss.type='button';dismiss.setAttribute('aria-label',KonaI18n.t("Dismiss backup reminder for seven days",true));dismiss.onclick=()=>{snoozed=Date.now()+7*86400000;try{localStorage.setItem('kona.backupReminderDismissedUntil',String(snoozed))}catch{}notice.hidden=true};notice.append(backup,dismiss)}
 const prevRender=render;render=function(){const value=prevRender.apply(this,arguments);renderHome();reminder();return value};const prevRecords=renderRecords;renderRecords=function(){const value=prevRecords.apply(this,arguments);reminder();return value};let lastMinute='';const prevTick=tick;tick=function(){const r=prevTick.apply(this,arguments);const minute=Math.floor(Date.now()/60000);if(page==='capture'&&minute!==lastMinute){lastMinute=minute;renderHome()}return r};renderHome();reminder();
