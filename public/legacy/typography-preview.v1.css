@@ -156,7 +156,7 @@ body .app #page-capture #konaPriorityTask {
   max-height: none !important;
   margin-top: 0 !important;
   margin-bottom: 14px !important;
-  padding: 0 14px 0 8px !important;
+  padding: 0 13px !important;
   align-items: center !important;
 }
 body .app #page-capture #konaPriorityTask .pinned-item {
@@ -164,9 +164,9 @@ body .app #page-capture #konaPriorityTask .pinned-item {
   width: 100% !important;
   min-height: 40px !important;
   display: grid !important;
-  grid-template-columns: 28px minmax(0, 1fr) !important;
+  grid-template-columns: 44px minmax(0, 1fr) auto !important;
   align-items: center !important;
-  gap: 8px !important;
+  gap: 4px !important;
 }
 body .app #page-capture #konaPriorityTask .task-check {
   width: 28px !important;
@@ -383,30 +383,13 @@ body .app #page-capture #konaPriorityTask .task-check .flower-fallback {
   display:none !important;
 }
 body .app #page-capture #konaPriorityTask .task-check::before {
-  content:'' !important;
-  display:block !important;
-  box-sizing:border-box !important;
-  width:20px !important;
-  height:20px !important;
-  border:1.5px solid #80958a !important;
-  border-radius:5px !important;
-  background:transparent !important;
+  content:'○' !important; color:var(--sub); font:500 calc(17px * var(--kona-ui-scale,1))/1 sans-serif;
 }
 body .app #page-capture #konaPriorityTask .task-check.completed::before {
-  background:#315f50 !important;
-  border-color:#315f50 !important;
+  content:'✓' !important; color:var(--kona-green); font-weight:700;
 }
-body .app #page-capture #konaPriorityTask .task-check.completed::after {
-  content:'✓' !important;
-  position:absolute !important;
-  inset:0 !important;
-  display:grid !important;
-  place-items:center !important;
-  color:#fff !important;
-  font:700 14px/1 sans-serif !important;
-}
-html[data-appearance="dark"] body .app #page-capture #konaPriorityTask .task-check:not(.completed)::before {
-  border-color:#bbd3c1 !important;
+html[data-appearance="dark"] body .app #page-capture #konaPriorityTask .task-check.completed::before {
+  color:var(--dark-accent,var(--ink));
 }
 body .app #page-capture #konaPriorityTask .task-check:focus-visible {
   outline:2px solid #315f50 !important;
@@ -567,4 +550,16 @@ body .app #archive-search-results .archive-prayer-result .archive-search-meta{
 html[data-appearance="dark"] body .app #archive-search-results .archive-prayer-origin,
 html[data-appearance="dark"] body .app #archive-search-results .archive-prayer-topic{
   color:#E8F0E9!important;
+}
+
+body .app #page-capture #konaPriorityTask .routine-heading {
+ margin:0; font:inherit; font-weight:700; text-align:start;
+}
+body .app #page-capture #konaPriorityTask .pinned-title.done .task-highlight-ink {
+ background:none !important;
+}
+body .app #page-capture :is(#konaPriorityTask,.capture-tasks .capture-task-row) .capture-prayer-action {
+ min-height:28px; min-width:44px; flex:0 0 auto; padding:2px 6px;
+ color:inherit; font:inherit; font-size:.85em; line-height:1.2;
+ border:1px solid currentColor; border-radius:5px; background:transparent;
 }

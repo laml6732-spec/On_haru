@@ -100,8 +100,8 @@ try {
    await task.dblclick({force:true});
    let important=await page.evaluate(()=>db.tasks.find(t=>t.id==='qa-double-important')?.important);
    ensure(important===true,'Capture double click did not apply importance ink',important);
-   // An important task intentionally moves above the composer, so follow it.
-   const marked=page.locator('#page-capture #konaPriorityTask .pinned-title').filter({hasText:'QA Double tap task'});
+   // A one-off task keeps its place when marked important.
+   const marked=task;
    await marked.waitFor({state:'visible'});
    ensure(await marked.evaluate(n=>n.classList.contains('important')),'Important task lost highlight class');
    row.steps.push('double-click-important');
