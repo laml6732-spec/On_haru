@@ -1,0 +1,75 @@
+name: OnHaru current-main visual evidence
+# Evidence for intentional UI changes; NOT a replacement for strict CSS parity or release rehearsal.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/legacy/**'
+      - 'scripts/css-render-baseline.mjs'
+      - 'scripts/css-parity-compare.mjs'
+      - '.github/workflows/qa-current-main-visual.yml'
+permissions:
+  contents: read
+jobs:
+  visual-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [320, 360, 390, 430, 768, 1024]
+    env:
+      ONHARU_WIDTH: ${{ matrix.width }}
+      ONHARU_PARITY_DIR: test-results/current-main-visual
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright-core@1.56.1
+      - run: npx playwright-core install --with-deps chromium
+      - run: sudo apt-get update -q && sudo apt-get install -y fonts-noto-cjk
+      - name: Capture actual base twice and candidate
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          git cat-file -e "$BASE_SHA^{commit}"
+          mkdir -p "$ONHARU_PARITY_DIR"
+          printf '{"base":"%s","candidate":"%s"}\n' "$BASE_SHA" "$HEAD_SHA" > "$ONHARU_PARITY_DIR/refs.json"
+          baseline=$(mktemp -d)
+          git archive "$BASE_SHA" public | tar -xf - -C "$baseline"
+          trap 'rm -rf "$baseline"' EXIT
+          ln -s "$baseline/public" /tmp/onharu-current-visual-public
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory /tmp/onharu-current-visual-public >/tmp/onharu-current-visual.log 2>&1 &
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/legacy/ >/dev/null
+          ONHARU_ARTIFACTS="$ONHARU_PARITY_DIR/before" node scripts/css-render-baseline.mjs
+          ONHARU_ARTIFACTS="$ONHARU_PARITY_DIR/control" node scripts/css-render-baseline.mjs
+          ln -sfn "$GITHUB_WORKSPACE/public" /tmp/onharu-current-visual-public
+          ONHARU_ARTIFACTS="$ONHARU_PARITY_DIR/after" node scripts/css-render-baseline.mjs
+      - name: Require stable A/A and publish unmodified A/B differences
+        run: |
+          set -euo pipefail
+          ONHARU_COMPARE_SIDE=control node scripts/css-parity-compare.mjs
+          status=0
+          node scripts/css-parity-compare.mjs || status=$?
+          test "$status" -le 1
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const dir=process.env.ONHARU_PARITY_DIR;
+          const r=JSON.parse(fs.readFileSync(dir+'/parity-after-report.json','utf8'));
+          if(r.compared!==56)throw Error('Incomplete candidate comparison');
+          const known=new Set(['computed geometry/style changed','resolved custom properties changed or missing','screenshot bytes differ; inspect actual image pair']);
+          if(r.differences.some(d=>!known.has(d.reason)))throw Error('Capture or comparison failed');
+          console.log('VISUAL EVIDENCE ONLY; human review required for all differences:',r.differences.length);
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: current-main-visual-evidence-${{ matrix.width }}
+          path: test-results/current-main-visual/
+          retention-days: 14

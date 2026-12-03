@@ -78,8 +78,27 @@ for(const {width,theme} of configs){
   check(row,'Daily Important appears above composer before completion',await top().count()===1 && await top().isVisible(),daily);
   const measure=async locator=>locator.evaluate(el=>{const s=getComputedStyle(el);return {height:el.getBoundingClientRect().height,lineHeight:parseFloat(s.lineHeight),fontSize:parseFloat(s.fontSize),whiteSpace:s.whiteSpace,clamp:s.webkitLineClamp};});
   const tightTwoLines=m=>m.clamp==='2'&&m.whiteSpace==='normal'&&m.lineHeight>=m.fontSize*1.2&&m.lineHeight<=m.fontSize*1.35&&m.height<=2*m.lineHeight+2&&(width>=600||m.height>m.lineHeight*1.6);
-  const captureTwo=await measure(top().locator('.task-name'));
-  check(row,'Important title shows two compact lines without clipping',tightTwoLines(captureTwo),captureTwo);
+  // Only the Write pinned priority title changed to one line; Plan and
+  // ordinary Write task titles still use the existing two-line contract.
+  const captureOne=await top().locator('.task-name').evaluate(el=>{
+   const s=getComputedStyle(el);
+   return {height:el.getBoundingClientRect().height,lineHeight:parseFloat(s.lineHeight),
+    fontSize:parseFloat(s.fontSize),whiteSpace:s.whiteSpace,overflowX:s.overflowX,
+    textOverflow:s.textOverflow,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,
+    text:el.textContent};
+  });
+  check(row,'Pinned Write title uses one compact line and ellipsis',
+   captureOne.whiteSpace==='nowrap'&&captureOne.overflowX==='hidden'&&
+   captureOne.textOverflow==='ellipsis'&&captureOne.height<=captureOne.lineHeight+2&&
+   captureOne.height>=captureOne.lineHeight-2&&captureOne.lineHeight>=captureOne.fontSize*1.2&&
+   captureOne.lineHeight<=captureOne.fontSize*1.35&&captureOne.text===daily&&
+   (width>=600||captureOne.scrollWidth>captureOne.clientWidth),captureOne);
+  await top().locator('.pinned-title').click();
+  await page.locator('#taskFormModal').waitFor({state:'visible'});
+  check(row,'Full pinned title remains available in the edit form',
+   await page.locator('#taskTitle').inputValue()===daily,daily);
+  await page.locator('#taskFormModal .close[data-close]').click();
+  await page.locator('#taskFormModal').waitFor({state:'hidden'});
   const box=top().locator('.task-check');
   const square=await box.evaluate(el=>({marker:getComputedStyle(el,'::before').width,img:el.querySelector('img')!==null,checked:el.getAttribute('aria-checked')}));
   check(row,'Important uses 20px square, not flower',square.marker==='20px'&&!square.img&&square.checked==='false',square);
