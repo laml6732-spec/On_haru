@@ -5334,6 +5334,9 @@ body .app #page-capture .capture-tasks .capture-task-row .capture-prayer-action{
 body .app #page-capture .capture-tasks .capture-task-row .mini{
  flex-shrink:0;white-space:nowrap;
 }
+html[data-appearance=dark] body .app #page-capture .capture-tasks .capture-task-row .mini{
+ background:var(--dark-raised)!important;color:var(--ink)!important;border:1px solid var(--line)!important;
+}
 body .app #page-capture .capture-tasks .capture-task-row :is(.task-check,.capture-prayer-action):focus-visible{
  outline:2px solid var(--solid);outline-offset:-4px;
 }
