@@ -153,10 +153,28 @@ for(const {width,theme} of configs){
    for(const task of db.tasks.filter(t=>[daily,plain].includes(t.title)))task.linkedPrayerId='qa-prayer';
    render();
   },{daily,plain});
-  check(row,'Daily routine heading',await page.locator('#konaPriorityTask h2').innerText()==='Daily routine',daily);
+  const routine=page.locator('#konaPriorityTask');
+  const design=await routine.evaluate(el=>{
+   const heading=el.querySelector('h2'), style=getComputedStyle(el);
+   return {label:heading.textContent,name:el.getAttribute('aria-label'),background:style.backgroundColor,
+    border:style.borderTopWidth,shadow:style.boxShadow,margin:style.marginBottom,
+    size:parseFloat(getComputedStyle(heading).fontSize)};
+  });
+  check(row,'Routine uses a compact label and no card chrome',
+   design.label==='Routine'&&design.name===design.label&&design.background==='rgba(0, 0, 0, 0)'&&
+   design.border==='0px'&&design.shadow==='none'&&design.margin==='10px'&&design.size<=14,design);
   for(const item of [top(),plainRow]){
    const prayer=item.getByRole('button',{name:'Open prayer: QA prayer'});
-   check(row,'Prayer action is text',await prayer.innerText()==='Pray',plain);
+   const icon=await prayer.evaluate(button=>{
+    const svg=button.querySelector('svg[aria-hidden="true"]');
+    const style=getComputedStyle(button);
+    const {width,height}=button.getBoundingClientRect();
+    return {text:button.textContent,iconWidth:svg?.getBoundingClientRect().width,fill:svg?.getAttribute('fill'),
+     border:style.borderTopWidth,background:style.backgroundColor,width,height};
+   });
+   check(row,'Prayer action has an unboxed 20px outline with stable hit area',
+    icon.text===''&&icon.iconWidth===20&&icon.fill==='none'&&icon.border==='0px'&&
+    icon.background==='rgba(0, 0, 0, 0)'&&icon.width>=44&&icon.height>=28,icon);
    await prayer.click();
    check(row,'Prayer opens selected request',await page.evaluate(()=>page==='focus'&&focusPrayerId==='qa-prayer'&&sessKind==='prayer'),plain);
    await open('capture');

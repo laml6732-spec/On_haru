@@ -744,7 +744,17 @@ function appendPrayerAction(row,task){
  const prayer=task.linkedPrayerId&&db.prayers.find(item=>item.id===task.linkedPrayerId);
  if(!prayer)return;
  const ko=KonaI18n.language==='ko';
- row.append(btn('capture-prayer-action',ko?'기도':'Pray',(ko?'기도 화면 열기: ':'Open prayer: ')+prayer.title,()=>nav('focus',{kind:'prayer',prayerId:prayer.id})));
+ const action=btn('capture-prayer-action','',(ko?'기도 화면 열기: ':'Open prayer: ')+prayer.title,()=>nav('focus',{kind:'prayer',prayerId:prayer.id}));
+ const svgNs='http://www.w3.org/2000/svg';
+ const svg=document.createElementNS(svgNs,'svg');
+ Object.entries({viewBox:'0 0 24 24',width:'20',height:'20',fill:'none',stroke:'currentColor',
+  'stroke-width':'1.25','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'
+ }).forEach(([name,value])=>svg.setAttribute(name,value));
+ const path=document.createElementNS(svgNs,'path');
+ path.setAttribute('d','M12 3.15 C12 1.87 10.53 1.67 10 2.77 L7.49 7.66 C6.72 9.16 6.68 10.28 6.29 12.59 C6.07 14.16 5.57 15.38 4.72 16.04 M12 3.15 C12 1.87 13.47 1.67 14 2.77 L16.51 7.66 C17.28 9.16 17.32 10.28 17.71 12.59 C17.93 14.16 18.43 15.38 19.28 16.04 M12 3.15 V14.86 C12 17.29 10.47 18.11 8.51 19.79 M12 14.86 C12 17.29 13.53 18.11 15.49 19.79 M12 8.44 C12 7.39 10.52 7.31 10.19 8.35 L8.96 12.35 M12 8.44 C12 7.39 13.48 7.31 13.81 8.35 L15.04 12.35 M4.35 15.66 L8.99 20.27 L7.08 22.16 L2.43 17.55 Z M19.65 15.66 L15.01 20.27 L16.92 22.16 L21.57 17.55 Z');
+ svg.append(path);
+ action.append(svg);
+ row.append(action);
 }
 function renderPins(){
  const due=itemsDue(date);
@@ -753,7 +763,7 @@ function renderPins(){
  heading.append(btn('important-add','＋',KonaI18n.t("Add an important task"),()=>{clearTaskForm();pinNewTask=true;$('taskImportant').checked=true;openSheet('taskFormModal')}));if(pinned.length)row.append(heading);
  const list=el('div','pinned-list');
  const write=page==='capture';
- const label=write?(KonaI18n.language==='ko'?'매일 루틴':'Daily routine'):KonaI18n.t("Important task",true);
+ const label=write?(KonaI18n.language==='ko'?'루틴':'Routine'):KonaI18n.t("Important task",true);
  priority.setAttribute('aria-label',label);
  if(write)priority.append(el('h2','routine-heading',label));
  if(!write)pinned.sort((a,b)=>Number(isTaskDone(a,date))-Number(isTaskDone(b,date)));

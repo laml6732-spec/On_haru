@@ -552,14 +552,34 @@ html[data-appearance="dark"] body .app #archive-search-results .archive-prayer-t
   color:#E8F0E9!important;
 }
 
+/* On Write, the pinned daily list is a label and rows, not a separate card. */
+body .app #page-capture #konaPriorityTask {
+ min-height:0!important;
+ margin-bottom:10px!important;
+ border:0!important; border-radius:0!important;
+ background:transparent!important; box-shadow:none!important;
+}
 body .app #page-capture #konaPriorityTask .routine-heading {
- margin:0; font:inherit; font-weight:700; text-align:start;
+ margin:0; padding-inline:4px;
+ font-family:inherit; font-size:calc(12px * var(--kona-ui-scale, 1));
+ font-weight:600; line-height:1.4; text-align:start;
+ color:var(--kona-muted, inherit);
+}
+body .app #page-capture #konaPriorityTask .pinned-item {
+ min-height:34px!important;
 }
 body .app #page-capture #konaPriorityTask .pinned-title.done .task-highlight-ink {
  background:none !important;
 }
 body .app #page-capture :is(#konaPriorityTask,.capture-tasks .capture-task-row) .capture-prayer-action {
+ display:inline-grid; place-items:center;
  min-height:28px; min-width:44px; flex:0 0 auto; padding:2px 6px;
- color:inherit; font:inherit; font-size:.85em; line-height:1.2;
- border:1px solid currentColor; border-radius:5px; background:transparent;
+ color:inherit; line-height:1;
+ border:0; background:transparent; box-shadow:none;
+}
+html[data-appearance=dark] body .app #page-capture :is(#konaPriorityTask,.capture-tasks .capture-task-row) .capture-prayer-action {
+ border:0!important; background:transparent!important; box-shadow:none!important;
+}
+body .app #page-capture :is(#konaPriorityTask,.capture-tasks .capture-task-row) .capture-prayer-action:focus-visible {
+ outline:2px solid var(--solid); outline-offset:-4px;
 }
