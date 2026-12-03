@@ -42,7 +42,6 @@ try{;/* Device-local display preferences: never rewrite journal records. */
   ['batang',text('Gowun Batang','고운바탕')],['gaegu',text('Gaegu','개구체')],
  ]);
  choice('theme',KonaI18n.t("Theme"),[['system',KonaI18n.t("System")],['light',KonaI18n.t("Light")],['dark',KonaI18n.t("Dark")]],KonaI18n.t("Follow your device or choose a theme."));choice('size',KonaI18n.t("UI text size"),[['13.5',KonaI18n.t("Default · 13.5")],['15',KonaI18n.t("Medium · 15")],['17',KonaI18n.t("Large · 17")],['19',KonaI18n.t("Extra large · 19")]],KonaI18n.t("Applies to all tabs, controls and notes on this device."));choice('spacing',KonaI18n.t("Line spacing"),[['compact',KonaI18n.t("Compact")],['standard',KonaI18n.t("Standard")],['relaxed',KonaI18n.t("Wide line spacing")]]);
- const motionRow=document.createElement('label');motionRow.className='display-setting-row';const motionLabel=document.createElement('span');motionLabel.textContent=KonaI18n.t("Reduce animation");const motion=document.createElement('input');motion.type='checkbox';motion.setAttribute('aria-label',KonaI18n.t("Reduce animation",true));controls.motion=motion;motion.dataset.konaSetting="motion";motionRow.append(motionLabel,motion);section.append(motionRow);
  const preview=document.createElement('div');preview.className='display-reading-preview';preview.textContent=text('A moment to remember.','오늘 마음에 남은 한 줄.');section.append(preview);
  const reset=document.createElement('button');reset.type='button';reset.textContent=KonaI18n.t("Reset display settings");reset.className='display-settings-reset';section.append(reset);
  function sync(){
@@ -157,6 +156,8 @@ function konaCommitSettingsStorage({store,recordKey,expectedRecord,preferences,c
   if(sess.started){status.textContent=t('End the timer before applying settings.');return}
   if(window.konaCanChangeLanguage&&!window.konaCanChangeLanguage())return;
   const selected=Object.fromEntries(fields().map(f=>[f.dataset.konaSetting,value(f)]));
+  // The former motion control is no longer exposed; retain the stored value for old backups.
+  if(!Object.hasOwn(selected,'motion'))selected.motion=KonaDisplay.read().motion;
   if(!['en','ko'].includes(selected.language)||!KonaDisplay.valid(selected)||![0,2,3,5].includes(Number(selected.reviewPreviewLines))||!ZONES.some(z=>z.id===selected.zone)){status.textContent=t('Settings could not be saved. Please retry.');return}
   let categorySettings;try{categorySettings=categoryEditor.value()}catch(error){status.textContent=error.message;return}
   const oldSettings=db.settings;

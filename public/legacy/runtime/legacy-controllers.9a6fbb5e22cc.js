@@ -3383,12 +3383,12 @@ function drawNotebookSection(){
  const edit=(d,id)=>{
   if(!reviewCanEdit())return;
   const q=id?find(d,id):null;if(id&&!q)return;
-  openKonaInput({title:id?word('메모 수정','Edit note'):word('메모 작성','New note'),value:q?.text||'',noteTitle:q?.title||'',placeholder:word('기억하고 싶은 내용을 적어주세요.','Write anything you want to remember.'),multiline:true,onSave:(value,title)=>{
+  openKonaInput({title:id?word('메모 수정','Edit note'):word('메모 작성','New note'),value:q?.text||'',noteTitle:q?.title||'',noteTags:q?.tags||[],placeholder:word('기억하고 싶은 내용을 적어주세요.','Write anything you want to remember.'),multiline:true,onSave:(value,title,tags)=>{
    if(!value.trim())return false;
    const ok=guardedMutation(()=>{
     const stamp=new Date().toISOString();
-    if(id){const entry=find(d,id);if(!entry)throw Error('Missing note');entry.title=title;entry.text=value;entry.updatedAt=stamp}
-    else{const v=day(d);v.quickCaptureEntries??=[];v.quickCaptureEntries.push({id:uid(),title,text:value,createdAt:stamp,updatedAt:stamp,time:timeLocal(),date:d,scheduleId:'',scheduleTitle:KonaI18n.t('Personal note'),scheduleTime:'',tags:[],important:false,notebook:true})}
+    if(id){const entry=find(d,id);if(!entry)throw Error('Missing note');entry.title=title;entry.text=value;entry.tags=[...tags];entry.updatedAt=stamp}
+    else{const v=day(d);v.quickCaptureEntries??=[];v.quickCaptureEntries.push({id:uid(),title,text:value,createdAt:stamp,updatedAt:stamp,time:timeLocal(),date:d,scheduleId:'',scheduleTitle:KonaI18n.t('Personal note'),scheduleTime:'',tags:[...tags],important:false,notebook:true})}
    },fail());
    if(ok){notebookQuery='';refresh()}return ok;
   }});
@@ -3403,12 +3403,13 @@ function drawNotebookSection(){
  const list=node('div',undefined,'notebook-list');content.append(list);
  function drawList(){
   list.replaceChildren();
-  const records=notebookRecords().filter(({q})=>[q.title,q.text].join(' ').toLocaleLowerCase().includes(notebookQuery.toLocaleLowerCase()));
+  const records=notebookRecords().filter(({q})=>[q.title,q.text,...(q.tags||[]).flatMap(id=>[id,KONA_NOTE_TAGS.find(([key])=>key===id)?.[1]||''])].join(' ').toLocaleLowerCase().includes(notebookQuery.toLocaleLowerCase()));
   for(const {d,q} of records){
    const item=node('article',undefined,'notebook-row');
    const body=node('div',undefined,'notebook-edit-target');
    if(q.title)body.append(node('strong',q.title));
    body.append(node('p',q.text,'notebook-preview'));
+   if(q.tags?.length){const tags=node('div',undefined,'notebook-tags');for(const id of q.tags){const label=KONA_NOTE_TAGS.find(([key])=>key===id)?.[1];if(!label)continue;const chip=node('span',konaNoteTagEmoji(id),'notebook-tag');chip.title=label;chip.setAttribute('aria-label',label);konaApplyNoteTagIcon(chip,[id]);tags.append(chip)}if(tags.children.length)body.append(tags)}
    konaBindEditTarget(body,word('메모 수정','Edit note')+(q.title?' · '+q.title:''),()=>edit(d,q.id));
    const remove=async()=>{
     if(!reviewCanEdit()||!await onHaruConfirm(word('이 메모를 삭제할까요?','Delete this note?')))return;
@@ -3991,7 +3992,7 @@ const prev=render;render=function(){const r=prev.apply(this,arguments);apply();r
 
 ;/* controller 6/16: 06-kona-input-dialog-fix.js */
 
-function openKonaInput({title=KonaI18n.t("Write a note"),value='',placeholder='',saveLabel=KonaI18n.t("Save"),multiline=false,allowEmpty=false,noteTitle=null,onSave}){
+function openKonaInput({title=KonaI18n.t("Write a note"),value='',placeholder='',saveLabel=KonaI18n.t("Save"),multiline=false,allowEmpty=false,noteTitle=null,noteTags=null,onSave}){
  const modal=document.getElementById('konaActionInputModal');let field=document.getElementById('konaActionInputField');
  if((field.tagName==='TEXTAREA')!==multiline){const replacement=document.createElement(multiline?'textarea':'input');replacement.id=field.id;replacement.className=field.className;if(multiline)replacement.rows=5;else replacement.type='text';field.replaceWith(replacement);field=replacement}field.maxLength=multiline?5000:200;field.required=!allowEmpty;
  const form=modal.querySelector('form'),closeButton=document.getElementById('konaInputClose'),cancel=document.getElementById('konaInputCancel');
@@ -3999,6 +4000,9 @@ function openKonaInput({title=KonaI18n.t("Write a note"),value='',placeholder=''
  document.getElementById('konaInputSubmit').textContent=saveLabel;
  field.value=value;field.placeholder=placeholder;field.setAttribute('aria-label',noteTitle===null?title:(KonaI18n.language==='ko'?'메모 내용':'Note body'));
  let titleField=modal.querySelector('#konaInputNoteTitle');if(noteTitle!==null){if(!titleField){titleField=document.createElement('input');titleField.id='konaInputNoteTitle';titleField.className='kona-input-field';titleField.type='text';titleField.maxLength=200;titleField.autocomplete='off';field.before(titleField)}titleField.placeholder=KonaI18n.language==='ko'?'제목 (선택)':'Title (optional)';titleField.setAttribute('aria-label',titleField.placeholder);titleField.value=noteTitle;titleField.hidden=false}else if(titleField){titleField.remove();titleField=null}
+ modal.querySelector('.notebook-tag-editor')?.remove();
+ const tagDraft={tags:Array.isArray(noteTags)?[...noteTags]:[]};
+ if(noteTags!==null){const picker=konaEventNoteTagEditor(tagDraft);picker.classList.add('notebook-tag-editor');field.after(picker);}
  const opener=document.activeElement;let feedback=modal.querySelector('.kona-input-feedback');if(!feedback){feedback=document.createElement('p');feedback.className='kona-input-feedback';feedback.setAttribute('role','status');field.after(feedback)}feedback.textContent='';
  let done=false;
  const viewport=window.visualViewport;
@@ -4007,7 +4011,7 @@ function openKonaInput({title=KonaI18n.t("Write a note"),value='',placeholder=''
  const escapeKey=e=>{if(e.key==="Escape"){e.preventDefault();finish()}};
  closeButton.onclick=cancel.onclick=finish;
  modal.onclick=e=>{if(e.target===modal)finish()};
- form.onsubmit=e=>{e.preventDefault();const text=field.value.trim();if(!text&&!allowEmpty){feedback.textContent=multiline?KonaI18n.t("Write a note to continue."):KonaI18n.t("Enter a title to continue.");field.focus();return}try{if(typeof onSave==='function'&&onSave(text,titleField?.value.trim()||'')===false){feedback.textContent=KonaI18n.language==='ko'?'저장하지 못했어요. 입력 내용은 그대로 있어요. 다시 시도해 주세요.':'Not saved. Your text is still here; please retry.';return}finish()}catch(error){feedback.textContent=KonaI18n.language==='ko'?'저장하지 못했어요. 입력 내용은 그대로 있어요. 다시 시도해 주세요.':'Not saved. Your text is still here; please retry.'}};
+ form.onsubmit=e=>{e.preventDefault();const text=field.value.trim();if(!text&&!allowEmpty){feedback.textContent=multiline?KonaI18n.t("Write a note to continue."):KonaI18n.t("Enter a title to continue.");field.focus();return}try{if(typeof onSave==='function'&&onSave(text,titleField?.value.trim()||'',[...tagDraft.tags])===false){feedback.textContent=KonaI18n.language==='ko'?'저장하지 못했어요. 입력 내용은 그대로 있어요. 다시 시도해 주세요.':'Not saved. Your text is still here; please retry.';return}finish()}catch(error){feedback.textContent=KonaI18n.language==='ko'?'저장하지 못했어요. 입력 내용은 그대로 있어요. 다시 시도해 주세요.':'Not saved. Your text is still here; please retry.'}};
  document.addEventListener('keydown',escapeKey,true);
  viewport?.addEventListener('resize',reposition);viewport?.addEventListener('scroll',reposition);
  modal.hidden=false;reposition();field.focus({preventScroll:true});
