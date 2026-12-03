@@ -1158,8 +1158,11 @@ body .app #page-records #new-reflect-page .rv-timeline .rv-daily-record.review-i
 :root[data-ui-enlarged=true] body .app #page-records #new-reflect-page .rv-seven-toolbar-right{grid-column:2;grid-row:2}
 
 /* Read-only task list at the end of Daily Review. */
-#new-reflect-page .rv-task-summary {
+body .app #page-records #new-reflect-page .rv-task-summary + .rv-weekly-inline {
   margin-block-start: 8px;
+}
+#new-reflect-page .rv-task-summary {
+  margin-block-start: 24px;
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 8px;

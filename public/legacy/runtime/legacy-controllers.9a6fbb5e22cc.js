@@ -3596,9 +3596,10 @@ filterPanel.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();filterPanel.hi
 sevenDayStrip.querySelector('.rv-seven-toolbar-left').append(momentCount,filterTrigger);
 // Daily Reflection input/complete UI retired; Check-in Reflection is the single input.
 sevenDayStrip.append(filterPanel);
-if(reviewFilter!=='all'&&!timeline.children.length)timeline.append(el('p',KonaI18n.t("No matching records."),'review-filter-empty'));panel.append(drawInlineWeeklyReflection());
+if(reviewFilter!=='all'&&!timeline.children.length)timeline.append(el('p',KonaI18n.t("No matching records."),'review-filter-empty'));
 const tasks=drawReviewTasks(date);
 if(tasks)panel.append(tasks);
+panel.append(drawInlineWeeklyReflection());
 }
 const archivePicker=root.querySelector('#kx-archive');if(archivePicker){if(!archivePicker.querySelector('option[value=all]'))archivePicker.prepend(new Option(KonaI18n.t("All records"),'all'));archivePicker.dataset.searchScope=archivePicker.dataset.searchScope||'all';archivePicker.value=archivePicker.dataset.searchScope;archivePicker.onchange=()=>{archivePicker.dataset.searchScope=archivePicker.value;reviewTab=archivePicker.value==='all'?'log':archivePicker.value;renderRecords();archivePicker.value=archivePicker.dataset.searchScope}}
 box.querySelector('#rev-reflect').onclick=()=>{if(!reviewCanEdit())return;mode='reflect';reflectPeriod='daily';renderRecords()};box.querySelector('#rev-archive').onclick=()=>{if(!reviewCanEdit())return;archiveDetailRecord=null;root.classList.remove('archive-detail');mode='archive';renderRecords()};reflectionSettingsShortcut.onclick=()=>openReflectionSettings();
