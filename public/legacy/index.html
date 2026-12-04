@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" style="--dock-h: 76px; --review-header-height: 50px;"><head><meta name="kona-release" content="notebookdraftv2"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F9FAF7"><script src="./runtime/display-preferences.v1.js?rev=reviewappearancev1"></script>
+<!DOCTYPE html><html lang="en" style="--dock-h: 76px; --review-header-height: 50px;"><head><meta name="kona-release" content="routineseparatev1"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F9FAF7"><script src="./runtime/display-preferences.v1.js?rev=reviewappearancev1"></script>
 <style id="onharu-launch-edge-fix">
 /* True-alpha watercolor launch image; do not blend or mask its transparent edges. */
 #launchScreen{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;isolation:isolate;background:var(--onharu-launch-bg,#FDFDFB)!important;overflow:hidden}
@@ -49,7 +49,7 @@ html[data-onharu-daypart="night"]{--onharu-launch-bg:radial-gradient(ellipse at 
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&amp;family=Fredoka:wght@600&amp;family=Gaegu:wght@400;700&amp;family=Gowun+Batang:wght@400;700&amp;family=Manrope:wght@300&amp;family=Nunito:wght@400;600;700&amp;family=Pacifico&amp;display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-<link rel="stylesheet" href="./app.7cb1b71d4eb6.css?rev=notebookdraftv2">
+<link rel="stylesheet" href="./app.7cb1b71d4eb6.css?rev=routineseparatev1">
 <style id="onharu-capture-sheep-visibility">
 /* Keep the original listening sheep artwork while giving it legibility at emoji size.
    This affects only its Capture tag. Selection remains a single green ring. */
@@ -695,9 +695,9 @@ body .app #page-records #archive-search-results .archive-record-schedule-title{
 }
 body .app #page-records #archive-search-results .archive-record-schedule-title + .archive-search-result{margin-top:0}
 </style>
-<link rel="stylesheet" href="./review-hierarchy.v1.css?rev=notebookdraftv2">
+<link rel="stylesheet" href="./review-hierarchy.v1.css?rev=routineseparatev1">
 <link rel="stylesheet" href="./archive-records.v1.css?rev=checkinfeeling20261112c">
-<link rel="stylesheet" href="./typography-preview.v1.css?rev=notebookdraftv2">
+<link rel="stylesheet" href="./typography-preview.v1.css?rev=routineseparatev1">
 </head>
 <body>
 <div id="launchScreen" role="status" aria-label="On_Haru"><img id="launchArt" alt="On_Haru" fetchpriority="high"></div>
@@ -901,18 +901,18 @@ body .app #page-records #archive-search-results .archive-record-schedule-title +
  </form>
 </div></div>
 
-<div id="taskFormModal" class="modal-under" hidden="" role="presentation"><div class="sheet form-sheet" role="dialog" aria-modal="true" aria-label="Task">
+<div id="taskFormModal" class="modal-under" hidden="" role="presentation"><div class="sheet form-sheet" role="dialog" aria-modal="true" aria-labelledby="taskFormHeading">
  <div class="top"><strong id="taskFormHeading">New task</strong><button class="close" data-close="" aria-label="Close">×</button></div>
  <form id="taskForm">
   <input id="taskTitle" class="title-input" maxlength="100" placeholder="Task" required="">
   <label class="frow task-important-control"><span>Important</span><input id="taskImportant" type="checkbox" role="switch" aria-label="Important for all scheduled dates"></label>
-  <label id="taskRoutineNameWrap" class="frow col" hidden><span class="flabel" id="taskRoutineNameLabel">Routine short name (optional)</span><input id="taskRoutineName" class="pill-input" maxlength="12" aria-labelledby="taskRoutineNameLabel" placeholder="e.g. Prayer" disabled></label>
   <select id="taskKind" hidden tabindex="-1" aria-hidden="true"><option value="task">Task</option><option value="prayer">Prayer</option><option value="devotion">Devotion</option></select>
   <label class="frow task-prayer-toggle" for="taskAlsoPrayer"><span class="prayer-toggle-label">Add to prayer requests</span><input id="taskAlsoPrayer" type="checkbox" aria-expanded="false" aria-controls="taskPrayerLinkOptions"></label>
   <div id="taskPrayerLinkOptions" hidden><label class="flabel" for="taskLinkedPrayerTarget">Prayer request</label><select id="taskLinkedPrayerTarget" class="pill-input"><option value="new">Create new prayer request</option></select></div>
   <div class="frow col"><span class="flabel">Repeat</span><div class="chips" id="taskRepeatChips"><button class="chip active" type="button">Does not repeat</button><button class="chip" type="button">Daily</button><button class="chip" type="button">Weekly</button></div>
    <select id="taskRepeat" hidden=""><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option></select>
    <div id="taskWeekdaysWrap" class="hidden"><div class="weekdayselect" id="taskWeekdays"><label><input type="checkbox" value="1" name="taskDays">Mon</label><label><input type="checkbox" value="2" name="taskDays">Tue</label><label><input type="checkbox" value="3" name="taskDays">Wed</label><label><input type="checkbox" value="4" name="taskDays">Thu</label><label><input type="checkbox" value="5" name="taskDays">Fri</label><label><input type="checkbox" value="6" name="taskDays">Sat</label><label><input type="checkbox" value="0" name="taskDays">Sun</label></div></div></div>
+  <label id="taskRoutineNameWrap" class="frow col" hidden><span class="flabel" id="taskRoutineNameLabel">Short routine name (optional)</span><input id="taskRoutineName" class="pill-input" maxlength="12" aria-labelledby="taskRoutineNameLabel" aria-describedby="taskRoutineNameHelp" placeholder="e.g. Read Bible" disabled><span class="micro" id="taskRoutineNameHelp">Shown in the weekly routine grid. Leave blank to use the full name.</span></label>
   <div class="frow"><span class="flabel">Start</span><input id="taskSince" class="pill-input" type="date" required=""></div>
   <div class="frow" id="taskDueWrap"><span class="flabel">Due</span><div class="pair"><label class="chip check active"><input id="taskDueNone" type="checkbox" checked="" hidden="">None</label><input id="taskDue" class="pill-input hidden" type="date" disabled=""></div></div>
   <div class="frow hidden" id="taskUntilWrap"><span class="flabel">Repeat until</span><input type="date" class="pill-input" id="taskUntil"></div>
@@ -976,7 +976,7 @@ body .app #page-records #archive-search-results .archive-record-schedule-title +
 
 
 
-<link rel="stylesheet" href="./scripture-memory.v1.css?rev=scripturelicensed20261122b"><link rel="stylesheet" href="./prayer-linked.v1.css?rev=prayerrecords20261123a"><link rel="stylesheet" href="./plan-manage-compact.v1.css?rev=reflection-ko-nav-clean20261115a"><link rel="stylesheet" href="./checkin-auto-midday.v1.css?rev=autoclassmidday20261115b"><link rel="stylesheet" href="./morning-prayer-anchor.v1.css?rev=integration126128v1"><link rel="stylesheet" href="./ios-keyboard.v1.css?rev=captureios20261122a"><script src="./runtime/morning-prayer-rotation.v1.js?rev=inkAssetsEye20261122b"></script><script src="./runtime/schedule-categories.v1.js?rev=schedulem5v1"></script><script src="./runtime/legacy-controllers.9a6fbb5e22cc.js?rev=notebookdraftv2"></script><script src="./runtime/prayer-linked.v1.js?rev=notebookdraftv2"></script><script src="./runtime/plan-manage-compact.v1.js?rev=reflection-ko-plan-only20261115b"></script><script src="./runtime/settings.58b48f87b05a.js?rev=notebookdraftv2"></script><script src="./runtime/scripture-memory.v1.js?rev=koreancopy1"></script><script src="./runtime/ios-keyboard.v1.js?rev=captureios20261122a" defer></script>
+<link rel="stylesheet" href="./scripture-memory.v1.css?rev=scripturelicensed20261122b"><link rel="stylesheet" href="./prayer-linked.v1.css?rev=prayerrecords20261123a"><link rel="stylesheet" href="./plan-manage-compact.v1.css?rev=reflection-ko-nav-clean20261115a"><link rel="stylesheet" href="./checkin-auto-midday.v1.css?rev=autoclassmidday20261115b"><link rel="stylesheet" href="./morning-prayer-anchor.v1.css?rev=integration126128v1"><link rel="stylesheet" href="./ios-keyboard.v1.css?rev=captureios20261122a"><script src="./runtime/morning-prayer-rotation.v1.js?rev=inkAssetsEye20261122b"></script><script src="./runtime/schedule-categories.v1.js?rev=schedulem5v1"></script><script src="./runtime/legacy-controllers.9a6fbb5e22cc.js?rev=routineseparatev1"></script><script src="./runtime/prayer-linked.v1.js?rev=routineseparatev1"></script><script src="./runtime/plan-manage-compact.v1.js?rev=reflection-ko-plan-only20261115b"></script><script src="./runtime/settings.58b48f87b05a.js?rev=routineseparatev1"></script><script src="./runtime/scripture-memory.v1.js?rev=koreancopy1"></script><script src="./runtime/ios-keyboard.v1.js?rev=captureios20261122a" defer></script>
 <!-- Cloudflare Web Analytics: On_HARU workers.dev -->
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"f9b29e261a624202a5e611671cd6e2b9"}'></script>
 <link rel="stylesheet" href="./dark-appearance.v1.css?rev=tutorialwrite20261124c">

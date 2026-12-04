@@ -65,6 +65,12 @@ for(const {width,theme,lang} of [
   check(row,'Pink marker painted on line fragments',stats.inkDisplay==='inline'&&stats.inkBg.includes('linear-gradient')&&stats.outerBg==='none',stats);
   check(row,'Clamped title does not paint beyond two lines',stats.clamp==='2'&&stats.clientHeight<=2*stats.lineHeight+2,stats);
   await open('capture');
+  // Ordinary daily tasks stay in Tasks; create a dedicated routine to verify its marker.
+  check(row,'Important daily task stays outside the routine grid',await page.locator('#captureTasks .capture-task-row').filter({hasText:longTitle}).count()===1&&await page.locator('#konaPriorityTask .routine-week-row').filter({hasText:longTitle}).count()===0,longTitle);
+  await page.getByRole('button',{name:lang==='ko'?'루틴 추가':'Add routine',exact:true}).click();
+  await page.locator('#taskTitle').fill(longTitle+' routine');
+  await page.locator('#taskSave').click();
+  await page.locator('#taskFormModal').waitFor({state:'hidden'});
   const marker=page.locator('#page-capture #konaPriorityTask .pinned-title.important .task-name');
   const capture=await marker.evaluate(el=>{
    const ink=el.querySelector('.task-highlight-ink'),range=document.createRange();range.selectNodeContents(ink);const p=el.closest('#konaPriorityTask');
