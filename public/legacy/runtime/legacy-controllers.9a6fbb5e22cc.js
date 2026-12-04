@@ -604,7 +604,11 @@ const PAGE_TITLE={capture:KonaI18n.t("Capture"),today:KonaI18n.t("Plan"),schedul
 function nav(p,opt={}){
   if(p!=='capture')morningPrayerAnchorDate='';
   if(p!=='focus'&&!sess.started)morningCheckinPrayerLaunchDate='';
-  if(page!==p&&!opt.skipHistory&&!tutorialPractice)history.pushState({yeramingDts:true,page:p,phase:opt.phase||phase,scheduleSub:opt.sub||scheduleSub,recView:opt.view||recView},'',location.href);
+  if(page!==p&&!opt.skipHistory&&!tutorialPractice){
+    const state={yeramingDts:true,page:p,phase:opt.phase||phase,scheduleSub:opt.sub||scheduleSub,recView:opt.view||recView};
+    if(window.konaPushPageHistory)window.konaPushPageHistory(state);
+    else history.pushState(state,'',location.href);
+  }
   closeRecordPreview();$('jumpTimelineNow').classList.add('hidden');page=p;if(opt.phase)phase=opt.phase==='night'?'evening':opt.phase;else if(p==='checkin'&&date===nowLocal())phase=mins(timeLocal())<720?'morning':mins(timeLocal())<1020?'noon':'evening';if(opt.sub)scheduleSub=opt.sub;if(opt.view)recView=opt.view;
   if(opt.kind&&!sess.started){sessKind=opt.kind;sessDurMin=db.settings.timerPresets?.[sessKind]??TIMER_MODES[sessKind].default;if(opt.prayerId!==undefined)focusPrayerId=opt.prayerId;if(opt.taskKey!==undefined)focusTaskKey=opt.taskKey}
   $$('.page').forEach(n=>n.classList.toggle('active',n.id==='page-'+p));
@@ -612,7 +616,7 @@ function nav(p,opt={}){
   window.scrollTo({top:0,behavior:'instant'});render();
 }
 window.history.replaceState({yeramingDts:true,page,phase,scheduleSub,recView},'',location.href);
-window.addEventListener('popstate',e=>{const s=e.state;if(s?.yeramingDts)nav(s.page,{phase:s.phase,sub:s.scheduleSub,view:s.recView,skipHistory:true});else if(page!=='capture')nav('capture',{skipHistory:true})});
+window.addEventListener('popstate',e=>{const s=e.state;if(window.konaConsumeOverlayBack?.(s))return;if(s?.yeramingDts)nav(s.page,{phase:s.phase,sub:s.scheduleSub,view:s.recView,skipHistory:true});else if(page!=='capture')nav('capture',{skipHistory:true})});
 function changeDate(d){closeRecordPreview();if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return;if(d!==date)morningPrayerAnchorDate='';date=d;reviewWeek=monday(d);calendarMonth=d.slice(0,7);if(!editEvent)$('eventSince').value=d;if(!editTask)$('taskSince').value=d;render()}
 function render(){
   renderHeader();
@@ -3841,7 +3845,7 @@ const headright=document.querySelector('.pagehead .headright'),dateControl=headr
 	const settingsPanel=document.getElementById('kx-settings'),backupStatus=document.getElementById('reviewBackupStatus'),app=document.querySelector('.app');if(settingsPanel){settingsPanel.hidden=false;if(settingsPanel.parentElement!==app)app.append(settingsPanel);let body=settingsPanel.querySelector('.settings-panel-body');if(!body){body=el('div',undefined,'settings-panel-body');const actions=settingsPanel.querySelector('.review-reset-link');if(actions)body.append(actions);settingsPanel.append(body)}if(backupStatus&&backupStatus.parentElement!==body)body.prepend(backupStatus);const reflectionSettings=settingsPanel.querySelector('.reflection-settings-open');if(reflectionSettings&&reflectionSettings.parentElement!==body)body.append(reflectionSettings);let close=settingsPanel.querySelector('.settings-close');if(!close){close=el('button',KonaI18n.t("Close"),'settings-close');close.type='button';close.setAttribute('aria-label',KonaI18n.t("Close settings",true));close.onclick=()=>{settingsPanel.open=false};body.prepend(close)}}
 	let settingsReturn=null;
 	function returnFromSettings(){const target=settingsReturn;if(!target)return;settingsReturn=null;if(settingsPanel){settingsPanel.open=false;settingsButton.setAttribute('aria-expanded','false')}if(date!==target.date)changeDate(target.date);reviewTab=target.reviewTab;mode=target.mode;reflectPeriod=target.reflectPeriod;weeklyOffset=target.weeklyOffset;weeklySelectedDate=target.weeklySelectedDate;if(target.page==='records'){nav('records',{skipHistory:true});renderRecords()}else nav(target.page,{phase:target.phase,sub:target.scheduleSub,view:target.recView,skipHistory:true});requestAnimationFrame(()=>{window.scrollTo(target.scrollX,target.scrollY);settingsButton.focus({preventScroll:true})})}
-	window.konaNavigateFromSettings=(target,opt={})=>{settingsReturn=null;settingsButton.setAttribute('aria-expanded','false');const move=()=>{settingsPanel.open=false;nav(target,opt)};if(window.konaNavigateAfterLayerClose)window.konaNavigateAfterLayerClose(move);else move()};
+	window.konaNavigateFromSettings=(target,opt={})=>{settingsReturn=null;settingsButton.setAttribute('aria-expanded','false');const move=()=>{settingsPanel.open=false;nav(target,opt)};move()};
 	settingsButton.setAttribute('aria-haspopup','dialog');settingsButton.setAttribute('aria-expanded','false');settingsButton.onclick=()=>{if(settingsReturn){returnFromSettings();return}settingsReturn={page,date,phase,scheduleSub,recView,reviewTab,mode,reflectPeriod,weeklyOffset,weeklySelectedDate,scrollX:window.scrollX,scrollY:window.scrollY};if(!settingsPanel)return;settingsPanel.setAttribute('role','dialog');settingsPanel.setAttribute('aria-modal','true');settingsPanel.setAttribute('aria-label',KonaI18n.t("App settings",true));let back=settingsPanel.querySelector('.app-settings-back');if(!back){back=el('button',KonaI18n.t("Back to previous"),'app-settings-back');back.type='button';back.onclick=returnFromSettings;settingsPanel.querySelector('.settings-panel-body').prepend(back)}settingsPanel.open=true;settingsButton.setAttribute('aria-expanded','true')};
 	if(settingsPanel){settingsPanel.addEventListener('click',event=>{if(event.target===settingsPanel)settingsPanel.open=false});settingsPanel.addEventListener('toggle',()=>{if(!settingsPanel.open&&settingsReturn)returnFromSettings()});document.addEventListener('keydown',event=>{if(event.key==="Escape"&&settingsPanel.open&&!document.querySelector('dialog[open]')){event.preventDefault();settingsPanel.open=false}},true)}
 function appendReflectionContext(parent,draft,onChange,includeFollowup=false){

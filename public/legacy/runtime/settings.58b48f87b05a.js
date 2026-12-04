@@ -13,19 +13,7 @@ try{/* The language setting is separate from journal backups and saved records. 
  row.append(words,select);section.append(row,status);const heading=document.getElementById('konaSettingsHeading');if(heading)heading.after(section);else body.prepend(section);
 })();
 
-/* Android/browser Back closes the top UI layer before navigating away. */
-(function(){
- let active=null,closing=false;
- function close(layer){closing=true;if(layer.matches('.archive-back'))layer.click();else layer.open=false;closing=false}
- window.konaNavigateAfterLayerClose=callback=>{
-  if(active&&history.state?.konaUILayer){const layer=active;active=null;close(layer);window.addEventListener('popstate',()=>queueMicrotask(callback),{once:true});history.back()}else callback();
- };
- function arm(layer){if(closing||active===layer)return;if(active)close(active);active=layer;history.pushState({...history.state,konaUILayer:true},'',location.href)}
- document.addEventListener('toggle',e=>{const node=e.target;if(!node.matches?.('.rv-entry-menu,#kx-settings'))return;if(node.open)arm(node);else if(active===node){active=null;if(history.state?.konaUILayer)history.back()}},true);
- new MutationObserver(()=>{const back=document.querySelector('.archive-detail .archive-back');if(back&&active!==back)arm(back)}).observe(document.body,{childList:true,subtree:true});
- window.addEventListener('popstate',e=>{if(!active)return;const layer=active;active=null;close(layer);e.stopImmediatePropagation()},true);
- document.addEventListener('click',e=>{if(active?.matches('.rv-entry-menu')&&!active.contains(e.target)){const layer=active;active=null;close(layer);if(history.state?.konaUILayer)history.back()}},true);
-})();
+
 }catch(error){console.error("Settings initialization",error);const panel=document.querySelector("#kx-settings .settings-panel-body");if(panel){const message=document.createElement("p");message.setAttribute("role","alert");message.textContent="Settings: "+error.message;panel.append(message)}}
 try{;/* Device-local display preferences: never rewrite journal records. */
 (function(){
