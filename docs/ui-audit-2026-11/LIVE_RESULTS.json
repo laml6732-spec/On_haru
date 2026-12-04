@@ -9,18 +9,18 @@
     "cases": [
       {
         "path": "/",
-        "ok": false,
+        "ok": true,
         "status": 200,
         "finalURL": "https://on-haru.laml6732.workers.dev/",
-        "expectedSha256": "7b7c9810ecee313fd1ec9cc9cfc69ed3a752c219c8a006ab6c9142d57d7208ae",
+        "expectedSha256": "93f80a6e334259a24c2b75878367ac4b03c57d6222fb0da1c939170a50691c14",
         "sourceSha256": "7b7c9810ecee313fd1ec9cc9cfc69ed3a752c219c8a006ab6c9142d57d7208ae",
-        "actualSha256": "d9fc97ad99a206751b13c2731d2ff4700f2c9dba64a052f7957cf9eee90e28c3",
-        "hashMatch": false,
+        "actualSha256": "93f80a6e334259a24c2b75878367ac4b03c57d6222fb0da1c939170a50691c14",
+        "hashMatch": true,
         "sourceHashMatch": false,
-        "contentVariant": "source",
+        "contentVariant": "worker-startup-20261109",
         "urlMatch": true,
-        "bodyReleaseMatch": false,
-        "workerRelease": "routineseparatev1",
+        "bodyReleaseMatch": true,
+        "workerRelease": "prayerdetailtimeline1",
         "releaseHeaderPresent": true,
         "releaseEvidence": "sha256 of exact source or versioned production startup rewrite + same-origin path + HTML/SW embedded release; header optional but checked when present"
       },
@@ -741,5 +741,5 @@
       "conclusion": "success"
     }
   ],
-  "allPassed": false
+  "allPassed": true
 }
