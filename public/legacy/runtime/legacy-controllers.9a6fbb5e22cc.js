@@ -738,7 +738,7 @@ function priorityTaskStaysVisible(t,d){
  return isTaskImportant(t)&&(!isTaskDone(t,d)||t.repeat==='daily');
 }
 function isDailyRoutine(task){
- return isTaskImportant(task)&&task.repeat==='daily';
+ return task.repeat==='daily'&&(typeof task.routine==='boolean'?task.routine:isTaskImportant(task));
 }
 function appendPrayerAction(row,task){
  const prayer=task.linkedPrayerId&&db.prayers.find(item=>item.id===task.linkedPrayerId);
@@ -763,9 +763,9 @@ function routineDayState(t,d,selected,today=nowLocal()){
  const active=t.since<=d&&(!t.until||t.until>=d)&&!db.skip['task:'+t.id+'|'+d];
  return {active,done:active&&isTaskDone(t,d),future:d>today,selected:d===selected,editable:active&&d===selected&&d<=today};
 }
-function routineWeekHeader(label){
+function routineWeekHeader(){
  const ko=KonaI18n.language==='ko',head=el('div','routine-week-header');
- head.append(el('h2','routine-heading',label));
+ head.append(el('span','routine-week-spacer'));
  routineWeekDates(date).forEach((d,i)=>{const cell=el('span','routine-week-day'+(d===date?' is-selected':'')+(d===nowLocal()?' is-today':''),(ko?['월','화','수','목','금','토','일']:['M','T','W','T','F','S','S'])[i]);cell.title=fmt(d);head.append(cell)});
  return head;
 }
@@ -774,7 +774,7 @@ function routineWeekRow(task){
  const prayer=task.linkedPrayerId&&db.prayers.find(p=>p.id===task.linkedPrayerId);
  if(prayer){const action=btn('routine-prayer-action','🙏',(ko?'기도 화면 열기: ':'Open prayer: ')+prayer.title,()=>nav('focus',{kind:'prayer',prayerId:prayer.id}));nameGroup.append(action)}
  const title=btn('pinned-title important-open important'+(done?' done':''),'<span class="task-name"><span class="task-highlight-ink">'+escapeHTML(name)+'</span></span>',KonaI18n.t("Edit ")+task.title,()=>beginEditTask(task));
- title.title=task.title;bindImportantPress(title,task,date);nameGroup.append(title);item.append(nameGroup);
+ title.title=task.title;nameGroup.append(title);item.append(nameGroup);
  for(const d of routineWeekDates(date)){
   const state=routineDayState(task,d,date);
   const status=!state.active?(ko?'해당 없음':'Not scheduled'):state.done?(ko?'완료':'Completed'):state.future?(ko?'예정':'Upcoming'):(ko?'미완료':'Not completed');
@@ -801,9 +801,17 @@ function renderPins(){
  const write=page==='capture';
  const label=write?(KonaI18n.language==='ko'?'루틴':'Routine'):KonaI18n.t("Important task",true);
  priority.setAttribute('aria-label',label);
- if(write)priority.append(routineWeekHeader(label));
+ if(write){
+  const ko=KonaI18n.language==='ko',head=el('div','routine-section-head');
+  head.append(el('h2','routine-heading',label),btn('mini-btn routine-add',ko?'＋ 추가':'＋ Add',ko?'루틴 추가':'Add routine',openRoutineForm));
+  priority.append(head);
+  const routines=due.filter(isDailyRoutine);
+  if(routines.length){priority.append(routineWeekHeader());routines.forEach(t=>priority.append(routineWeekRow(t)))}
+  else priority.append(el('p','routine-empty',ko?'매일 반복할 루틴을 추가해 보세요.':'Add a daily routine.'));
+  priority.hidden=false;
+ }
  if(!write)pinned.sort((a,b)=>Number(isTaskDone(a,date))-Number(isTaskDone(b,date)));
- pinned.forEach(task=>{if(write&&isDailyRoutine(task)){priority.append(routineWeekRow(task));priority.hidden=false;return}const item=el('div','pinned-item'),done=isTaskDone(task,date),key=taskKey(task,date),cb=btn('task-check'+(done?' completed':''),'',done?KonaI18n.t("Mark task incomplete"):KonaI18n.t("Mark task complete"),()=>{if(guardedMutation(()=>{if(done)delete db.checks[key];else db.checks[key]={date,time:new Date().toISOString()}},KonaI18n.t("Task status was not saved.")))render()});cb.setAttribute('role','checkbox');cb.setAttribute('aria-checked',String(done));const title=btn('pinned-title important-open important'+(done?' done':''),KonaI18n.format("<span class=\"task-name\"><span class=\"task-highlight-ink\">⟪0⟫</span></span><span class=\"important-mark\">Important</span>",[escapeHTML(task.title)],false),KonaI18n.t("Edit ")+task.title,()=>beginEditTask(task));bindImportantPress(title,task,date);item.append(cb,title);if(!write&&priorityTaskStaysVisible(task,date)){priority.append(item);priority.hidden=false}else list.append(item)});
+ pinned.forEach(task=>{if(write&&isDailyRoutine(task))return;const item=el('div','pinned-item'),done=isTaskDone(task,date),key=taskKey(task,date),cb=btn('task-check'+(done?' completed':''),'',done?KonaI18n.t("Mark task incomplete"):KonaI18n.t("Mark task complete"),()=>{if(guardedMutation(()=>{if(done)delete db.checks[key];else db.checks[key]={date,time:new Date().toISOString()}},KonaI18n.t("Task status was not saved.")))render()});cb.setAttribute('role','checkbox');cb.setAttribute('aria-checked',String(done));const title=btn('pinned-title important-open important'+(done?' done':''),KonaI18n.format("<span class=\"task-name\"><span class=\"task-highlight-ink\">⟪0⟫</span></span><span class=\"important-mark\">Important</span>",[escapeHTML(task.title)],false),KonaI18n.t("Edit ")+task.title,()=>beginEditTask(task));bindImportantPress(title,task,date);item.append(cb,title);if(!write&&priorityTaskStaysVisible(task,date)){priority.append(item);priority.hidden=false}else list.append(item)});
  if(list.children.length)row.append(list);
  const completed=due.filter(t=>isTaskDone(t,date)).length;
  const overview=el('div','tasks-overview');overview.append(btn('task-fold',KonaI18n.format("Tasks · ⟪0⟫/⟪1⟫ ⟪2⟫",[completed,due.length,taskExpanded?'⌃':'⌄'],false),taskExpanded?KonaI18n.t("Collapse tasks"):KonaI18n.t("Expand tasks"),()=>{taskExpanded=!taskExpanded;renderToday()}));if(!taskExpanded)overview.append(btn('task-add',KonaI18n.t("＋ Add task"),KonaI18n.t("Add task"),()=>{clearTaskForm();openSheet('taskFormModal')}));row.append(overview);
@@ -815,6 +823,7 @@ function setTaskImportant(task,d){
  if(!guardedMutation(()=>{
    const current=db.tasks.find(t=>t.id===task.id);
    if(!current)throw new Error('Task no longer exists');
+   if(current.repeat==='daily'&&typeof current.routine!=='boolean')current.routine=isDailyRoutine(current);
    current.important=!isTaskImportant(current);
  },KonaI18n.t("Important status was not saved.")))return false;
  render();return true;
@@ -1361,7 +1370,10 @@ function updateRepeatUI(){
   $('eventSinceLabel').textContent=er==='none'?KonaI18n.t("날짜"):KonaI18n.t("시작 날짜");
   $('taskWeekdaysWrap').classList.toggle('hidden',tr!=='weekly');$('taskDueWrap').classList.toggle('hidden',tr!=='none');$('taskUntilWrap').classList.toggle('hidden',tr==='none');
   $('taskDue').classList.toggle('hidden',none);$('taskDue').disabled=none;$('taskDueNone').closest('.chip').classList.toggle('active',none);
-  const routineField=$('taskRoutineNameWrap');if(routineField){const active=tr==='daily';routineField.hidden=!active;$('taskRoutineName').disabled=!active;const ko=KonaI18n.language==='ko';$('taskRoutineNameLabel').textContent=ko?'루틴 짧은 이름 (선택)':'Short routine name (optional)';$('taskRoutineName').placeholder=ko?'예: 말씀 읽기':'e.g. Read Bible';$('taskRoutineNameHelp').textContent=ko?'중요한 매일 할 일의 루틴 표에 표시돼요. 비워 두면 원래 이름을 사용해요.':'Used in the weekly routine grid for important daily tasks. Leave blank to use the full name.';}
+  const routineMode=$('taskForm').dataset.taskType==='routine',routineField=$('taskRoutineNameWrap'),ko=KonaI18n.language==='ko';
+  $('taskImportant').closest('label').hidden=routineMode;$('taskRepeatChips').closest('.frow').hidden=routineMode;
+  $('taskTitle').placeholder=routineMode?(ko?'루틴 이름':'Routine name'):(ko?'할 일':'Task');
+  if(routineField){routineField.hidden=!routineMode;$('taskRoutineName').disabled=!routineMode;$('taskRoutineNameLabel').textContent=ko?'짧은 이름 (선택)':'Short name (optional)';$('taskRoutineName').placeholder=ko?'예: 말씀 읽기':'e.g. Read Bible';$('taskRoutineNameHelp').textContent=ko?'주간 루틴 표에 표시돼요. 비워 두면 원래 이름을 사용해요.':'Shown in the weekly routine grid. Leave blank to use the full name.';}
   renderScheduleCategoryChips();
   chipRow('eventRepeatChips',REPEATS,er,v=>{$('eventRepeat').value=v;updateRepeatUI()});
   chipRow('taskRepeatChips',REPEATS,tr,v=>{$('taskRepeat').value=v;updateRepeatUI()});
@@ -1453,7 +1465,12 @@ function openTaskDeleteOptions(task,from=date,fromEditor=false){
 }
 $('taskDelete').onclick=()=>{const t=db.tasks.find(item=>item.id===editTask);if(t)openTaskDeleteOptions(t,date,true)};
 let pinNewTask=false;
-function clearTaskForm(){$('taskSnooze').hidden=true;editTask=null;pinNewTask=false;$('taskForm').reset();$('taskKind').value='task';$('taskRepeat').value='none';$('taskSince').value=date;$('taskUntil').value='';$('taskDueNone').checked=true;$('taskDue').value='';weekdayMarkup('taskWeekdays','task');$('taskFormHeading').textContent=KonaI18n.t("New task");$('taskDelete').classList.add('hidden');$('taskCancel').classList.add('hidden');updateRepeatUI()}
+function clearTaskForm(){$('taskSnooze').hidden=true;editTask=null;pinNewTask=false;$('taskForm').reset();$('taskForm').dataset.taskType='task';$('taskKind').value='task';$('taskRepeat').value='none';$('taskSince').value=date;$('taskUntil').value='';$('taskDueNone').checked=true;$('taskDue').value='';weekdayMarkup('taskWeekdays','task');$('taskFormHeading').textContent=KonaI18n.t("New task");$('taskDelete').classList.add('hidden');$('taskCancel').classList.add('hidden');updateRepeatUI()}
+function openRoutineForm(){
+ clearTaskForm();$('taskForm').dataset.taskType='routine';$('taskRepeat').value='daily';$('taskImportant').checked=true;
+ $('taskFormHeading').textContent=KonaI18n.language==='ko'?'루틴 추가':'Add routine';
+ updateRepeatUI();openSheet('taskFormModal');
+}
 function snoozeTask(t,fromEditor=false){
  if(!guardedMutation(()=>{t.due=dayAdd(nowLocal(),1)},KonaI18n.t("Due date not saved.")))return;
  if(fromEditor)closeSheet('taskFormModal');
@@ -1463,7 +1480,7 @@ function beginEditTask(t){
  const snooze=$('taskSnooze');
  snooze.hidden=!(page==='capture'&&t.repeat==='none'&&t.due&&t.due<date&&!isTaskDone(t,date));
  snooze.textContent=KonaI18n.t("Move due date to tomorrow");snooze.onclick=()=>snoozeTask(t,true);
- editTask=t.id;pinNewTask=false;$('taskImportant').checked=isTaskImportant(t);$('taskTitle').value=t.title;$('taskRoutineName').value=typeof t.routineName==='string'?t.routineName:'';$('taskKind').value=t.kind||'task';$('taskSince').value=t.since;$('taskRepeat').value=t.repeat;$('taskDueNone').checked=!t.due;$('taskDue').value=t.due||'';$('taskUntil').value=t.until||'';weekdayMarkup('taskWeekdays','task',t.days||[]);$('taskFormHeading').textContent=isDailyRoutine(t)?(KonaI18n.language==='ko'?'루틴 수정':'Edit routine'):KonaI18n.t("Edit task");$('taskDelete').textContent=KonaI18n.t("Delete");$('taskDelete').classList.remove('hidden');updateRepeatUI();openSheet('taskFormModal')}
+ editTask=t.id;pinNewTask=false;$('taskForm').dataset.taskType=isDailyRoutine(t)?'routine':'task';$('taskImportant').checked=isTaskImportant(t);$('taskTitle').value=t.title;$('taskRoutineName').value=typeof t.routineName==='string'?t.routineName:'';$('taskKind').value=t.kind||'task';$('taskSince').value=t.since;$('taskRepeat').value=t.repeat;$('taskDueNone').checked=!t.due;$('taskDue').value=t.due||'';$('taskUntil').value=t.until||'';weekdayMarkup('taskWeekdays','task',t.days||[]);$('taskFormHeading').textContent=isDailyRoutine(t)?(KonaI18n.language==='ko'?'루틴 수정':'Edit routine'):KonaI18n.t("Edit task");$('taskDelete').textContent=KonaI18n.t("Delete");$('taskDelete').classList.remove('hidden');updateRepeatUI();openSheet('taskFormModal')}
 function splitEvent(prev,obj,from){
   const oldId=prev.id,newId=uid();
   const moveKey=(map,fromKey,toKey)=>{
@@ -2017,7 +2034,7 @@ $('taskForm').onsubmit=e=>{
   if(due&&due<since){toast(KonaI18n.t("Check the due date."));return}
   if(repeat==='none'&&!$('taskDueNone').checked&&!due){toast(KonaI18n.t("A due date is required."));return}
   const obj={...(editTask?db.tasks.find(t=>t.id===editTask):{}),id:editTask||uid(),title:$('taskTitle').value.trim(),kind:$('taskKind').value,repeat,days,since,until,due,important:$('taskImportant').checked};if(!obj.title)return;
-  if(repeat==='daily')obj.routineName=$('taskRoutineName').value.trim().slice(0,12);
+  obj.routine=$('taskForm').dataset.taskType==='routine';if(obj.routine){obj.repeat='daily';obj.routineName=$('taskRoutineName').value.trim().slice(0,12)}
   const snapshot=JSON.stringify(db);
   if(editTask)db.tasks=db.tasks.map(t=>t.id===editTask?obj:t);else db.tasks.push(obj);
   const isNew=!editTask;if(isNew){taskExpanded=true;lastAddedTaskId=obj.id;setTimeout(()=>{if(lastAddedTaskId===obj.id)lastAddedTaskId=''},2000)}

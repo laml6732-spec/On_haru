@@ -586,7 +586,10 @@ body .app #page-capture :is(#konaPriorityTask,.capture-tasks .capture-task-row) 
 
 /* Write weekly routines: aligned seven-day marks, selected date is the only control.
    Preserve the existing task model and all Plan/Review layouts. */
-#taskRoutineNameWrap[hidden]{display:none!important}
+ #taskForm :is(#taskRoutineNameWrap,.task-important-control,.frow)[hidden]{display:none!important}
+body .app #page-capture #konaPriorityTask .routine-section-head{display:flex;align-items:center;justify-content:space-between;min-height:30px;gap:8px}
+body .app #page-capture #konaPriorityTask .routine-add{min-height:30px;padding:3px 8px}
+body .app #page-capture #konaPriorityTask .routine-empty{margin:2px 0 4px;color:var(--sub);font-size:calc(12px * var(--kona-ui-scale,1))}
 body .app #page-capture #konaPriorityTask{
  padding:0!important;margin:0 0 8px!important;overflow:visible!important;
  --routine-day-width:clamp(24px,6.7vw,32px);
