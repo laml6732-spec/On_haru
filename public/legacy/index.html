@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" style="--dock-h: 76px; --review-header-height: 50px;"><head><meta name="kona-release" content="tasksheetaligned1"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F9FAF7"><script src="./runtime/display-preferences.v1.js?rev=reviewappearancev1"></script>
+<!DOCTYPE html><html lang="en" style="--dock-h: 76px; --review-header-height: 50px;"><head><meta name="kona-release" content="tasksheetaligned2"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F9FAF7"><script src="./runtime/display-preferences.v1.js?rev=reviewappearancev1"></script>
 <style id="onharu-launch-edge-fix">
 /* True-alpha watercolor launch image; do not blend or mask its transparent edges. */
 #launchScreen{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;isolation:isolate;background:var(--onharu-launch-bg,#FDFDFB)!important;overflow:hidden}
@@ -745,6 +745,18 @@ body #taskFormModal #taskForm .task-form-dates #taskSince{padding-inline-start:0
 html[lang=ko] body #taskFormModal #taskForm .task-form-dates #taskSince{max-inline-size:calc(100% - var(--task-field-guide))!important}
 @media(min-width:350px){html[lang=en] #taskForm{--task-field-guide:calc(48px * var(--kona-ui-scale,1))}}
 #taskForm #taskDelete{text-align:start;padding-inline-start:0}
+
+/* Match visible text, not the outside bounds of the controls. */
+#taskForm{--task-split:minmax(0,max(56%,160px)) minmax(0,1fr);--task-value-inset:9px}
+#taskForm :is(.task-form-flags,.task-form-dates){grid-template-columns:var(--task-split)}
+body #taskFormModal #taskForm .task-form-dates #taskSince{padding-inline-start:var(--task-value-inset)!important}
+#taskForm #taskSince::-webkit-datetime-edit{padding-inline-start:0}
+#taskForm #taskRepeatChips>.chip:first-child{padding-inline-start:var(--task-value-inset)}
+@media(max-width:480px){
+ #taskForm .task-form-actions{display:grid;grid-template-columns:var(--task-split);column-gap:12px}
+ #taskForm #taskDelete{grid-column:1;justify-self:start}
+ #taskForm #taskSave{grid-column:2;width:100%;min-width:0;margin:0}
+}
 </style>
 </head>
 <body>
