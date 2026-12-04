@@ -56,7 +56,7 @@
   let state;let storageWarning=false;
   try{const raw=localStorage.getItem(KEY);state=raw?safeState(JSON.parse(raw)):empty();}catch{state=empty();storageWarning=true;}
   let catalog=[],koreanVerses=new Map(),directVerses=new Map(),directExpanded=false,translation='NLT',active=null,screen='practice',origin='write',mode='read',checkOpen=false,loading=false,passageText='',providerError='';
-  let lastFocused=null,previousBodyOverflow='',requestNumber=0,ignoreNextPop=false;
+  let lastFocused=null,previousBodyOverflow='',requestNumber=0;
   let filter='all',searchText='',pendingImport=null;
   function recordFor(id){return state.passages[id]||{status:'not_started',memorized_at:null,last_practiced_at:null,last_practiced_on:null,next_review_on:null,review_stage:0,attempts:[],read_at:null,last_read_on:null,saved_for_later:false};}
   let beforePractice=null;
@@ -184,23 +184,15 @@
   function open(){
     lastFocused=document.activeElement;previousBodyOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
     overlay.hidden=false;overlay.classList.add('sm-visible');
-    try{history.pushState({...history.state,smOverlay:true},'',location.href);}catch{}
     q('.sm-back',overlay).focus();
   }
-  function close(fromPopstate=false){
+  function close(){
     overlay.hidden=true;overlay.classList.remove('sm-visible');document.body.style.overflow=previousBodyOverflow;
     updateEntries();
     const returnFocus=lastFocused?.getClientRects().length?lastFocused:
       [q('#sm-write-cue'),q('#focusStart')].find(element=>element?.getClientRects().length);
     returnFocus?.focus({preventScroll:true});
-    if(!fromPopstate&&history.state?.smOverlay){
-      ignoreNextPop=true;history.back();
-    }
   }
-  window.addEventListener('popstate',e=>{
-    if(ignoreNextPop){ignoreNextPop=false;e.stopImmediatePropagation();return;}
-    if(!overlay.hidden){e.stopImmediatePropagation();close(true);}
-  },true);
   function back(){if(screen==='practice'&&origin==='library'){screen='library';mode='read';render();return;}if(screen==='import'){screen='library';pendingImport=null;render();return;}close();}
   overlay.addEventListener('keydown',e=>{
     if(e.key==='Escape'){e.preventDefault();back();return;}
@@ -257,7 +249,7 @@
     }finally{if(serial===requestNumber){loading=false;render();}}
   }
   function resetContent(){content.replaceChildren();heading.textContent=screen==='library'?tr('말씀 서재','Scripture Library'):screen==='import'?tr('학습 기록 복원','Restore progress'):tr('말씀 묵상','Scripture reflection');eyebrow.textContent=screen==='practice'?tr('집중 · 묵상','FOCUS · DEVOTION'):tr('온하루 · 말씀','ON_HARU · SCRIPTURE');counter.textContent=screen==='practice'&&active?active.order+'/100':catalog.length+' '+tr('구절','passages');}
-  function render(){resetContent();if(screen==='library')renderLibrary();else if(screen==='import')renderImport();else renderPractice();}
+  function render(){overlay.dataset.backDepth=String(screen==='import'||(screen==='practice'&&origin==='library')?2:1);resetContent();if(screen==='library')renderLibrary();else if(screen==='import')renderImport();else renderPractice();}
   function statusLabel(record){
     const labels=[];
     if(record.read_at)labels.push(tr('읽음','Read'));
@@ -392,15 +384,8 @@
   function writeReflection(){
     if(!active)return;
     const reference=displayReference(active);
-    // Handoff replaces only the temporary overlay history entry, then uses the existing Write composer.
-    // Do not race asynchronous history.back() against the app's own navigation.
-    if(history.state?.smOverlay){
-      const nextHistory={...history.state};delete nextHistory.smOverlay;
-      nextHistory.yeramingDts=true;nextHistory.page='capture';
-      history.replaceState(nextHistory,'',location.href);
-    }
-    close(true);
-    if(typeof nav==='function')nav('capture',{skipHistory:true});
+    close();
+    if(typeof nav==='function')nav('capture');
     else document.querySelector('.tabs button[data-page="capture"]')?.click();
     const body=q('#qc-text'),title=q('#qc-note-title');
     if(!body||!title)return;
