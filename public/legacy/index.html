@@ -736,12 +736,14 @@ body #taskFormModal #taskForm .task-form-dates :is(.pill-input,.chip){
 
 /* Align the shared row guides without changing emphasis or touch targets. */
 #taskForm{--task-field-guide:calc(36px * var(--kona-ui-scale,1))}
-#taskForm :is(.task-form-flags,.task-form-dates){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));align-items:center}
+#taskForm :is(.task-form-flags,.task-form-dates){display:grid;grid-template-columns:minmax(0,max(56%,160px)) minmax(0,1fr);align-items:center}
 #taskForm .task-form-flags>.frow:only-child:not([hidden]){grid-column:1/-1}
 #taskForm .task-repeat-line{column-gap:0}
 #taskForm .task-repeat-line>.flabel,#taskForm .task-form-dates>.frow:first-child>.flabel{min-inline-size:var(--task-field-guide)}
 #taskForm .task-form-dates>.frow:first-child{column-gap:0}
 body #taskFormModal #taskForm .task-form-dates #taskSince{padding-inline-start:0}
+html[lang=ko] body #taskFormModal #taskForm .task-form-dates #taskSince{max-inline-size:calc(100% - var(--task-field-guide))!important}
+@media(min-width:350px){html[lang=en] #taskForm{--task-field-guide:calc(48px * var(--kona-ui-scale,1))}}
 #taskForm #taskDelete{text-align:start;padding-inline-start:0}
 </style>
 </head>
