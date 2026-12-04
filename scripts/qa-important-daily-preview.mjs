@@ -99,9 +99,11 @@ for(const {width,theme} of configs){
    await page.locator('#taskTitle').inputValue()===daily,daily);
   await page.locator('#taskFormModal .close[data-close]').click();
   await page.locator('#taskFormModal').waitFor({state:'hidden'});
+  const week=await top().locator('.routine-day-cell').evaluateAll(cells=>cells.map(n=>({date:n.dataset.date,interactive:n.tagName==='BUTTON',inactive:n.classList.contains('is-inactive'),future:n.classList.contains('is-future'),done:n.classList.contains('is-done')})));
+  check(row,'Seven day cells Monday to Sunday; only selected scheduled day editable',week.length===7&&week[0].date==='2026-11-09'&&week[6].date==='2026-11-15'&&week.filter(x=>x.interactive).length===1&&week[3].interactive&&week.slice(0,3).every(x=>x.inactive)&&week.slice(4).every(x=>x.future),week);
   const box=top().locator('.task-check');
   const square=await box.evaluate(el=>({marker:getComputedStyle(el,'::before').content,img:el.querySelector('img')!==null,checked:el.getAttribute('aria-checked')}));
-  check(row,'Daily routine uses open circle',square.marker.includes('○')&&!square.img&&square.checked==='false',square);
+  check(row,'Daily routine uses selected weekday checkbox',square.marker==='none'&&!square.img&&square.checked==='false'&&await top().locator('.routine-day-cell').count()===7,square);
   await box.click();
   await page.waitForTimeout(160);
   check(row,'Completed Daily Important stays above composer',await top().count()===1 && await top().isVisible(),daily);
@@ -162,23 +164,21 @@ for(const {width,theme} of configs){
   });
   check(row,'Routine uses a compact label and no card chrome',
    design.label==='Routine'&&design.name===design.label&&design.background==='rgba(0, 0, 0, 0)'&&
-   design.border==='0px'&&design.shadow==='none'&&design.margin==='10px'&&design.size<=14,design);
-  for(const item of [top(),plainRow]){
-   const prayer=item.getByRole('button',{name:'Open prayer: QA prayer'});
-   const icon=await prayer.evaluate(button=>{
-    const svg=button.querySelector('svg[aria-hidden="true"]');
-    const style=getComputedStyle(button);
-    const {width,height}=button.getBoundingClientRect();
-    return {text:button.textContent,iconWidth:svg?.getBoundingClientRect().width,fill:svg?.getAttribute('fill'),
-     border:style.borderTopWidth,background:style.backgroundColor,width,height};
-   });
-   check(row,'Prayer action has an unboxed 20px outline with stable hit area',
-    icon.text===''&&icon.iconWidth===20&&icon.fill==='none'&&icon.border==='0px'&&
-    icon.background==='rgba(0, 0, 0, 0)'&&icon.width>=44&&icon.height>=28,icon);
-   await prayer.click();
-   check(row,'Prayer opens selected request',await page.evaluate(()=>page==='focus'&&focusPrayerId==='qa-prayer'&&sessKind==='prayer'),plain);
-   await open('capture');
-  }
+   design.border==='0px'&&design.shadow==='none'&&design.margin==='8px'&&design.size<=14,design);
+  const routinePrayer=top().getByRole('button',{name:'Open prayer: QA prayer'});
+  check(row,'Routine prayer emoji precedes the name',await routinePrayer.innerText()==='🙏'&&await top().locator('.routine-name-group > :first-child').getAttribute('class')==='routine-prayer-action',daily);
+  await routinePrayer.click();check(row,'Routine prayer opens selected request',await page.evaluate(()=>page==='focus'&&focusPrayerId==='qa-prayer'&&sessKind==='prayer'),daily);await open('capture');
+  const prayer=plainRow.getByRole('button',{name:'Open prayer: QA prayer'});
+  const icon=await prayer.evaluate(button=>{const svg=button.querySelector('svg[aria-hidden="true"]'),s=getComputedStyle(button),r=button.getBoundingClientRect();return {text:button.textContent,iconWidth:svg?.getBoundingClientRect().width,fill:svg?.getAttribute('fill'),border:s.borderTopWidth,background:s.backgroundColor,width:r.width,height:r.height}});
+  check(row,'Ordinary prayer action retains outline',icon.text===''&&icon.iconWidth===20&&icon.fill==='none'&&icon.border==='0px'&&icon.background==='rgba(0, 0, 0, 0)'&&icon.width>=44&&icon.height>=28,icon);
+  await prayer.click();check(row,'Ordinary prayer opens selected request',await page.evaluate(()=>page==='focus'&&focusPrayerId==='qa-prayer'&&sessKind==='prayer'),plain);await open('capture');
+  await top().locator('.pinned-title').click();
+  await page.locator('#taskRoutineName').fill('Scripture');
+  await page.locator('#taskSave').click();await page.locator('#taskFormModal').waitFor({state:'hidden'});
+  check(row,'Optional short name preserves full task title',await page.locator('#konaPriorityTask .pinned-item .task-name').filter({hasText:'Scripture'}).count()===1&&await page.evaluate(daily=>db.tasks.find(t=>t.title===daily)?.routineName==='Scripture',daily),daily);
+  const minimal=await page.locator('#captureTasks').evaluate(el=>{const s=getComputedStyle(el);return {border:s.borderTopWidth,padding:s.paddingTop,shadow:s.boxShadow}});
+  check(row,'Ordinary tasks have no card border or extra padding',minimal.border==='0px'&&minimal.padding==='0px'&&minimal.shadow==='none',minimal);
+  await page.screenshot({path:output+'/'+row.key+'-weekly-routine.png',animations:'disabled',fullPage:true});
   await page.evaluate(plain=>{
    db.tasks.find(t=>t.title===plain).due=dayAdd(date,-1);render();
   },plain);

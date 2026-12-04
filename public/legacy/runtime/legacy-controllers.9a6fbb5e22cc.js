@@ -756,6 +756,42 @@ function appendPrayerAction(row,task){
  action.append(svg);
  row.append(action);
 }
+// Weekly routine status is a view over the existing recurring task checks.
+function routineName(t){return typeof t.routineName==='string'&&t.routineName.trim()?t.routineName.trim():t.title}
+function routineWeekDates(d){const first=monday(d);return Array.from({length:7},(_,i)=>dayAdd(first,i))}
+function routineDayState(t,d,selected,today=nowLocal()){
+ const active=t.since<=d&&(!t.until||t.until>=d)&&!db.skip['task:'+t.id+'|'+d];
+ return {active,done:active&&isTaskDone(t,d),future:d>today,selected:d===selected,editable:active&&d===selected&&d<=today};
+}
+function routineWeekHeader(label){
+ const ko=KonaI18n.language==='ko',head=el('div','routine-week-header');
+ head.append(el('h2','routine-heading',label));
+ routineWeekDates(date).forEach((d,i)=>{const cell=el('span','routine-week-day'+(d===date?' is-selected':'')+(d===nowLocal()?' is-today':''),(ko?['월','화','수','목','금','토','일']:['M','T','W','T','F','S','S'])[i]);cell.title=fmt(d);head.append(cell)});
+ return head;
+}
+function routineWeekRow(task){
+ const ko=KonaI18n.language==='ko',item=el('div','pinned-item routine-week-row'),nameGroup=el('div','routine-name-group'),name=routineName(task),done=isTaskDone(task,date);
+ const prayer=task.linkedPrayerId&&db.prayers.find(p=>p.id===task.linkedPrayerId);
+ if(prayer){const action=btn('routine-prayer-action','🙏',(ko?'기도 화면 열기: ':'Open prayer: ')+prayer.title,()=>nav('focus',{kind:'prayer',prayerId:prayer.id}));nameGroup.append(action)}
+ const title=btn('pinned-title important-open important'+(done?' done':''),'<span class="task-name"><span class="task-highlight-ink">'+escapeHTML(name)+'</span></span>',KonaI18n.t("Edit ")+task.title,()=>beginEditTask(task));
+ title.title=task.title;bindImportantPress(title,task,date);nameGroup.append(title);item.append(nameGroup);
+ for(const d of routineWeekDates(date)){
+  const state=routineDayState(task,d,date);
+  const status=!state.active?(ko?'해당 없음':'Not scheduled'):state.done?(ko?'완료':'Completed'):state.future?(ko?'예정':'Upcoming'):(ko?'미완료':'Not completed');
+  const label=task.title+' · '+fmt(d)+' · '+status;
+  const cls='routine-day-cell'+(state.done?' is-done':'')+(!state.active?' is-inactive':'')+(state.future?' is-future':'')+(state.selected?' is-selected':'')+(d===nowLocal()?' is-today':'');
+  let cell;
+  if(state.editable){
+   cell=btn(cls+' task-check'+(state.done?' completed':''),'',label,()=>{
+    const live=db.tasks.find(t=>t.id===task.id);if(!live||!isDailyRoutine(live)||!routineDayState(live,d,date).editable)return;
+    const key=taskKey(live,d);
+    if(guardedMutation(()=>{if(isTaskDone(live,d))delete db.checks[key];else db.checks[key]={date:d,time:new Date().toISOString()}},KonaI18n.t("Task status was not saved.")))render();
+   });cell.setAttribute('role','checkbox');cell.setAttribute('aria-checked',String(state.done));
+  }else{cell=el('span',cls);cell.setAttribute('role','img');cell.setAttribute('aria-label',label)}
+  cell.dataset.date=d;cell.title=label;const mark=el('span','routine-day-mark',state.done?'✓':!state.active?'–':'');mark.setAttribute('aria-hidden','true');cell.append(mark);item.append(cell);
+ }
+ return item;
+}
 function renderPins(){
  const due=itemsDue(date);
  const pinned=due.filter(isTaskImportant);let row=$('pinRow');if(!row){row=document.createElement('div');row.id='pinRow';($('pageheadExtra')||$('page-today'))?.prepend(row)}row.replaceChildren();row.className='pinned-summary';let priority=$('konaPriorityTask');if(!priority){priority=document.createElement('section');priority.id='konaPriorityTask';priority.setAttribute('aria-label',KonaI18n.t("Important task",true));$('page-today').prepend(priority)}priority.replaceChildren();priority.hidden=true;
@@ -765,9 +801,9 @@ function renderPins(){
  const write=page==='capture';
  const label=write?(KonaI18n.language==='ko'?'루틴':'Routine'):KonaI18n.t("Important task",true);
  priority.setAttribute('aria-label',label);
- if(write)priority.append(el('h2','routine-heading',label));
+ if(write)priority.append(routineWeekHeader(label));
  if(!write)pinned.sort((a,b)=>Number(isTaskDone(a,date))-Number(isTaskDone(b,date)));
- pinned.forEach(task=>{const item=el('div','pinned-item'),done=isTaskDone(task,date),key=taskKey(task,date),cb=btn('task-check'+(done?' completed':''),'',done?KonaI18n.t("Mark task incomplete"):KonaI18n.t("Mark task complete"),()=>{if(guardedMutation(()=>{if(done)delete db.checks[key];else db.checks[key]={date,time:new Date().toISOString()}},KonaI18n.t("Task status was not saved.")))render()});cb.setAttribute('role','checkbox');cb.setAttribute('aria-checked',String(done));const title=btn('pinned-title important-open important'+(done?' done':''),KonaI18n.format("<span class=\"task-name\"><span class=\"task-highlight-ink\">⟪0⟫</span></span><span class=\"important-mark\">Important</span>",[escapeHTML(task.title)],false),KonaI18n.t("Edit ")+task.title,()=>beginEditTask(task));bindImportantPress(title,task,date);item.append(cb,title);if(write?isDailyRoutine(task):priorityTaskStaysVisible(task,date)){if(write)appendPrayerAction(item,task);priority.append(item);priority.hidden=false}else list.append(item)});
+ pinned.forEach(task=>{if(write&&isDailyRoutine(task)){priority.append(routineWeekRow(task));priority.hidden=false;return}const item=el('div','pinned-item'),done=isTaskDone(task,date),key=taskKey(task,date),cb=btn('task-check'+(done?' completed':''),'',done?KonaI18n.t("Mark task incomplete"):KonaI18n.t("Mark task complete"),()=>{if(guardedMutation(()=>{if(done)delete db.checks[key];else db.checks[key]={date,time:new Date().toISOString()}},KonaI18n.t("Task status was not saved.")))render()});cb.setAttribute('role','checkbox');cb.setAttribute('aria-checked',String(done));const title=btn('pinned-title important-open important'+(done?' done':''),KonaI18n.format("<span class=\"task-name\"><span class=\"task-highlight-ink\">⟪0⟫</span></span><span class=\"important-mark\">Important</span>",[escapeHTML(task.title)],false),KonaI18n.t("Edit ")+task.title,()=>beginEditTask(task));bindImportantPress(title,task,date);item.append(cb,title);if(!write&&priorityTaskStaysVisible(task,date)){priority.append(item);priority.hidden=false}else list.append(item)});
  if(list.children.length)row.append(list);
  const completed=due.filter(t=>isTaskDone(t,date)).length;
  const overview=el('div','tasks-overview');overview.append(btn('task-fold',KonaI18n.format("Tasks · ⟪0⟫/⟪1⟫ ⟪2⟫",[completed,due.length,taskExpanded?'⌃':'⌄'],false),taskExpanded?KonaI18n.t("Collapse tasks"):KonaI18n.t("Expand tasks"),()=>{taskExpanded=!taskExpanded;renderToday()}));if(!taskExpanded)overview.append(btn('task-add',KonaI18n.t("＋ Add task"),KonaI18n.t("Add task"),()=>{clearTaskForm();openSheet('taskFormModal')}));row.append(overview);
@@ -1325,6 +1361,7 @@ function updateRepeatUI(){
   $('eventSinceLabel').textContent=er==='none'?KonaI18n.t("날짜"):KonaI18n.t("시작 날짜");
   $('taskWeekdaysWrap').classList.toggle('hidden',tr!=='weekly');$('taskDueWrap').classList.toggle('hidden',tr!=='none');$('taskUntilWrap').classList.toggle('hidden',tr==='none');
   $('taskDue').classList.toggle('hidden',none);$('taskDue').disabled=none;$('taskDueNone').closest('.chip').classList.toggle('active',none);
+  const routineField=$('taskRoutineNameWrap');if(routineField){const active=tr==='daily'&&$('taskImportant').checked;routineField.hidden=!active;$('taskRoutineName').disabled=!active;}
   renderScheduleCategoryChips();
   chipRow('eventRepeatChips',REPEATS,er,v=>{$('eventRepeat').value=v;updateRepeatUI()});
   chipRow('taskRepeatChips',REPEATS,tr,v=>{$('taskRepeat').value=v;updateRepeatUI()});
@@ -1426,7 +1463,7 @@ function beginEditTask(t){
  const snooze=$('taskSnooze');
  snooze.hidden=!(page==='capture'&&t.repeat==='none'&&t.due&&t.due<date&&!isTaskDone(t,date));
  snooze.textContent=KonaI18n.t("Move due date to tomorrow");snooze.onclick=()=>snoozeTask(t,true);
- editTask=t.id;pinNewTask=false;$('taskImportant').checked=isTaskImportant(t);$('taskTitle').value=t.title;$('taskKind').value=t.kind||'task';$('taskSince').value=t.since;$('taskRepeat').value=t.repeat;$('taskDueNone').checked=!t.due;$('taskDue').value=t.due||'';$('taskUntil').value=t.until||'';weekdayMarkup('taskWeekdays','task',t.days||[]);$('taskFormHeading').textContent=KonaI18n.t("Edit task");$('taskDelete').textContent=KonaI18n.t("Delete");$('taskDelete').classList.remove('hidden');updateRepeatUI();openSheet('taskFormModal')}
+ editTask=t.id;pinNewTask=false;$('taskImportant').checked=isTaskImportant(t);$('taskTitle').value=t.title;$('taskRoutineName').value=typeof t.routineName==='string'?t.routineName:'';$('taskKind').value=t.kind||'task';$('taskSince').value=t.since;$('taskRepeat').value=t.repeat;$('taskDueNone').checked=!t.due;$('taskDue').value=t.due||'';$('taskUntil').value=t.until||'';weekdayMarkup('taskWeekdays','task',t.days||[]);$('taskFormHeading').textContent=KonaI18n.t("Edit task");$('taskDelete').textContent=KonaI18n.t("Delete");$('taskDelete').classList.remove('hidden');updateRepeatUI();openSheet('taskFormModal')}
 function splitEvent(prev,obj,from){
   const oldId=prev.id,newId=uid();
   const moveKey=(map,fromKey,toKey)=>{
@@ -1936,7 +1973,8 @@ $('checkPrayerBtn').onclick=()=>{const p=todayPrayer();if(p)togglePrayed(p)};
 $$('[data-schedulesub]').forEach(b=>b.onclick=()=>{scheduleSub=b.dataset.schedulesub;renderHeader();renderSchedule()});
 weekdayMarkup('eventWeekdays','event');weekdayMarkup('taskWeekdays','task');clearEventForm();clearTaskForm();
 $('eventCategory').onchange=renderScheduleCategoryChips;
-$('eventRepeat').onchange=updateRepeatUI;$('taskRepeat').onchange=updateRepeatUI;$('taskDueNone').onchange=updateRepeatUI;
+$('eventRepeat').onchange=updateRepeatUI;$('taskRepeat').onchange=updateRepeatUI;$('taskDueNone').onchange=updateRepeatUI;$('taskImportant').addEventListener('change',updateRepeatUI);
+$('taskRoutineNameLabel').textContent=KonaI18n.language==='ko'?'루틴 표시 이름 (선택)':'Routine short name (optional)';$('taskRoutineName').placeholder=KonaI18n.language==='ko'?'예: 말씀 읽기':'e.g. Prayer';
 $('eventCancel').onclick=clearEventForm;$('taskCancel').onclick=clearTaskForm;
 $('eventForm').onsubmit=e=>{
   e.preventDefault();const start=$('eventStart').value,end=$('eventEnd').value,repeat=$('eventRepeat').value,days=repeat==='weekly'?weekdayValues('eventWeekdays'):[];
@@ -1980,6 +2018,7 @@ $('taskForm').onsubmit=e=>{
   if(due&&due<since){toast(KonaI18n.t("Check the due date."));return}
   if(repeat==='none'&&!$('taskDueNone').checked&&!due){toast(KonaI18n.t("A due date is required."));return}
   const obj={...(editTask?db.tasks.find(t=>t.id===editTask):{}),id:editTask||uid(),title:$('taskTitle').value.trim(),kind:$('taskKind').value,repeat,days,since,until,due,important:$('taskImportant').checked};if(!obj.title)return;
+  if(isDailyRoutine(obj))obj.routineName=$('taskRoutineName').value.trim().slice(0,12);
   const snapshot=JSON.stringify(db);
   if(editTask)db.tasks=db.tasks.map(t=>t.id===editTask?obj:t);else db.tasks.push(obj);
   const isNew=!editTask;if(isNew){taskExpanded=true;lastAddedTaskId=obj.id;setTimeout(()=>{if(lastAddedTaskId===obj.id)lastAddedTaskId=''},2000)}
@@ -3331,6 +3370,16 @@ function archivePracticeName(record){
 // Date-free notes reuse the existing capture schema and backup path, without
 // appearing a second time among dated records. Dedicated Review subview.
 let notebookQuery='';
+const notebookViewKey='kona.legacy.v1.notebook.view';
+const notebookViewModes=['title','five','all'];
+let notebookViewMode='five';
+try{const saved=localStorage.getItem(notebookViewKey);if(notebookViewModes.includes(saved))notebookViewMode=saved}catch{}
+function setNotebookViewMode(mode){if(!notebookViewModes.includes(mode))return;notebookViewMode=mode;try{localStorage.setItem(notebookViewKey,mode)}catch{}}
+// Drafts are independent of saved notes and share the journal's guarded storage and backup.
+function notebookDraftKey(id){return id?'note:'+id:'new'}
+function notebookDraftValue(q){return {title:typeof q?.title==='string'?q.title:'',text:typeof q?.text==='string'?q.text:'',tags:Array.isArray(q?.tags)?q.tags.filter(t=>typeof t==='string'):[]}}
+function notebookReadDraft(id){const v=db.notebookDrafts?.[notebookDraftKey(id)];return v&&typeof v==='object'&&!Array.isArray(v)&&typeof v.text==='string'&&typeof v.title==='string'&&Array.isArray(v.tags)?notebookDraftValue(v):null}
+function notebookClearDraft(id){if(db.notebookDrafts){delete db.notebookDrafts[notebookDraftKey(id)];if(!Object.keys(db.notebookDrafts).length)delete db.notebookDrafts}}
 function notebookRecords(data=db){
  return Object.entries(data.days||{}).flatMap(([d,v])=>(v.quickCaptureEntries||[]).filter(q=>q.notebook===true).map(q=>({d,q}))).sort((a,b)=>String(b.q.updatedAt||b.q.createdAt||'').localeCompare(String(a.q.updatedAt||a.q.createdAt||'')));
 }
@@ -3344,39 +3393,57 @@ function drawNotebookSection(){
  const edit=(d,id)=>{
   if(!reviewCanEdit())return;
   const q=id?find(d,id):null;if(id&&!q)return;
-  openKonaInput({title:id?word('메모 수정','Edit note'):word('메모 작성','New note'),value:q?.text||'',noteTitle:q?.title||'',placeholder:word('기억하고 싶은 내용을 적어주세요.','Write anything you want to remember.'),multiline:true,onSave:(value,title)=>{
+  const original=notebookDraftValue(q),restored=notebookReadDraft(id),initial=restored||original;
+  const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+  const saveDraft=value=>{
+   const draft=notebookDraftValue(value),previous=notebookReadDraft(id);
+   if(same(draft,original)){if(!previous)return true;return guardedMutation(()=>notebookClearDraft(id),fail())}
+   if(previous&&same(draft,previous))return true;
+   return guardedMutation(()=>{if(!db.notebookDrafts||typeof db.notebookDrafts!=='object'||Array.isArray(db.notebookDrafts))db.notebookDrafts={};db.notebookDrafts[notebookDraftKey(id)]=draft},fail());
+  };
+  openKonaInput({title:id?word('메모 수정','Edit note'):word('메모 작성','New note'),value:initial.text,noteTitle:initial.title,noteTags:initial.tags,draftRestored:!!restored,onDraft:saveDraft,onDiscardDraft:()=>!notebookReadDraft(id)||guardedMutation(()=>notebookClearDraft(id),fail()),onClose:refresh,placeholder:word('기억하고 싶은 내용을 적어주세요.','Write anything you want to remember.'),multiline:true,onSave:(value,title,tags)=>{
    if(!value.trim())return false;
    const ok=guardedMutation(()=>{
     const stamp=new Date().toISOString();
-    if(id){const entry=find(d,id);if(!entry)throw Error('Missing note');entry.title=title;entry.text=value;entry.updatedAt=stamp}
-    else{const v=day(d);v.quickCaptureEntries??=[];v.quickCaptureEntries.push({id:uid(),title,text:value,createdAt:stamp,updatedAt:stamp,time:timeLocal(),date:d,scheduleId:'',scheduleTitle:KonaI18n.t('Personal note'),scheduleTime:'',tags:[],important:false,notebook:true})}
+    if(id){const entry=find(d,id);if(!entry)throw Error('Missing note');entry.title=title;entry.text=value;entry.tags=[...tags];entry.updatedAt=stamp}
+    else{const v=day(d);v.quickCaptureEntries??=[];v.quickCaptureEntries.push({id:uid(),title,text:value,createdAt:stamp,updatedAt:stamp,time:timeLocal(),date:d,scheduleId:'',scheduleTitle:KonaI18n.t('Personal note'),scheduleTime:'',tags:[...tags],important:false,notebook:true})}
+    notebookClearDraft(id);
    },fail());
-   if(ok){notebookQuery='';refresh()}return ok;
+   if(ok)notebookQuery='';return ok;
   }});
  };
  const section=node('section',undefined,'notebook-section');section.id='notebookSection';section.setAttribute('aria-label',word('메모장','Notebook'));
  const all=notebookRecords();
  const head=node('div',undefined,'notebook-heading');
  const heading=node('h2',word('메모','Notes')+' · '+all.length,'notebook-count');
- head.append(heading,button(word('+ 메모','+ Note'),()=>edit(nowLocal(),null),'notebook-add mini-btn'));section.append(head);
+ const viewLabels={title:word('제목만','Title only'),five:word('5줄 보기','5 lines'),all:word('전체 보기','Full view')};
+ const viewButton=button('',()=>openChoices(word('보기 방식','View mode'),notebookViewModes.map(mode=>({label:viewLabels[mode],active:mode===notebookViewMode,fn:()=>{setNotebookViewMode(mode);syncView();drawList();viewButton.focus({preventScroll:true})}}))),'notebook-view mini-btn');
+ viewButton.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h13M4 12h13M4 18h13m3-7 2 2 2-2"/></svg>';
+ viewButton.setAttribute('aria-haspopup','dialog');
+ function syncView(){section.dataset.noteView=notebookViewMode;viewButton.title=word('보기 방식','View mode')+' · '+viewLabels[notebookViewMode];viewButton.setAttribute('aria-label',viewButton.title)}
+ syncView();
+ const actions=node('div',undefined,'notebook-heading-actions');actions.append(viewButton,button(notebookReadDraft(null)?word('초안 이어쓰기','Resume draft'):word('+ 메모','+ Note'),()=>edit(nowLocal(),null),'notebook-add mini-btn'));
+ head.append(heading,actions);section.append(head);
  const content=node('div',undefined,'notebook-content');content.id='notebookContents';section.append(content);
  const input=node('input');input.type='search';input.className='field';input.placeholder=word('메모 검색','Search notes');input.setAttribute('aria-label',input.placeholder);input.value=notebookQuery;if(all.length)content.append(input);
  const list=node('div',undefined,'notebook-list');content.append(list);
  function drawList(){
   list.replaceChildren();
-  const records=notebookRecords().filter(({q})=>[q.title,q.text].join(' ').toLocaleLowerCase().includes(notebookQuery.toLocaleLowerCase()));
+  const records=notebookRecords().filter(({q})=>[q.title,q.text,...(q.tags||[]).flatMap(id=>[id,KONA_NOTE_TAGS.find(([key])=>key===id)?.[1]||''])].join(' ').toLocaleLowerCase().includes(notebookQuery.toLocaleLowerCase()));
   for(const {d,q} of records){
    const item=node('article',undefined,'notebook-row');
    const body=node('div',undefined,'notebook-edit-target');
-   if(q.title)body.append(node('strong',q.title));
-   body.append(node('p',q.text,'notebook-preview'));
-   konaBindEditTarget(body,word('메모 수정','Edit note')+(q.title?' · '+q.title:''),()=>edit(d,q.id));
+   const title=String(q.title||'').trim(),text=String(q.text||''),firstLine=text.split(/\r?\n/)[0].trim(),tagIds=(q.tags||[]).filter(id=>KONA_NOTE_TAGS.some(([key])=>key===id));
+   const tags=()=>{const group=node('span',undefined,'notebook-tags');const shown=notebookViewMode==='all'?tagIds:tagIds.slice(0,3);for(const id of shown){const label=KONA_NOTE_TAGS.find(([key])=>key===id)[1];const chip=node('span',konaNoteTagEmoji(id),'notebook-tag');chip.title=label;chip.setAttribute('aria-label',label);konaApplyNoteTagIcon(chip,[id]);group.append(chip)}if(tagIds.length>shown.length){const more=node('span','+'+(tagIds.length-shown.length),'notebook-tag-more');more.setAttribute('aria-label',word('추가 태그 ','More tags ')+(tagIds.length-shown.length));group.append(more)}return group};
+   if(title||notebookViewMode==='title'){const heading=node('div',undefined,'notebook-title-line');if(tagIds.length)heading.append(tags());heading.append(node('strong',title||firstLine||word('제목 없는 메모','Untitled note')));body.append(heading)}
+   if(notebookViewMode!=='title'){const preview=node('p',undefined,'notebook-preview');if(!title){preview.classList.add('notebook-untitled');if(tagIds.length)preview.append(tags())}preview.append(document.createTextNode(text));body.append(preview)}
+   konaBindEditTarget(body,word('메모 수정','Edit note')+' · '+(title||firstLine)+ (tagIds.length?' · '+tagIds.map(id=>KONA_NOTE_TAGS.find(([key])=>key===id)[1]).join(', '):''),()=>edit(d,q.id));
    const remove=async()=>{
     if(!reviewCanEdit()||!await onHaruConfirm(word('이 메모를 삭제할까요?','Delete this note?')))return;
-    if(guardedMutation(()=>{if(!find(d,q.id))throw Error('Missing note');db.days[d].quickCaptureEntries=db.days[d].quickCaptureEntries.filter(x=>x.id!==q.id)},fail()))refresh()
+    if(guardedMutation(()=>{if(!find(d,q.id))throw Error('Missing note');db.days[d].quickCaptureEntries=db.days[d].quickCaptureEntries.filter(x=>x.id!==q.id);notebookClearDraft(q.id)},fail()))refresh()
    };
    const menu=button('⋯',()=>{if(!reviewCanEdit())return;openChoices(word('메모 옵션','Note options'),[{label:word('수정','Edit'),fn:()=>edit(d,q.id)},{label:word('삭제','Delete'),danger:true,fn:remove},{label:word('취소','Cancel')}])},'notebook-menu');
-   menu.setAttribute('aria-label',word('메모 옵션','Note options')+(q.title?' · '+q.title:''));menu.setAttribute('aria-haspopup','dialog');
+   menu.setAttribute('aria-label',word('메모 옵션','Note options')+(q.title?' · '+q.title:'')+(notebookReadDraft(q.id)?word(' · 초안 있음',' · Draft available'):''));menu.setAttribute('aria-haspopup','dialog');if(notebookReadDraft(q.id)){menu.classList.add('has-draft');menu.title=word('저장된 수정 초안 있음','Saved edit draft available')}
    item.append(body,menu);list.append(item);
   }
   if(!records.length)list.append(node('p',all.length?word('검색 결과가 없어요.','No matching notes.'):word('날짜와 관계없이 기억하고 싶은 내용을 적어보세요.','Keep a note independent of a date.'),'notebook-empty'));
@@ -3952,7 +4019,7 @@ const prev=render;render=function(){const r=prev.apply(this,arguments);apply();r
 
 ;/* controller 6/16: 06-kona-input-dialog-fix.js */
 
-function openKonaInput({title=KonaI18n.t("Write a note"),value='',placeholder='',saveLabel=KonaI18n.t("Save"),multiline=false,allowEmpty=false,noteTitle=null,onSave}){
+function openKonaInput({title=KonaI18n.t("Write a note"),value='',placeholder='',saveLabel=KonaI18n.t("Save"),multiline=false,allowEmpty=false,noteTitle=null,noteTags=null,draftRestored=false,onDraft=null,onDiscardDraft=null,onClose=null,onSave}){
  const modal=document.getElementById('konaActionInputModal');let field=document.getElementById('konaActionInputField');
  if((field.tagName==='TEXTAREA')!==multiline){const replacement=document.createElement(multiline?'textarea':'input');replacement.id=field.id;replacement.className=field.className;if(multiline)replacement.rows=5;else replacement.type='text';field.replaceWith(replacement);field=replacement}field.maxLength=multiline?5000:200;field.required=!allowEmpty;
  const form=modal.querySelector('form'),closeButton=document.getElementById('konaInputClose'),cancel=document.getElementById('konaInputCancel');
@@ -3960,15 +4027,27 @@ function openKonaInput({title=KonaI18n.t("Write a note"),value='',placeholder=''
  document.getElementById('konaInputSubmit').textContent=saveLabel;
  field.value=value;field.placeholder=placeholder;field.setAttribute('aria-label',noteTitle===null?title:(KonaI18n.language==='ko'?'메모 내용':'Note body'));
  let titleField=modal.querySelector('#konaInputNoteTitle');if(noteTitle!==null){if(!titleField){titleField=document.createElement('input');titleField.id='konaInputNoteTitle';titleField.className='kona-input-field';titleField.type='text';titleField.maxLength=200;titleField.autocomplete='off';field.before(titleField)}titleField.placeholder=KonaI18n.language==='ko'?'제목 (선택)':'Title (optional)';titleField.setAttribute('aria-label',titleField.placeholder);titleField.value=noteTitle;titleField.hidden=false}else if(titleField){titleField.remove();titleField=null}
+ modal.querySelector('.notebook-tag-editor')?.remove();
+ const tagDraft={tags:Array.isArray(noteTags)?[...noteTags]:[]};
+ if(noteTags!==null){const picker=konaEventNoteTagEditor(tagDraft,()=>{persistDraft();return true});picker.classList.add('notebook-tag-editor');field.after(picker);}
  const opener=document.activeElement;let feedback=modal.querySelector('.kona-input-feedback');if(!feedback){feedback=document.createElement('p');feedback.className='kona-input-feedback';feedback.setAttribute('role','status');field.after(feedback)}feedback.textContent='';
+ modal.querySelector('.notebook-draft-actions')?.remove();
+ const ko=KonaI18n.language==='ko',word=(a,b)=>ko?a:b;
+ cancel.textContent=onDraft?word('닫기','Close'):KonaI18n.t("Cancel");
+ let draftStatus=null,discard=null;
+ if(onDraft){const actions=document.createElement('div');actions.className='notebook-draft-actions';draftStatus=document.createElement('span');draftStatus.setAttribute('role','status');draftStatus.setAttribute('aria-live','polite');draftStatus.textContent=draftRestored?word('초안을 불러왔어요.','Draft restored.'):word('자동으로 초안을 저장해요.','Draft saves automatically.');discard=document.createElement('button');discard.type='button';discard.className='notebook-draft-discard';discard.textContent=word('초안 버리기','Discard draft');actions.append(draftStatus,discard);form.querySelector('.kona-input-actions').before(actions)}
+ function persistDraft(){if(!onDraft)return true;let ok=false;try{ok=onDraft({title:titleField?.value||'',text:field.value,tags:[...tagDraft.tags]})!==false}catch{}if(draftStatus){draftStatus.textContent=ok?word('초안 자동 저장됨','Draft saved'):word('초안을 저장하지 못했어요. 내용을 복사하거나 다시 시도해 주세요.','Draft not saved. Copy your text or try again.');draftStatus.dataset.failed=String(!ok)}return ok}
+ if(onDraft){field.addEventListener('input',persistDraft);titleField?.addEventListener('input',persistDraft)}
  let done=false;
  const viewport=window.visualViewport;
  const reposition=()=>{if(done)return;const k=viewport?Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop):0;modal.style.paddingBottom='calc('+k+'px + env(safe-area-inset-bottom))'};
- const finish=()=>{if(done)return;done=true;modal.hidden=true;modal.style.paddingBottom='';viewport?.removeEventListener('resize',reposition);viewport?.removeEventListener('scroll',reposition);document.removeEventListener('keydown',escapeKey,true);if(opener?.isConnected)opener.focus({preventScroll:true})};
- const escapeKey=e=>{if(e.key==="Escape"){e.preventDefault();finish()}};
- closeButton.onclick=cancel.onclick=finish;
- modal.onclick=e=>{if(e.target===modal)finish()};
- form.onsubmit=e=>{e.preventDefault();const text=field.value.trim();if(!text&&!allowEmpty){feedback.textContent=multiline?KonaI18n.t("Write a note to continue."):KonaI18n.t("Enter a title to continue.");field.focus();return}try{if(typeof onSave==='function'&&onSave(text,titleField?.value.trim()||'')===false){feedback.textContent=KonaI18n.language==='ko'?'저장하지 못했어요. 입력 내용은 그대로 있어요. 다시 시도해 주세요.':'Not saved. Your text is still here; please retry.';return}finish()}catch(error){feedback.textContent=KonaI18n.language==='ko'?'저장하지 못했어요. 입력 내용은 그대로 있어요. 다시 시도해 주세요.':'Not saved. Your text is still here; please retry.'}};
+ const finish=()=>{if(done)return;done=true;modal.hidden=true;modal.style.paddingBottom='';viewport?.removeEventListener('resize',reposition);viewport?.removeEventListener('scroll',reposition);document.removeEventListener('keydown',escapeKey,true);field.removeEventListener('input',persistDraft);titleField?.removeEventListener('input',persistDraft);if(opener?.isConnected)opener.focus({preventScroll:true});onClose?.()};
+ const requestClose=()=>{if(persistDraft())finish()};
+ const escapeKey=e=>{if(e.key==="Escape"&&!document.querySelector('dialog[open]')){e.preventDefault();requestClose()}};
+ closeButton.onclick=cancel.onclick=requestClose;
+ modal.onclick=e=>{if(e.target===modal)requestClose()};
+ if(discard)discard.onclick=async()=>{if(!await onHaruConfirm(word('이 초안을 버릴까요? 저장된 메모는 바뀌지 않아요.','Discard this draft? The saved note will not change.')))return;if(!done&&onDiscardDraft?.()!==false)finish()};
+ form.onsubmit=e=>{e.preventDefault();const text=field.value.trim();if(!text&&!allowEmpty){feedback.textContent=multiline?KonaI18n.t("Write a note to continue."):KonaI18n.t("Enter a title to continue.");field.focus();return}try{if(typeof onSave==='function'&&onSave(text,titleField?.value.trim()||'',[...tagDraft.tags])===false){feedback.textContent=KonaI18n.language==='ko'?'저장하지 못했어요. 입력 내용은 그대로 있어요. 다시 시도해 주세요.':'Not saved. Your text is still here; please retry.';return}finish()}catch(error){feedback.textContent=KonaI18n.language==='ko'?'저장하지 못했어요. 입력 내용은 그대로 있어요. 다시 시도해 주세요.':'Not saved. Your text is still here; please retry.'}};
  document.addEventListener('keydown',escapeKey,true);
  viewport?.addEventListener('resize',reposition);viewport?.addEventListener('scroll',reposition);
  modal.hidden=false;reposition();field.focus({preventScroll:true});
@@ -4447,7 +4526,7 @@ function renderHome(){
  }
  for(const task of pending)tasks.append(captureTaskRow(task));
  if(completed.length){const done=node('details',null,'done-tasks');done.append(node('summary',KonaI18n.format("Done (⟪0⟫)",[completed.length],false),'micro'));for(const task of completed)done.append(captureTaskRow(task));tasks.append(done)}
- if(!due.length)tasks.append(node('p',(KonaI18n.language==='ko'?'등록된 할 일이 없어요.':'No tasks for this day.'),'capture-empty'));
+ if(!remaining.length)tasks.append(node('p',(KonaI18n.language==='ko'?'등록된 할 일이 없어요.':'No tasks for this day.'),'capture-empty'));
  home.append(tasks);
 
  const allEntries=(db.days[date]?.quickCaptureEntries||[]).filter(q=>q.notebook!==true),entries=allEntries.slice(-3).reverse();
