@@ -43,7 +43,7 @@ for(const width of [320,360,390,1024])for(const theme of ['light','dark']){
   const star=q.locator('.archive-records-star-button');
   if(await star.getAttribute('aria-pressed')!=='false')throw Error('Star filter should default off');
   if((await star.locator('.archive-star-name').textContent()).trim()!=='All'||(await star.locator('.archive-star-count').textContent()).trim()!=='3')throw Error('Default toggle should read All 3');
-  if((await star.locator('.archive-star-icon').count())!==0)throw Error('No star icon should appear in All mode');
+  if(await star.locator('.archive-star-icon').textContent()!=='☆')throw Error('All mode should show the outline star as a filter cue');
   if(await q.locator('.archive-record-anchor').count()!==2)throw Error('Anchor + anchor-only day not visible');
   if(await q.locator('.archive-record-anchor-label').count()!==0)throw Error('Daily highlight must not display an Anchor label');
   if((await q.locator('.archive-record-anchor').first().innerText()).trim()!=='A quiet moment with God')throw Error('Highlight should contain only its original text');

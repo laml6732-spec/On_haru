@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" style="--dock-h: 76px; --review-header-height: 50px;"><head><meta name="kona-release" content="tasksheetaligned2"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F9FAF7"><script src="./runtime/display-preferences.v1.js?rev=reviewappearancev1"></script>
+<!DOCTYPE html><html lang="en" style="--dock-h: 76px; --review-header-height: 50px;"><head><meta name="kona-release" content="mobilealignment1"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F9FAF7"><script src="./runtime/display-preferences.v1.js?rev=reviewappearancev1"></script>
 <style id="onharu-launch-edge-fix">
 /* True-alpha watercolor launch image; do not blend or mask its transparent edges. */
 #launchScreen{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;isolation:isolate;background:var(--onharu-launch-bg,#FDFDFB)!important;overflow:hidden}
@@ -49,7 +49,7 @@ html[data-onharu-daypart="night"]{--onharu-launch-bg:radial-gradient(ellipse at 
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&amp;family=Fredoka:wght@600&amp;family=Gaegu:wght@400;700&amp;family=Gowun+Batang:wght@400;700&amp;family=Manrope:wght@300&amp;family=Nunito:wght@400;600;700&amp;family=Pacifico&amp;display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-<link rel="stylesheet" href="./app.7cb1b71d4eb6.css?rev=routineseparatev1">
+<link rel="stylesheet" href="./app.7cb1b71d4eb6.css?rev=mobilealignment1">
 <style id="onharu-capture-sheep-visibility">
 /* Keep the original listening sheep artwork while giving it legibility at emoji size.
    This affects only its Capture tag. Selection remains a single green ring. */
@@ -697,17 +697,16 @@ body .app #page-records #archive-search-results .archive-record-schedule-title +
 </style>
 <link rel="stylesheet" href="./review-hierarchy.v1.css?rev=routineseparatev1">
 <link rel="stylesheet" href="./archive-records.v1.css?rev=checkinfeeling20261112c">
-<link rel="stylesheet" href="./typography-preview.v1.css?rev=routineseparatev1">
+<link rel="stylesheet" href="./typography-preview.v1.css?rev=mobilealignment1">
 <style id="task-form-compact">
 /* Shared visual rhythm for the task sheet; behavior remains in the existing controller. */
 #taskForm{--task-quiet:var(--sub,#4e6458);--task-tint:color-mix(in srgb,var(--hero-ink,#246c58) 14%,transparent);--task-action-width:132px}
 body #taskFormModal .sheet .top{border-bottom:0!important;padding-bottom:0!important}
 #taskFormModal #taskFormHeading{font-size:calc(16px * var(--kona-ui-scale,1));font-weight:700}
 body #taskFormModal #taskTitle{font-size:calc(17px * var(--kona-ui-scale,1))!important;font-weight:700!important;border-radius:12px}
-#taskForm :is(.task-form-flags,.task-repeat-line,.task-form-dates){display:flex;flex-wrap:wrap;align-items:center;column-gap:12px}
 #taskForm .task-form-flags{margin-top:2px}
 #taskForm :is(.task-form-flags,.task-form-dates)>.frow{border:0;min-height:44px;padding:2px 0;margin:0;gap:7px;justify-content:flex-start}
-#taskForm .task-form-flags>.frow{flex:1 1 130px;min-width:0;cursor:pointer}
+#taskForm .task-form-flags>.frow{min-width:0;cursor:pointer}
 #taskForm .task-form-flags>.frow>span{font-size:calc(13px * var(--kona-ui-scale,1));font-weight:600;color:var(--ink);line-height:1.3}
 #taskForm .task-form-flags>.frow[hidden],#taskForm .task-form-dates>.frow.hidden,#taskForm .task-repeat-control[hidden]{display:none!important}
 body #taskFormModal #taskImportant,body #taskFormModal #taskAlsoPrayer{
@@ -717,14 +716,11 @@ body #taskFormModal #taskImportant,body #taskFormModal #taskAlsoPrayer{
 body #taskFormModal #taskImportant::before{content:none!important}
 body #taskFormModal #taskImportant:checked{background:transparent!important;border:0!important}
 #taskForm .task-repeat-control{min-height:0;padding:2px 0;align-items:stretch;border:0}
-#taskForm .task-repeat-line{gap:0 9px}
 #taskForm .task-repeat-line>.flabel,#taskForm .task-form-dates .flabel{font-weight:600;color:var(--task-quiet)}
 #taskForm #taskRepeatChips{display:flex;flex-wrap:wrap;gap:2px;min-width:0}
 #taskForm #taskRepeatChips>.chip{position:relative;isolation:isolate;min-height:44px;padding:0 9px;margin:0;border:0!important;border-radius:8px;background:transparent!important;box-shadow:none!important;color:var(--task-quiet)}
 #taskForm #taskRepeatChips>.chip.active{color:var(--ink);font-weight:700}
 #taskForm #taskRepeatChips>.chip.active::before{content:"";position:absolute;z-index:-1;inset:6px 0;border-radius:8px;background:var(--task-tint)}
-#taskForm .task-form-dates>.frow{flex:1 1 130px;min-width:0;max-width:100%;flex-wrap:wrap}
-#taskForm .task-form-dates .pair{display:flex;flex-wrap:wrap;gap:4px;max-width:100%}
 body #taskFormModal #taskForm .task-form-dates :is(.pill-input,.chip){
   min-height:44px;max-width:100%;margin:0;padding:0 5px;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--ink)!important;font-weight:600
 }
@@ -734,24 +730,64 @@ body #taskFormModal #taskForm .task-form-dates :is(.pill-input,.chip){
 #taskForm #taskDelete{flex:0 0 auto;width:auto;min-width:52px;min-height:44px;margin:0;padding-inline:8px;font-size:calc(12px * var(--kona-ui-scale,1));border-color:transparent;background:transparent;box-shadow:none}
 #taskForm #taskDelete.hidden{display:none!important}
 
-/* Align the shared row guides without changing emphasis or touch targets. */
-#taskForm{--task-field-guide:calc(36px * var(--kona-ui-scale,1))}
-#taskForm :is(.task-form-flags,.task-form-dates){display:grid;grid-template-columns:minmax(0,max(56%,160px)) minmax(0,1fr);align-items:center}
-#taskForm .task-form-flags>.frow:only-child:not([hidden]){grid-column:1/-1}
-#taskForm .task-repeat-line{column-gap:0}
-#taskForm .task-repeat-line>.flabel,#taskForm .task-form-dates>.frow:first-child>.flabel{min-inline-size:var(--task-field-guide)}
-#taskForm .task-form-dates>.frow:first-child{column-gap:0}
-body #taskFormModal #taskForm .task-form-dates #taskSince{padding-inline-start:0}
-html[lang=ko] body #taskFormModal #taskForm .task-form-dates #taskSince{max-inline-size:calc(100% - var(--task-field-guide))!important}
-@media(min-width:350px){html[lang=en] #taskForm{--task-field-guide:calc(48px * var(--kona-ui-scale,1))}}
-#taskForm #taskDelete{text-align:start;padding-inline-start:0}
-
-/* Match visible text, not the outside bounds of the controls. */
-#taskForm{--task-split:minmax(0,max(56%,160px)) minmax(0,1fr);--task-value-inset:9px}
-#taskForm :is(.task-form-flags,.task-form-dates){grid-template-columns:var(--task-split)}
+/* Use the title's text inset for the rows below the input. */
+#taskForm{
+ --task-title-padding:14px;
+ --task-label-inset:calc(var(--task-title-padding) + 1px);
+ --task-field-guide:calc(36px * var(--kona-ui-scale,1));
+ --task-split:minmax(0,max(56%,160px)) minmax(0,1fr);
+ --task-value-inset:9px;
+}
+body #taskFormModal #taskTitle{padding-inline-start:var(--task-title-padding)!important}
+#taskForm :is(.task-form-flags,.task-repeat-control,.task-form-dates,#taskPrayerLinkOptions){
+ padding-inline-start:var(--task-label-inset);
+}
+#taskForm :is(.task-form-flags,.task-form-dates){
+ display:grid;grid-template-columns:var(--task-split);align-items:center;column-gap:12px;
+}
+#taskForm[data-task-type=routine] .task-prayer-toggle{grid-column:1/-1}
+#taskForm .task-repeat-line{
+ display:grid;grid-template-columns:var(--task-field-guide) minmax(0,1fr);align-items:center;
+}
+#taskForm .task-repeat-line>.flabel{align-self:start;line-height:44px}
+#taskForm .task-form-dates>.frow{
+ display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:0;min-width:0;
+}
+#taskForm .task-form-dates>.frow:first-child{grid-template-columns:var(--task-field-guide) minmax(0,1fr)}
+#taskForm .task-form-dates .pair{
+ display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:4px;
+ min-width:0;padding-inline-start:5px;
+}
+#taskForm #taskRoutineNameWrap{padding-inline-start:var(--task-label-inset)}
+body #taskFormModal #taskForm .task-form-dates :is(#taskSince,#taskUntil,#taskDue){
+ min-inline-size:0;inline-size:100%;max-inline-size:100%!important;
+}
 body #taskFormModal #taskForm .task-form-dates #taskSince{padding-inline-start:var(--task-value-inset)!important}
 #taskForm #taskSince::-webkit-datetime-edit{padding-inline-start:0}
 #taskForm #taskRepeatChips>.chip:first-child{padding-inline-start:var(--task-value-inset)}
+#taskForm[data-task-type=routine] .task-form-dates>.frow{
+ grid-template-columns:minmax(0,1fr);row-gap:1px;align-content:start;
+}
+body #taskFormModal #taskForm[data-task-type=routine] .task-form-dates .pill-input{
+ padding-inline-start:0!important;
+}
+html[lang=en] #taskForm{--task-field-guide:calc(48px * var(--kona-ui-scale,1))}
+@media(max-width:480px){
+ :root[data-ui-enlarged=true] #taskForm .task-form-flags{
+  grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+ }
+ :root[data-ui-enlarged=true] #taskForm .task-form-dates,
+ #taskForm:has(#taskDueWrap:not(.hidden) #taskDue:not(.hidden)) .task-form-dates{
+  grid-template-columns:minmax(0,1fr);
+ }
+}
+@media(max-width:350px){
+ #taskForm .task-form-flags{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+ #taskForm:not([data-task-type=routine]):has(#taskUntilWrap:not(.hidden)) .task-form-dates{
+  grid-template-columns:minmax(0,1fr);
+ }
+}
+#taskForm #taskDelete{text-align:start;padding-inline-start:0}
 @media(max-width:480px){
  #taskForm .task-form-actions{display:grid;grid-template-columns:var(--task-split);column-gap:12px}
  #taskForm #taskDelete{grid-column:1;justify-self:start}
@@ -1036,7 +1072,7 @@ body #taskFormModal #taskForm .task-form-dates #taskSince{padding-inline-start:v
 
 
 
-<link rel="stylesheet" href="./scripture-memory.v1.css?rev=scripturelicensed20261122b"><link rel="stylesheet" href="./prayer-linked.v1.css?rev=prayerdetailtimeline1"><link rel="stylesheet" href="./plan-manage-compact.v1.css?rev=reflection-ko-nav-clean20261115a"><link rel="stylesheet" href="./checkin-auto-midday.v1.css?rev=autoclassmidday20261115b"><link rel="stylesheet" href="./morning-prayer-anchor.v1.css?rev=integration126128v1"><link rel="stylesheet" href="./ios-keyboard.v1.css?rev=captureios20261122a"><script src="./runtime/morning-prayer-rotation.v1.js?rev=inkAssetsEye20261122b"></script><script src="./runtime/schedule-categories.v1.js?rev=schedulem5v1"></script><script src="./runtime/legacy-controllers.9a6fbb5e22cc.js?rev=backlayers1"></script><script src="./runtime/prayer-linked.v1.js?rev=prayerdetailtimeline1"></script><script src="./runtime/plan-manage-compact.v1.js?rev=reflection-ko-plan-only20261115b"></script><script src="./runtime/settings.58b48f87b05a.js?rev=backlayers1"></script><script src="./runtime/scripture-memory.v1.js?rev=backlayers1"></script><script src="./runtime/overlay-history.v1.js?rev=backlayers1"></script><script src="./runtime/ios-keyboard.v1.js?rev=captureios20261122a" defer></script>
+<link rel="stylesheet" href="./scripture-memory.v1.css?rev=scripturelicensed20261122b"><link rel="stylesheet" href="./prayer-linked.v1.css?rev=prayerdetailtimeline1"><link rel="stylesheet" href="./plan-manage-compact.v1.css?rev=reflection-ko-nav-clean20261115a"><link rel="stylesheet" href="./checkin-auto-midday.v1.css?rev=autoclassmidday20261115b"><link rel="stylesheet" href="./morning-prayer-anchor.v1.css?rev=integration126128v1"><link rel="stylesheet" href="./ios-keyboard.v1.css?rev=captureios20261122a"><script src="./runtime/morning-prayer-rotation.v1.js?rev=inkAssetsEye20261122b"></script><script src="./runtime/schedule-categories.v1.js?rev=schedulem5v1"></script><script src="./runtime/legacy-controllers.9a6fbb5e22cc.js?rev=mobilealignment1"></script><script src="./runtime/prayer-linked.v1.js?rev=prayerdetailtimeline1"></script><script src="./runtime/plan-manage-compact.v1.js?rev=reflection-ko-plan-only20261115b"></script><script src="./runtime/settings.58b48f87b05a.js?rev=backlayers1"></script><script src="./runtime/scripture-memory.v1.js?rev=backlayers1"></script><script src="./runtime/overlay-history.v1.js?rev=backlayers1"></script><script src="./runtime/ios-keyboard.v1.js?rev=captureios20261122a" defer></script>
 <!-- Cloudflare Web Analytics: On_HARU workers.dev -->
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"f9b29e261a624202a5e611671cd6e2b9"}'></script>
 <link rel="stylesheet" href="./dark-appearance.v1.css?rev=tutorialwrite20261124c">

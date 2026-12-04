@@ -331,8 +331,8 @@ body .app #page-records #new-reflect-page :is(.rv-seven-toolbar-left,.rv-seven-t
   align-items:center !important;
 }
 body .app #page-records #new-reflect-page .rv-seven-toolbar .rv-seven-arrow {
-  width:20px !important;
-  min-width:20px !important;
+  width:44px !important;
+  min-width:44px !important;
 }
 body .app #page-records #new-reflect-page .rv-seven-toolbar .rv-seven-range {
   min-width:58px !important;
