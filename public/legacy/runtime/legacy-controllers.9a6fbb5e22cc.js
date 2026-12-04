@@ -94,7 +94,7 @@ function konaOpenReviewEditor(d,id){
 
 /* Consistent, accessible On_HARU confirmation and short-text dialogs.
    Resolve only after a user's explicit button action or Escape. */
-function onHaruDialog(message, initialValue, needsInput){
+function onHaruDialog(message, initialValue, needsInput, confirmLabel){
  return new Promise(resolve=>{
   const isKo=KonaI18n.language==='ko';
   const dialog=document.createElement('dialog');
@@ -124,7 +124,7 @@ function onHaruDialog(message, initialValue, needsInput){
   cancel.textContent=isKo?'취소':'Cancel';
   const accept=document.createElement('button');
   accept.type='submit';accept.className='onharu-dialog-accept';
-  accept.textContent=needsInput?(isKo?'저장':'Save'):(isKo?'확인':'Confirm');
+  accept.textContent=needsInput?(isKo?'저장':'Save'):(confirmLabel||(isKo?'확인':'Confirm'));
   if(!needsInput&&/delete|discard|remove|replace|삭제|제거|버리|교체/i.test(String(message)))accept.classList.add('is-danger');
   actions.append(cancel,accept);
   form.append(...(input?[input]:[]),actions);
@@ -148,7 +148,7 @@ function onHaruDialog(message, initialValue, needsInput){
   if(input)input.select();
  });
 }
-function onHaruConfirm(message){return onHaruDialog(message,null,false)}
+function onHaruConfirm(message,confirmLabel){return onHaruDialog(message,null,false,confirmLabel)}
 function onHaruPrompt(message,value=''){return onHaruDialog(message,value,true)}
 
 function konaReviewHasCheckContent(c){return !!(c&&((c.note||'').trim()||moodOf(c)||['morningEnergy','morningHappiness','eveningEnergy','eveningHappiness','nightEnergy','nightHappiness'].some(k=>Number.isInteger(c[k])&&c[k]>=1&&c[k]<=5)))}
@@ -1448,7 +1448,7 @@ function openTaskDeleteOptions(task,from=date,fromEditor=false){
     render();toast(KonaI18n.t("Deleted"));
   };
   const remove=()=>apply(()=>{db.tasks=db.tasks.filter(t=>t.id!==id)});
-  const confirmRemove=async()=>{if(await onHaruConfirm(base.repeat==='none'?local('이 할 일을 삭제할까요?','Delete this task?'):local('지난 날짜를 포함해 반복 할 일을 모두 삭제할까요?','Delete this entire recurring task, including past dates?')))remove()};
+  const confirmRemove=async()=>{if(await onHaruConfirm(base.repeat==='none'?local('이 할 일을 삭제할까요?','Delete this task?'):local('지난 날짜를 포함해 반복 할 일을 모두 삭제할까요?','Delete this entire recurring task, including past dates?'),KonaI18n.t("Delete")))remove()};
   if(base.repeat==='none'){void confirmRemove();return}
   const choices=[];
   if(itemsDue(from).some(t=>t.id===id))choices.push({
@@ -3543,7 +3543,8 @@ function drawArchiveSearch(){
  const backButton=el('button','←','archive-records-search-back');backButton.type='button';backButton.setAttribute('aria-label',archiveMoodText('Close search','검색 닫기'));backButton.onclick=()=>{archiveSearchOpen=false;drawArchiveSearch()};
  const starButton=el('button',undefined,'archive-records-star-button'),starred=archiveMeaning==='saved';
  starButton.type='button';starButton.setAttribute('aria-pressed',String(starred));starButton.setAttribute('aria-label',starred?archiveMoodText('Show all records','전체 기록 보기'):archiveMoodText('Show starred records','별표한 기록 보기'));
- if(starred)starButton.append(el('span','★','archive-star-icon'));
+ const starIcon=el('span',starred?'★':'☆','archive-star-icon');
+ starIcon.setAttribute('aria-hidden','true');starButton.append(starIcon);
  starButton.append(el('span',starred?archiveMoodText('Starred','별표'):archiveMoodText('All','전체'),'archive-star-name'));
  starButton.append(el('span',cap(starred?starCount:baseMatches.length),'archive-star-count'));
  starButton.onclick=()=>{if(!reviewCanEdit())return;archiveMeaning=starred?'all':'saved';drawArchiveSearch()};

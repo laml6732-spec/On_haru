@@ -30,7 +30,11 @@ try{
    const editor=page.locator('#taskFormModal'),remove=page.locator('#taskDelete'),choices=page.locator('#choiceModal');
    const select=async(id,d='2026-12-02')=>{await page.evaluate(({id,d})=>{date=d;beginEditTask(db.tasks.find(t=>t.id==='qa-'+id))},{id,d});await editor.waitFor({state:'visible'});await remove.waitFor({state:'visible'})};
    const pick=async(ko,en)=>{await choices.getByRole('button',{name:cfg.lang==='ko'?ko:en,exact:false}).click()};
-   const confirm=async yes=>{await page.locator('dialog[open] '+(yes?'.onharu-dialog-accept':'.onharu-dialog-cancel')).click()};
+   const confirm=async yes=>{
+    const dialog=page.locator('dialog[open]');
+    assert.equal(await dialog.locator('.onharu-dialog-accept').textContent(),cfg.lang==='ko'?'삭제':'Delete');
+    await dialog.locator(yes?'.onharu-dialog-accept':'.onharu-dialog-cancel').click();
+   };
    const due=(id,d)=>page.evaluate(({id,d})=>itemsDue(d).some(t=>t.id==='qa-'+id),{id,d});
    const shot=async name=>{await page.screenshot({path:dir+'/'+cfg.width+'-'+cfg.theme+'-'+cfg.lang+'-'+name+'.png',animations:'disabled'})};
    await page.evaluate(()=>{clearTaskForm();openSheet('taskFormModal')});await editor.waitFor({state:'visible'});assert.equal(await remove.isVisible(),false);await page.evaluate(()=>closeSheet('taskFormModal'));
