@@ -99,6 +99,17 @@ try{
    const entry=feed.filter({hasText:'QA response grace and gratitude'});
    await entry.click();
    check(await library.locator('.prayer-detail-title').innerText()==='QA Family prayer','Tapping answer opens its original prayer');
+   check(await library.locator('.prayer-detail-status').isVisible(),'Detail has a visible prayer status');
+   check(await library.locator('.prayer-detail-timeline .prayer-record-row').count()===3,'Timeline preserves all prayer sessions and responses');
+   check(await library.locator('.prayer-detail-timeline .is-response .prayer-record-text').innerText()==='QA response grace and gratitude','Response text remains exact');
+   const detailLayout=await library.evaluate(el=>({overflow:el.scrollWidth>el.clientWidth+2,menu:el.querySelector('.prayer-detail-menu').getBoundingClientRect().width,back:el.querySelector('.prayer-back').getBoundingClientRect().height}));
+   check(!detailLayout.overflow&&detailLayout.menu>=43&&detailLayout.back>=43,'Detail header fits and has touch targets',detailLayout);
+   await page.screenshot({path:`${out}/${width}-${theme}-${lang}-detail.png`,animations:'disabled',caret:'hide'});
+   await library.locator('.prayer-detail-menu').click();
+   check(await page.locator('#choiceModal').isVisible(),'Management menu opens');
+   await page.locator('#choiceModal button').filter({hasText:lang==='ko'?'제목 수정':'Edit title'}).click();
+   check(await library.locator('.prayer-inline-edit input').isVisible(),'Title edit available from menu');
+   await library.locator('.prayer-inline-edit button').filter({hasText:lang==='ko'?'취소':'Cancel'}).click();
    await library.locator('.prayer-back').click();
    check(await feed.count()===4,'Returning from detail keeps filtered record list');
    await feed.filter({hasText:'QA personal note from morning prayer'}).click();
