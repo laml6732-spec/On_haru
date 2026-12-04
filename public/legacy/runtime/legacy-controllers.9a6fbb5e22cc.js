@@ -803,7 +803,7 @@ function renderPins(){
  priority.setAttribute('aria-label',label);
  if(write){
   const ko=KonaI18n.language==='ko',head=el('div','routine-section-head');
-  head.append(el('h2','routine-heading',label),btn('mini-btn routine-add',ko?'＋ 추가':'＋ Add',ko?'루틴 추가':'Add routine',openRoutineForm));
+  head.append(el('h2','routine-heading',label),btn('mini-btn routine-add',ko?'＋ 루틴 추가':'＋ Add routine',ko?'루틴 추가':'Add routine',openRoutineForm));
   priority.append(head);
   const routines=due.filter(isDailyRoutine);
   if(routines.length){priority.append(routineWeekHeader());routines.forEach(t=>priority.append(routineWeekRow(t)))}
@@ -4319,7 +4319,7 @@ sync();
    const header=schedule.querySelector('.sectionhead'),actions=header?.querySelector('.right');
    if(actions&&add&&full){
      if(add.parentElement!==actions)actions.prepend(add);
-     add.textContent=KonaI18n.t("＋ Add");
+     add.textContent=KonaI18n.t("＋ Add event");
      add.setAttribute('aria-label',KonaI18n.t("Add an event to the selected day",true));
      let more=byId('konaScheduleMore');
      if(!more){
@@ -4507,7 +4507,7 @@ function renderHome(){
  // Write and Plan use the same due-task query and row actions, not copied task data.
  const tasks=node('section',null,'capture-tasks');tasks.id='captureTasks';
  const taskHead=node('div',null,'capture-recent-head'),taskHeading=node('h2',KonaI18n.language==='ko'?'할 일':'Tasks');taskHeading.id='captureTasksHeading';tasks.setAttribute('aria-labelledby',taskHeading.id);
- const addTask=node('button',KonaI18n.language==='ko'?'＋ 추가':'＋ Add','mini-btn');addTask.type='button';addTask.setAttribute('aria-label',KonaI18n.t("Add task",true));addTask.onclick=()=>{clearTaskForm();openSheet('taskFormModal')};taskHead.append(taskHeading,addTask);tasks.append(taskHead);
+ const addTask=node('button',KonaI18n.t("＋ Add task"),'mini-btn');addTask.type='button';addTask.setAttribute('aria-label',KonaI18n.t("Add task",true));addTask.onclick=()=>{clearTaskForm();openSheet('taskFormModal')};taskHead.append(taskHeading,addTask);tasks.append(taskHead);
  const due=itemsDue(date);
  // The highlighted task already appears above the composer: no duplicate in Write tasks.
  const remaining=due.filter(t=>!isDailyRoutine(t));

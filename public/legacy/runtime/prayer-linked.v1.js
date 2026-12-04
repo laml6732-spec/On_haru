@@ -459,7 +459,7 @@
         fold.setAttribute('aria-controls','todayTaskCard');
       }
       const actions=node('div','task-overview-actions');
-      const add=action(local('＋ 추가','＋ Add'),'task-overview-action',()=>{
+      const add=action(local('＋ 할 일 추가','＋ Add task'),'task-overview-action task-overview-add',()=>{
         clearTaskForm();openSheet('taskFormModal');
       });
       add.setAttribute('aria-label',local('할 일 추가','Add task'));

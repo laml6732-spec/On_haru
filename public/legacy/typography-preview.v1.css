@@ -559,11 +559,14 @@ body .app #page-capture #konaPriorityTask {
  border:0!important; border-radius:0!important;
  background:transparent!important; box-shadow:none!important;
 }
-body .app #page-capture #konaPriorityTask .routine-heading {
- margin:0; padding-inline:4px;
- font-family:inherit; font-size:calc(12px * var(--kona-ui-scale, 1));
- font-weight:600; line-height:1.4; text-align:start;
- color:var(--kona-muted, inherit);
+body .app #page-capture :is(#konaPriorityTask .routine-heading,.capture-recent-head h2) {
+ margin:0!important;
+ padding:0!important;
+ color:var(--ink)!important;
+ font-size:calc(14px * var(--kona-ui-scale,1))!important;
+ font-weight:600!important;
+ line-height:1.4!important;
+ text-align:start;
 }
 body .app #page-capture #konaPriorityTask .pinned-item {
  min-height:34px!important;
@@ -588,7 +591,6 @@ body .app #page-capture :is(#konaPriorityTask,.capture-tasks .capture-task-row) 
    Preserve the existing task model and all Plan/Review layouts. */
  #taskForm :is(#taskRoutineNameWrap,.task-important-control,.frow)[hidden]{display:none!important}
 body .app #page-capture #konaPriorityTask .routine-section-head{display:flex;align-items:center;justify-content:space-between;min-height:30px;gap:8px}
-body .app #page-capture #konaPriorityTask .routine-add{min-height:30px;padding:3px 8px}
 body .app #page-capture #konaPriorityTask .routine-empty{margin:2px 0 4px;color:var(--sub);font-size:calc(12px * var(--kona-ui-scale,1))}
 body .app #page-capture #konaPriorityTask{
  padding:0!important;margin:0 0 8px!important;overflow:visible!important;
@@ -600,7 +602,6 @@ body .app #page-capture #konaPriorityTask :is(.routine-week-header,.routine-week
  padding:0!important;margin:0!important;min-width:0!important;
 }
 body .app #page-capture #konaPriorityTask .routine-week-header{min-height:22px}
-body .app #page-capture #konaPriorityTask .routine-heading{padding:0!important;font-weight:600!important}
 body .app #page-capture #konaPriorityTask .routine-week-day{
  text-align:center;font-size:calc(10px * var(--kona-ui-scale,1));color:var(--sub);line-height:1.4;
 }
@@ -637,10 +638,63 @@ body .app #page-capture #konaPriorityTask :is(.routine-day-cell,.routine-prayer-
 body .app #page-capture .capture-tasks{
  padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;
 }
-body .app #page-capture .capture-tasks .capture-recent-head{padding:0!important;min-height:30px!important}
+body .app #page-capture .capture-recent-head{padding:0!important;margin:0 0 3px!important}
+body .app #page-capture #konaPriorityTask .routine-section-head{margin-bottom:3px}
+body .app #page-capture .capture-tasks .capture-recent-head{min-height:44px!important;padding:0!important}
 body .app #page-capture .capture-tasks .capture-task-row{min-height:44px!important;gap:2px!important}
 body .app #page-capture .capture-tasks .capture-task-row .task-title{min-height:44px!important;padding-block:3px!important}
 body .app #page-capture .capture-tasks .capture-task-row .task-check{min-height:44px!important;height:44px!important}
 body .app #page-capture .capture-tasks .capture-task-row .capture-prayer-action{min-height:44px!important}
 body .app #page-capture .capture-tasks .done-tasks{margin-top:3px!important;padding-top:2px!important}
 body .app #page-capture .capture-tasks .capture-empty{margin:2px 0 4px!important}
+
+/* Inline section actions in Write and Plan share typography and tap targets. */
+body .app :is(
+ #page-capture #konaPriorityTask .routine-add,
+ #page-capture .capture-tasks .capture-recent-head .mini-btn,
+ #page-today.kona-plan-schedule-first #quickAddEvent,
+ #page-today #pinRow .task-overview-add
+) {
+ box-sizing:border-box;
+ display:inline-flex!important;
+ align-items:center;
+ justify-content:center;
+ flex:0 0 auto;
+ min-height:44px!important;
+ min-width:44px!important;
+ height:auto!important;
+ padding:0 8px!important;
+ border:0!important;
+ border-radius:7px!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ color:var(--ink)!important;
+ font:650 calc(12px * var(--kona-ui-scale,1))/1.3 var(--font-ui)!important;
+ white-space:nowrap;
+}
+body .app :is(
+ #page-capture #konaPriorityTask .routine-add,
+ #page-capture .capture-tasks .capture-recent-head .mini-btn,
+ #page-today.kona-plan-schedule-first #quickAddEvent,
+ #page-today #pinRow .task-overview-add
+):focus-visible {
+ outline:2px solid var(--hero-ink);
+ outline-offset:-2px;
+}
+
+/* Plan controls can wrap below their titles when large English text needs space. */
+@media (max-width:360px) {
+ html[lang="en"][data-ui-enlarged="true"] body #dock .tabs button {
+  font-size:min(12.5px,calc(11px * var(--kona-ui-scale,1)))!important;
+ }
+ html[lang="en"][data-ui-enlarged="true"] body .app #page-today.kona-plan-schedule-first :is(.tl-card > .sectionhead,#pinRow .tasks-overview) {
+  flex-wrap:wrap!important;
+  row-gap:0!important;
+ }
+ html[lang="en"][data-ui-enlarged="true"] body .app #page-today.kona-plan-schedule-first :is(.tl-card > .sectionhead > h2,#pinRow .tasks-overview > .task-fold) {
+  flex:1 0 max-content!important;
+ }
+ html[lang="en"][data-ui-enlarged="true"] body .app #page-today.kona-plan-schedule-first :is(.tl-card > .sectionhead > .right,#pinRow .task-overview-actions) {
+  margin-inline-start:auto!important;
+ }
+}
