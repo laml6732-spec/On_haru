@@ -29,6 +29,15 @@
     return true;
   };
   let filter='all',search='',selectedId='',addOpen=false;
+  let detailView='preview',detailObserver;
+  const libraryTitle=$('focusLibraryTitle');
+  const librarySheet=libraryTitle.closest('[role="dialog"]');
+  const detailBack=action('', 'prayer-back',()=>{
+    selectedId='';renderPrayerBox();
+    modal.querySelector('.prayer-search')?.focus({preventScroll:true});
+  });
+  detailBack.hidden=true;
+  libraryTitle.before(detailBack);
   // Display-only preferences. Persisted prayer requests, responses and timer notes stay untouched.
   const recordTypes={response:true,memo:true};
   const saveLabel=()=>local('저장','Save');
@@ -350,22 +359,24 @@
         }
       }));
     del.append(delBtns);
-    actions.append(action(local('삭제','Delete'),'mini-btn prayer-delete-link',()=>{del.hidden=!del.hidden}));
+    const more=node('details','prayer-detail-more');
+    const deleteLink=action(local('삭제','Delete'),'mini-btn prayer-delete-link',()=>{
+      more.open=false;del.hidden=false;delBtns.firstElementChild.focus();
+    });
+    more.append(node('summary','',local('더 보기','More')),deleteLink);
+    actions.classList.add('prayer-detail-footer');
+    actions.append(more);
     root.append(actions,editor,del);
   }
   function renderDetail(root,p){
-    const back=action('‹ '+local('기도제목','Prayer requests'),'prayer-back',()=>{
-      selectedId='';renderPrayerBox();
-    });
     const title=node('h3','prayer-detail-title',prayerTitle(p));
-    const meta=node('p','prayer-detail-meta',
-      local('시작 ','Started ')+when(p.since)+ ' · '+
-      (p.answered?local('마무리됨','Closed'):local('기도 중','Praying')));
-    root.append(back,title,meta);
-    const summary=node('div','prayer-detail-summary',
-      (p.lastPrayed?local('마지막 기도 ','Last prayed ')+when(p.lastPrayed)+' · ':'')+
-      (p.count||0)+local('회 기도',' prayers'));
-    root.append(summary);
+    title.id='prayerDetailHeading';
+    const summary=node('p','prayer-detail-meta');
+    const status=node('span','prayer-detail-status',
+      p.answered?local('마무리됨','Closed'):local('기도 중','Praying'));
+    const count=p.count||0;
+    summary.append(status,node('span','',local(count+'회 기도',count===1?'1 prayer':count+' prayers')));
+    root.append(title,summary);
     // Preserve the existing shortcut from Capture-created prayer requests.
     if(p.sourceNote)root.append(action(local('원본 메모 보기 ↗','View source note ↗'),
       'prayer-add-response',()=>konaOpenSourceNote(p.sourceNote)));
@@ -406,15 +417,35 @@
     }
     const history=Object.entries(db.days).flatMap(([d,v])=>
       (v.sessions||[]).filter(s=>s.kind==='prayer'&&s.prayerId===p.id).map(s=>({
-        date:d,text:s.note||'',id:s.id
-      }))).sort((a,b)=>b.date.localeCompare(a.date));
-    root.append(heading(local('기도와 응답 기록','Prayer and response history')));
-    const add=action('＋ '+local('응답·감사 기록','Add response / gratitude'),'prayer-add-response',()=>{
+        date:d,time:s.start||'',text:s.note||'',type:'prayer'
+      })));
+    if(p.lastPrayed&&!history.some(item=>item.date===p.lastPrayed)){
+      history.push({date:p.lastPrayed,type:'prayer'});
+    }
+    const records=[...history,...responseEntries(p).map(item=>({...item,type:'response'}))];
+    const timeline=node('ol','prayer-detail-timeline');
+    const toolbar=node('div','prayer-detail-toolbar');
+    toolbar.append(node('h4','',local('기도와 응답 기록','Prayer & responses')));
+    const controls=node('div','prayer-detail-controls');
+    const view=node('select','prayer-detail-view');
+    view.setAttribute('aria-label',local('기록 본문 보기 방식','Record text display'));
+    view.add(new Option(local('3줄','3 lines'),'preview'));
+    view.add(new Option(local('전체','Full'),'all'));
+    view.value=detailView;
+    const choice=node('span','prayer-detail-choice');
+    choice.append(view);
+    const field=node('label','prayer-detail-view-label',local('본문 표시','Text'));
+    field.append(choice);
+    if(records.some(record=>record.text))controls.append(field);
+    const add=action(local('＋ 응답·감사','＋ Response'),'prayer-add-response',()=>{
       responseForm.hidden=!responseForm.hidden;
+      add.setAttribute('aria-expanded',String(!responseForm.hidden));
       if(!responseForm.hidden)responseText.focus();
     });
-    root.append(add);
-    const responseForm=node('form','prayer-response-form');responseForm.hidden=true;
+    add.setAttribute('aria-expanded','false');
+    add.setAttribute('aria-controls','prayerDetailResponseForm');
+    controls.append(add);toolbar.append(controls);root.append(toolbar);
+    const responseForm=node('form','prayer-response-form');responseForm.id='prayerDetailResponseForm';responseForm.hidden=true;
     const responseText=node('textarea','field');responseText.maxLength=3000;responseText.rows=3;
     responseText.placeholder=local('이 기도제목을 두고 기도한 뒤, 감사하거나 응답으로 느낀 일을 적어보세요.','What happened as you prayed for this request? Write down a response or something you’re grateful for.');
     responseText.setAttribute('aria-label',local('응답·감사 기록','Response or gratitude note'));
@@ -430,17 +461,60 @@
       }
     });
     root.append(responseForm);
-    const entries=[...responseEntries(p).map(x=>({...x,type:'response'})),
-      ...history.map(x=>({...x,type:'prayer'}))]
-      .sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-    if(!entries.length)root.append(node('p','prayer-empty',local('아직 기록이 없어요.','No records yet.')));
-    else entries.forEach(x=>{
-      const entry=node('div','prayer-record-row');
-      entry.append(node('span','prayer-record-date',when(x.date)+' · '+
-        (x.type==='response'?local('응답·감사','Response / gratitude'):local('기도','Prayer'))));
-      if(x.text)entry.append(node('p','prayer-record-text',x.text));
-      root.append(entry);
+    const entries=p.since?[{date:p.since,type:'start'},...records]:records;
+    entries.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||
+      (a.type==='start'?-1:b.type==='start'?1:(a.time||'').localeCompare(b.time||'')));
+    const labels={
+      start:local('기도 시작','Prayer started'),
+      prayer:local('기도','Prayer'),
+      response:local('응답·감사','Response')
+    };
+    const previews=[];
+    entries.forEach((item,index)=>{
+      const entry=node('li','prayer-record-row is-'+item.type);
+      const heading=node('div','prayer-record-date');
+      const dayLabel=node(item.date?'time':'span','',item.date?when(item.date):local('날짜 없음','Undated'));
+      if(item.date)dayLabel.dateTime=item.date;
+      heading.append(dayLabel,node('span','prayer-record-kind',labels[item.type]));
+      entry.append(heading);
+      if(item.text){
+        const body=node('p','prayer-record-text',item.text);
+        body.id='prayerDetailRecord-'+index;
+        const toggle=action('', 'prayer-record-expand',()=>{
+          entry.classList.toggle('is-expanded');
+          update();
+        });
+        toggle.setAttribute('aria-controls',body.id);
+        toggle.hidden=true;
+        heading.append(toggle);entry.append(body);
+        const update=()=>{
+          const preview=detailView==='preview';
+          const expanded=entry.classList.contains('is-expanded');
+          entry.classList.toggle('is-clamped',preview&&!expanded);
+          // Keep the collapse control visible while this particular record is open.
+          const overflow=preview&&(expanded||body.scrollHeight>body.clientHeight+1);
+          toggle.hidden=!overflow;
+          toggle.textContent=expanded?local('접기','Collapse'):local('더 읽기','Read more');
+          toggle.setAttribute('aria-expanded',String(expanded));
+        };
+        previews.push({body,entry,update});
+      }
+      timeline.append(entry);
     });
+    if(entries.length)root.append(timeline);
+    if(!records.length)root.append(node('p','prayer-empty',
+      local('이 제목으로 남긴 기도 기록이 아직 없어요.','No records for this prayer request yet.')));
+    if(previews.length){
+      const sync=()=>previews.forEach(({update})=>update());
+      view.onchange=()=>{
+        detailView=view.value;
+        previews.forEach(({entry})=>entry.classList.remove('is-expanded'));
+        sync();
+      };
+      detailObserver=new ResizeObserver(sync);
+      previews.forEach(({body})=>detailObserver.observe(body));
+      sync();
+    }
     detailButtons(p,root);
   }
   // The existing task management view is reachable even when today's task list is collapsed.
@@ -477,13 +551,23 @@
     if(card.hidden)return;
     const act=activePrayers().length;
     $('prayerCount').textContent='('+act+')';
-    $('focusLibraryTitle').textContent=local('기도제목','Prayer requests')+' ('+db.prayers.length+')';
+    const wasDetail=!detailBack.hidden,focusInLibrary=modal.contains(document.activeElement);
+    detailObserver?.disconnect();
+    detailObserver=undefined;
+    libraryTitle.textContent=local('기도제목','Prayer requests')+' ('+db.prayers.length+')';
     root.replaceChildren();
     const p=db.prayers.find(x=>x.id===selectedId);
+    modal.classList.toggle('is-prayer-detail',Boolean(p));
+    libraryTitle.hidden=Boolean(p);
+    detailBack.hidden=!p;
+    detailBack.textContent=local('‹ 기도제목','‹ Prayer requests');
+    librarySheet.setAttribute('aria-labelledby',p?'prayerDetailHeading':libraryTitle.id);
     const add=$('togglePrayerAdd');
     add.hidden=Boolean(p)||filter==='records';
-    if(p)renderDetail(root,p);
-    else renderList(root);
+    if(p){
+      renderDetail(root,p);
+      if(!wasDetail&&focusInLibrary)detailBack.focus({preventScroll:true});
+    }else renderList(root);
     add.onclick=()=>{
       addOpen=!addOpen;renderPrayerBox();
     };
@@ -493,7 +577,12 @@
   };
   const oldOpenFocusLibrary=openFocusLibrary;
   openFocusLibrary=function(){
-    selectedId='';addOpen=false;filter='all';search='';
+    selectedId='';addOpen=false;filter='all';search='';detailView='preview';
+    detailObserver?.disconnect();
+    modal.classList.remove('is-prayer-detail');
+    detailBack.hidden=true;
+    libraryTitle.hidden=false;
+    librarySheet.setAttribute('aria-labelledby',libraryTitle.id);
     oldOpenFocusLibrary.apply(this,arguments);
     const kind=sess.started?sess.kind:sessKind;
     const globalHistory=modal.querySelector('.focus-history');

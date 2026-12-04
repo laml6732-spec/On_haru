@@ -36,7 +36,7 @@ body #page-today #todayTaskCard>.sectionhead{display:none!important}
 :root[data-appearance=dark] #focusLibraryModal .prayer-add-task-option{color:#E0E9E1}
 #focusLibraryModal .prayer-back{height:44px;min-height:44px;padding:0;border:0;background:transparent;color:var(--p3-sub,var(--sub));font:650 calc(12px * var(--kona-ui-scale,1))/1.3 var(--font-ui)}
 #focusLibraryModal .prayer-detail-title{margin:4px 0 4px;font:700 calc(16px * var(--kona-ui-scale,1))/1.35 var(--font-ui);overflow-wrap:break-word;word-break:keep-all}
-#focusLibraryModal .prayer-detail-meta,#focusLibraryModal .prayer-detail-summary{margin:0 0 7px;color:var(--sub);font-size:calc(12px * var(--kona-ui-scale,1));line-height:1.45}
+#focusLibraryModal .prayer-detail-meta{margin:0 0 7px;color:var(--sub);font-size:calc(12px * var(--kona-ui-scale,1));line-height:1.45}
 #focusLibraryModal .prayer-list-caption{margin:14px 0 3px;padding:8px 0 3px;border-top:1px solid var(--line);font:700 calc(12px * var(--kona-ui-scale,1))/1.35 var(--font-ui);color:var(--p3-ink,var(--ink))}
 #focusLibraryModal .prayer-go-task{display:flex;align-items:center;min-height:44px;padding:0 2px;border:0;background:transparent;color:var(--hero-ink);text-align:left;font:650 calc(13px * var(--kona-ui-scale,1))/1.35 var(--font-ui)}
 #focusLibraryModal .prayer-add-response{display:block;padding:8px 0;min-height:44px;border:0;background:transparent;text-align:left;color:var(--hero-ink);font:650 calc(13px * var(--kona-ui-scale,1))/1.35 var(--font-ui)}
@@ -210,4 +210,221 @@ body #page-today #todayTaskCard>.sectionhead{display:none!important}
 }
 :root[data-appearance=dark] #focusLibraryModal .prayer-record-feed-text{
   color:#C1D5C6;
+}
+
+/* Prayer request detail only. The library list and the records feed use their own styles. */
+#focusLibraryModal.is-prayer-detail{
+ --prayer-detail-accent:#19583f;
+ --prayer-detail-chip:#e8f0e8;
+ --prayer-detail-rail:#b8c9be;
+}
+:root[data-appearance=dark] #focusLibraryModal.is-prayer-detail{
+ --prayer-detail-accent:#b8dbc7;
+ --prayer-detail-chip:#2d4a3e;
+ --prayer-detail-rail:#547467;
+}
+#focusLibraryModal :is(.prayer-back,.prayer-record-expand)[hidden],
+#focusLibraryModal.is-prayer-detail #focusLibraryTitle[hidden]{display:none!important}
+body #focusLibraryModal.is-prayer-detail .sheet{padding-inline:20px!important}
+body #focusLibraryModal.is-prayer-detail .top{
+ justify-content:space-between;
+ margin-bottom:12px;
+ padding-bottom:1px;
+ border-bottom:1px solid var(--line);
+}
+#focusLibraryModal.is-prayer-detail .prayer-detail-title{
+ margin:0 0 8px;
+ font-size:calc(22px * var(--kona-ui-scale,1));
+}
+#focusLibraryModal .prayer-detail-meta{
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:8px;
+ margin:0 0 12px;
+}
+#focusLibraryModal .prayer-detail-status,
+#focusLibraryModal .is-response .prayer-record-kind{
+ background:var(--prayer-detail-chip);
+ color:var(--prayer-detail-accent);
+ padding:2px 6px;
+ border-radius:5px;
+}
+#focusLibraryModal .prayer-detail-toolbar{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:0 6px;
+ border-top:1px solid var(--line);
+}
+#focusLibraryModal .prayer-detail-toolbar h4{
+ margin:0;
+ color:var(--ink);
+ font:650 calc(13px * var(--kona-ui-scale,1))/1.35 var(--font-ui);
+}
+#focusLibraryModal .prayer-detail-controls,
+#focusLibraryModal .prayer-detail-view-label,
+#focusLibraryModal .prayer-detail-choice{
+ display:inline-flex;
+ align-items:center;
+}
+#focusLibraryModal .prayer-detail-controls{
+ margin-inline-start:auto;
+ flex-wrap:wrap;
+ justify-content:flex-end;
+ gap:0 7px;
+}
+#focusLibraryModal .prayer-detail-view-label{
+ gap:4px;
+ white-space:nowrap;
+ color:var(--sub);
+ font:400 calc(11px * var(--kona-ui-scale,1))/1.3 var(--font-ui);
+}
+#focusLibraryModal .prayer-detail-choice{position:relative}
+#focusLibraryModal .prayer-detail-choice::after{
+ content:"";
+ position:absolute;
+ inset-inline-end:6px;
+ top:19px;
+ width:5px;
+ height:5px;
+ border-right:1px solid currentColor;
+ border-bottom:1px solid currentColor;
+ transform:rotate(45deg);
+ pointer-events:none;
+}
+#focusLibraryModal .prayer-detail-view{
+ appearance:none;
+ min-width:44px;
+ min-height:44px;
+ padding:0 15px 0 4px;
+ border:0;
+ border-radius:5px;
+ background:transparent;
+ color:inherit;
+ font:inherit;
+}
+#focusLibraryModal .prayer-detail-toolbar .prayer-add-response{
+ white-space:nowrap;
+ color:var(--prayer-detail-accent);
+ font-size:calc(11.5px * var(--kona-ui-scale,1));
+}
+#focusLibraryModal .prayer-detail-timeline{
+ margin:1px 0 0;
+ padding:0;
+ list-style:none;
+}
+#focusLibraryModal .prayer-record-row{
+ --marker-y:10px;
+ position:relative;
+ padding:0 0 13px 20px;
+ border:0;
+}
+#focusLibraryModal .prayer-record-row:has(.prayer-record-expand:not([hidden])){--marker-y:22px}
+#focusLibraryModal .prayer-record-row:not(:last-child)::before{
+ content:"";
+ position:absolute;
+ inset-inline-start:5px;
+ top:var(--marker-y);
+ bottom:-10px;
+ width:1px;
+ background:var(--prayer-detail-rail);
+}
+#focusLibraryModal .prayer-record-row:has(+ .prayer-record-row .prayer-record-expand:not([hidden]))::before{bottom:-22px}
+#focusLibraryModal .prayer-record-row::after{
+ content:"";
+ position:absolute;
+ inset-inline-start:2px;
+ top:calc(var(--marker-y) - 4px);
+ width:7px;
+ height:7px;
+ box-sizing:border-box;
+ border:1px solid var(--prayer-detail-accent);
+ border-radius:50%;
+ background:var(--surface);
+}
+#focusLibraryModal .prayer-record-row.is-start::after{background:var(--prayer-detail-chip)}
+#focusLibraryModal .prayer-record-row.is-response::after{
+ inset-inline-start:0;
+ top:calc(var(--marker-y) - 6px);
+ width:11px;
+ height:11px;
+ border:2px solid var(--surface);
+ background:var(--prayer-detail-accent);
+ box-shadow:0 0 0 1px var(--hero-ink,var(--ink));
+}
+#focusLibraryModal .prayer-record-date{
+ display:flex;
+ align-items:center;
+ gap:7px;
+ min-height:20px;
+ font-size:calc(11px * var(--kona-ui-scale,1));
+}
+#focusLibraryModal .prayer-record-date time{color:var(--ink);font-weight:650}
+#focusLibraryModal .prayer-record-expand,
+#focusLibraryModal .prayer-detail-more summary{
+ min-width:44px;
+ min-height:44px;
+ padding:0;
+ border:0;
+ background:transparent;
+ color:var(--prayer-detail-accent);
+ font:550 calc(12px * var(--kona-ui-scale,1))/1.3 var(--font-ui);
+ cursor:pointer;
+}
+#focusLibraryModal .prayer-record-expand{margin-inline-start:auto}
+#focusLibraryModal .prayer-record-text{
+ margin:4px 0 0;
+ font-size:calc(14px * var(--kona-ui-scale,1));
+ line-height:1.58;
+ word-break:keep-all;
+}
+#focusLibraryModal .is-clamped .prayer-record-text{
+ display:-webkit-box;
+ -webkit-box-orient:vertical;
+ -webkit-line-clamp:3;
+ overflow:hidden;
+}
+#focusLibraryModal .prayer-detail-footer{
+ gap:3px 12px;
+ padding:5px 0 0;
+ border-top:1px solid var(--line);
+}
+#focusLibraryModal .prayer-detail-footer .mini-btn{
+ padding-inline:0!important;
+ border:0;
+ background:transparent;
+ box-shadow:none;
+ color:var(--sub);
+}
+#focusLibraryModal .prayer-detail-more{
+ position:relative;
+ margin-inline-start:auto;
+}
+#focusLibraryModal .prayer-detail-more summary{
+ display:flex;
+ align-items:center;
+ justify-content:flex-end;
+ list-style:none;
+ color:var(--sub);
+}
+#focusLibraryModal .prayer-detail-more summary::-webkit-details-marker{display:none}
+#focusLibraryModal .prayer-detail-more .prayer-delete-link{
+ position:absolute;
+ z-index:1;
+ inset-inline-end:0;
+ bottom:100%;
+ min-width:72px;
+ padding-inline:8px!important;
+ border:1px solid var(--line);
+ background:var(--surface);
+ white-space:nowrap;
+}
+#focusLibraryModal :is(.prayer-record-expand,.prayer-detail-view,.prayer-detail-more summary):focus-visible{
+ outline:2px solid var(--prayer-detail-accent);
+ outline-offset:-2px;
+}
+:root[data-appearance=dark] #focusLibraryModal :is(.prayer-detail-status,.is-response .prayer-record-kind){
+ color:#e8f0e9;
 }
