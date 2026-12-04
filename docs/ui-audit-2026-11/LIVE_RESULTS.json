@@ -1,10 +1,10 @@
 {
-  "runId": "47255529186",
-  "sourceCommit": "99499ad285986b928f2965f576eba64f851d5f7e",
+  "runId": "47309276879",
+  "sourceCommit": "931f3ece81c53b80761bfc8cbffd05bc95f3da14",
   "url": "https://on-haru.laml6732.workers.dev/",
   "static": {
     "url": "https://on-haru.laml6732.workers.dev/",
-    "release": "routineseparatev1",
+    "release": "prayerdetailtimeline1",
     "verifier": "hash-content-v2",
     "cases": [
       {
@@ -12,23 +12,23 @@
         "ok": false,
         "status": 200,
         "finalURL": "https://on-haru.laml6732.workers.dev/",
-        "expectedSha256": "d1987670eefcbef07f60f557155b6ab821a1557f2302464343db6d30ed5b208b",
-        "sourceSha256": "d1987670eefcbef07f60f557155b6ab821a1557f2302464343db6d30ed5b208b",
-        "actualSha256": "a208c70387afa6db229a276be39761676266060c641c6d664b00692f004a3248",
+        "expectedSha256": "7b7c9810ecee313fd1ec9cc9cfc69ed3a752c219c8a006ab6c9142d57d7208ae",
+        "sourceSha256": "7b7c9810ecee313fd1ec9cc9cfc69ed3a752c219c8a006ab6c9142d57d7208ae",
+        "actualSha256": "d9fc97ad99a206751b13c2731d2ff4700f2c9dba64a052f7957cf9eee90e28c3",
         "hashMatch": false,
         "sourceHashMatch": false,
         "contentVariant": "source",
         "urlMatch": true,
         "bodyReleaseMatch": false,
-        "workerRelease": "notebookdraftv2",
+        "workerRelease": "routineseparatev1",
         "releaseHeaderPresent": true,
         "releaseEvidence": "sha256 of exact source or versioned production startup rewrite + same-origin path + HTML/SW embedded release; header optional but checked when present"
       },
       {
         "path": "app.7cb1b71d4eb6.css",
-        "ok": false,
+        "ok": true,
         "status": 200,
-        "finalURL": "https://on-haru.laml6732.workers.dev/app.7cb1b71d4eb6.css?rev=routineseparatev1",
+        "finalURL": "https://on-haru.laml6732.workers.dev/app.7cb1b71d4eb6.css?rev=prayerdetailtimeline1",
         "expectedSha256": "a9a01982a37344764d629c81f473cd2d074bd2855fbbf56d74850cffba0909f3",
         "sourceSha256": "a9a01982a37344764d629c81f473cd2d074bd2855fbbf56d74850cffba0909f3",
         "actualSha256": "a9a01982a37344764d629c81f473cd2d074bd2855fbbf56d74850cffba0909f3",
@@ -37,32 +37,32 @@
         "contentVariant": "source",
         "urlMatch": true,
         "bodyReleaseMatch": true,
-        "workerRelease": "notebookdraftv2",
+        "workerRelease": "prayerdetailtimeline1",
         "releaseHeaderPresent": true,
         "releaseEvidence": "sha256 of exact source or versioned production startup rewrite + same-origin path + HTML/SW embedded release; header optional but checked when present"
       },
       {
         "path": "runtime/legacy-controllers.9a6fbb5e22cc.js",
-        "ok": false,
+        "ok": true,
         "status": 200,
-        "finalURL": "https://on-haru.laml6732.workers.dev/runtime/legacy-controllers.9a6fbb5e22cc.js?rev=routineseparatev1",
+        "finalURL": "https://on-haru.laml6732.workers.dev/runtime/legacy-controllers.9a6fbb5e22cc.js?rev=prayerdetailtimeline1",
         "expectedSha256": "dace14df2a45cc85001619cc78227c121775d76a4eabee73baf5047ef17189cf",
         "sourceSha256": "dace14df2a45cc85001619cc78227c121775d76a4eabee73baf5047ef17189cf",
-        "actualSha256": "b4fd46926c81c7a0ca512ba9ba12683fa5ed1c6fdeb4701d7ac2972ff4d05a31",
-        "hashMatch": false,
-        "sourceHashMatch": false,
+        "actualSha256": "dace14df2a45cc85001619cc78227c121775d76a4eabee73baf5047ef17189cf",
+        "hashMatch": true,
+        "sourceHashMatch": true,
         "contentVariant": "source",
         "urlMatch": true,
         "bodyReleaseMatch": true,
-        "workerRelease": "notebookdraftv2",
+        "workerRelease": "prayerdetailtimeline1",
         "releaseHeaderPresent": true,
         "releaseEvidence": "sha256 of exact source or versioned production startup rewrite + same-origin path + HTML/SW embedded release; header optional but checked when present"
       },
       {
         "path": "runtime/settings.58b48f87b05a.js",
-        "ok": false,
+        "ok": true,
         "status": 200,
-        "finalURL": "https://on-haru.laml6732.workers.dev/runtime/settings.58b48f87b05a.js?rev=routineseparatev1",
+        "finalURL": "https://on-haru.laml6732.workers.dev/runtime/settings.58b48f87b05a.js?rev=prayerdetailtimeline1",
         "expectedSha256": "7f1b96178f2072d81072af554efdd950019f7e6816d0e4b41572c4ccc161523e",
         "sourceSha256": "7f1b96178f2072d81072af554efdd950019f7e6816d0e4b41572c4ccc161523e",
         "actualSha256": "7f1b96178f2072d81072af554efdd950019f7e6816d0e4b41572c4ccc161523e",
@@ -71,24 +71,24 @@
         "contentVariant": "source",
         "urlMatch": true,
         "bodyReleaseMatch": true,
-        "workerRelease": "notebookdraftv2",
+        "workerRelease": "prayerdetailtimeline1",
         "releaseHeaderPresent": true,
         "releaseEvidence": "sha256 of exact source or versioned production startup rewrite + same-origin path + HTML/SW embedded release; header optional but checked when present"
       },
       {
         "path": "sw.js",
-        "ok": false,
+        "ok": true,
         "status": 200,
-        "finalURL": "https://on-haru.laml6732.workers.dev/sw.js?rev=routineseparatev1",
-        "expectedSha256": "7a4afc55e5d094d23e36d210e0e184fc1e60fed656046928af47c2602d8f1c85",
-        "sourceSha256": "7a4afc55e5d094d23e36d210e0e184fc1e60fed656046928af47c2602d8f1c85",
-        "actualSha256": "c1cd4da365960bb5f121278988550813a5eaf90027afad6c4b5eab1543c5ee98",
-        "hashMatch": false,
+        "finalURL": "https://on-haru.laml6732.workers.dev/sw.js?rev=prayerdetailtimeline1",
+        "expectedSha256": "7ef637f41c30c5e82783de52451c412832fdcdad47af13bc8d610ae0d8e7d97c",
+        "sourceSha256": "5a0365a12ecffeade18cb84c029856937e44ee80cd0ec112b7621b4820c62bbf",
+        "actualSha256": "7ef637f41c30c5e82783de52451c412832fdcdad47af13bc8d610ae0d8e7d97c",
+        "hashMatch": true,
         "sourceHashMatch": false,
-        "contentVariant": "source",
+        "contentVariant": "worker-startup-20261109",
         "urlMatch": true,
-        "bodyReleaseMatch": false,
-        "workerRelease": "notebookdraftv2",
+        "bodyReleaseMatch": true,
+        "workerRelease": "prayerdetailtimeline1",
         "releaseHeaderPresent": true,
         "releaseEvidence": "sha256 of exact source or versioned production startup rewrite + same-origin path + HTML/SW embedded release; header optional but checked when present"
       }
@@ -681,64 +681,64 @@
         "ok": true
       }
     ],
-    "release": "notebookdraftv2"
+    "release": "prayerdetailtimeline1"
   },
   "runs": [
     {
-      "id": 47255529196,
-      "sha": "99499ad285986b928f2965f576eba64f851d5f7e",
-      "name": "QA On_HARU time-of-day appearance",
-      "status": "queued",
-      "conclusion": null
+      "id": 47309277161,
+      "sha": "931f3ece81c53b80761bfc8cbffd05bc95f3da14",
+      "name": "On_HARU Archive Mood tooltip QA",
+      "status": "completed",
+      "conclusion": "success"
     },
     {
-      "id": 47255529186,
-      "sha": "99499ad285986b928f2965f576eba64f851d5f7e",
-      "name": "OnHaru Workers production verification",
-      "status": "in_progress",
-      "conclusion": null
+      "id": 47309277123,
+      "sha": "931f3ece81c53b80761bfc8cbffd05bc95f3da14",
+      "name": "On_HARU Check-in and Archive Mood touch regression",
+      "status": "completed",
+      "conclusion": "success"
     },
     {
-      "id": 47255529168,
-      "sha": "99499ad285986b928f2965f576eba64f851d5f7e",
+      "id": 47309277118,
+      "sha": "931f3ece81c53b80761bfc8cbffd05bc95f3da14",
       "name": "OnHaru static UI checks",
       "status": "completed",
       "conclusion": "success"
     },
     {
-      "id": 47255529158,
-      "sha": "99499ad285986b928f2965f576eba64f851d5f7e",
+      "id": 47309277081,
+      "sha": "931f3ece81c53b80761bfc8cbffd05bc95f3da14",
+      "name": "On_HARU Review Weekly Archive hierarchy QA",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47309277037,
+      "sha": "931f3ece81c53b80761bfc8cbffd05bc95f3da14",
       "name": "On_HARU Review schedule tags in Daily Weekly Archive",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
-      "id": 47255529153,
-      "sha": "99499ad285986b928f2965f576eba64f851d5f7e",
-      "name": "On_HARU Check-in and Archive Mood touch regression",
-      "status": "queued",
-      "conclusion": null
+      "id": 47309277019,
+      "sha": "931f3ece81c53b80761bfc8cbffd05bc95f3da14",
+      "name": "QA On_HARU time-of-day appearance",
+      "status": "completed",
+      "conclusion": "success"
     },
     {
-      "id": 47255529141,
-      "sha": "99499ad285986b928f2965f576eba64f851d5f7e",
+      "id": 47309276982,
+      "sha": "931f3ece81c53b80761bfc8cbffd05bc95f3da14",
       "name": "On_HARU Capture emoji grid visual regression",
       "status": "completed",
       "conclusion": "success"
     },
     {
-      "id": 47255529134,
-      "sha": "99499ad285986b928f2965f576eba64f851d5f7e",
+      "id": 47309276891,
+      "sha": "931f3ece81c53b80761bfc8cbffd05bc95f3da14",
       "name": "OnHaru metrics privacy and regression checks",
       "status": "completed",
       "conclusion": "success"
-    },
-    {
-      "id": 47255529114,
-      "sha": "99499ad285986b928f2965f576eba64f851d5f7e",
-      "name": "On_HARU Review Weekly Archive hierarchy QA",
-      "status": "queued",
-      "conclusion": null
     }
   ],
   "allPassed": false
