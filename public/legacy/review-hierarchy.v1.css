@@ -1263,3 +1263,11 @@ body #konaActionInputModal #konaInputNoteTitle{display:block;box-sizing:border-b
 .notebook-tag{display:inline-flex;align-items:center;font-size:0.95em;line-height:1.35}
 #konaActionInputModal .notebook-tag-editor{margin:8px 0;min-width:0}
 #konaActionInputModal .notebook-tag-editor .kona-note-tag-chips{min-width:0;max-width:100%}
+
+/* Notebook draft status sits above the existing action row. */
+#konaActionInputModal .notebook-draft-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;min-width:0;color:var(--sub);font-size:calc(11px * var(--kona-ui-scale,1));line-height:1.45}
+#konaActionInputModal .notebook-draft-actions [role=status]{min-width:0;overflow-wrap:anywhere}
+#konaActionInputModal .notebook-draft-actions [data-failed=true]{color:var(--ink);font-weight:600}
+#konaActionInputModal .notebook-draft-discard{background:transparent;border:0;box-shadow:none;color:var(--sub);min-height:44px;flex-shrink:0;font-size:inherit;padding:0 4px}
+#page-records #new-notebook-page .notebook-menu.has-draft{position:relative}
+#page-records #new-notebook-page .notebook-menu.has-draft::after{content:'';position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:currentColor}
