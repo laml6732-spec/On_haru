@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" style="--dock-h: 76px; --review-header-height: 50px;"><head><meta name="kona-release" content="tasksheetrefined1"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F9FAF7"><script src="./runtime/display-preferences.v1.js?rev=reviewappearancev1"></script>
+<!DOCTYPE html><html lang="en" style="--dock-h: 76px; --review-header-height: 50px;"><head><meta name="kona-release" content="tasksheetrefined2"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F9FAF7"><script src="./runtime/display-preferences.v1.js?rev=reviewappearancev1"></script>
 <style id="onharu-launch-edge-fix">
 /* True-alpha watercolor launch image; do not blend or mask its transparent edges. */
 #launchScreen{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;isolation:isolate;background:var(--onharu-launch-bg,#FDFDFB)!important;overflow:hidden}
@@ -700,10 +700,10 @@ body .app #page-records #archive-search-results .archive-record-schedule-title +
 <link rel="stylesheet" href="./typography-preview.v1.css?rev=routineseparatev1">
 <style id="task-form-compact">
 /* Shared visual rhythm for the task sheet; behavior remains in the existing controller. */
-#taskForm{--task-quiet:var(--sub,#4e6458);--task-tint:color-mix(in srgb,var(--hero-ink,#246c58) 10%,transparent);--task-action-width:132px}
-#taskFormModal .top{border-bottom:0}
+#taskForm{--task-quiet:var(--sub,#4e6458);--task-tint:color-mix(in srgb,var(--hero-ink,#246c58) 14%,transparent);--task-action-width:132px}
+body #taskFormModal .sheet .top{border-bottom:0!important;padding-bottom:0!important}
 #taskFormModal #taskFormHeading{font-size:calc(16px * var(--kona-ui-scale,1));font-weight:700}
-body #taskFormModal #taskTitle{font-size:calc(17px * var(--kona-ui-scale,1));font-weight:700;border-radius:12px}
+body #taskFormModal #taskTitle{font-size:calc(17px * var(--kona-ui-scale,1))!important;font-weight:700!important;border-radius:12px}
 #taskForm :is(.task-form-flags,.task-repeat-line,.task-form-dates){display:flex;flex-wrap:wrap;align-items:center;column-gap:12px}
 #taskForm .task-form-flags{margin-top:2px}
 #taskForm :is(.task-form-flags,.task-form-dates)>.frow{border:0;min-height:44px;padding:2px 0;margin:0;gap:7px;justify-content:flex-start}
@@ -711,7 +711,7 @@ body #taskFormModal #taskTitle{font-size:calc(17px * var(--kona-ui-scale,1));fon
 #taskForm .task-form-flags>.frow>span{font-size:calc(13px * var(--kona-ui-scale,1));font-weight:600;color:var(--ink);line-height:1.3}
 #taskForm .task-form-flags>.frow[hidden],#taskForm .task-form-dates>.frow.hidden,#taskForm .task-repeat-control[hidden]{display:none!important}
 body #taskFormModal #taskImportant,body #taskFormModal #taskAlsoPrayer{
-  appearance:auto!important;flex:none;min-width:16px;width:16px;height:16px;margin:0;padding:0;accent-color:var(--hero-ink,#246c58);
+  appearance:auto!important;flex:none!important;min-width:16px!important;min-height:16px!important;width:16px!important;height:16px!important;margin:0;padding:0;accent-color:var(--hero-ink,#246c58);
   border:0!important;background:transparent!important;box-shadow:none!important;order:-1
 }
 body #taskFormModal #taskImportant::before{content:none!important}
