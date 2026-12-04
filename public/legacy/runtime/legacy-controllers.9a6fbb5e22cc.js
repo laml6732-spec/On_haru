@@ -1361,7 +1361,7 @@ function updateRepeatUI(){
   $('eventSinceLabel').textContent=er==='none'?KonaI18n.t("날짜"):KonaI18n.t("시작 날짜");
   $('taskWeekdaysWrap').classList.toggle('hidden',tr!=='weekly');$('taskDueWrap').classList.toggle('hidden',tr!=='none');$('taskUntilWrap').classList.toggle('hidden',tr==='none');
   $('taskDue').classList.toggle('hidden',none);$('taskDue').disabled=none;$('taskDueNone').closest('.chip').classList.toggle('active',none);
-  const routineField=$('taskRoutineNameWrap');if(routineField){const active=tr==='daily'&&$('taskImportant').checked;routineField.hidden=!active;$('taskRoutineName').disabled=!active;}
+  const routineField=$('taskRoutineNameWrap');if(routineField){const active=tr==='daily';routineField.hidden=!active;$('taskRoutineName').disabled=!active;const ko=KonaI18n.language==='ko';$('taskRoutineNameLabel').textContent=ko?'루틴 짧은 이름 (선택)':'Short routine name (optional)';$('taskRoutineName').placeholder=ko?'예: 말씀 읽기':'e.g. Read Bible';$('taskRoutineNameHelp').textContent=ko?'중요한 매일 할 일의 루틴 표에 표시돼요. 비워 두면 원래 이름을 사용해요.':'Used in the weekly routine grid for important daily tasks. Leave blank to use the full name.';}
   renderScheduleCategoryChips();
   chipRow('eventRepeatChips',REPEATS,er,v=>{$('eventRepeat').value=v;updateRepeatUI()});
   chipRow('taskRepeatChips',REPEATS,tr,v=>{$('taskRepeat').value=v;updateRepeatUI()});
@@ -1463,7 +1463,7 @@ function beginEditTask(t){
  const snooze=$('taskSnooze');
  snooze.hidden=!(page==='capture'&&t.repeat==='none'&&t.due&&t.due<date&&!isTaskDone(t,date));
  snooze.textContent=KonaI18n.t("Move due date to tomorrow");snooze.onclick=()=>snoozeTask(t,true);
- editTask=t.id;pinNewTask=false;$('taskImportant').checked=isTaskImportant(t);$('taskTitle').value=t.title;$('taskRoutineName').value=typeof t.routineName==='string'?t.routineName:'';$('taskKind').value=t.kind||'task';$('taskSince').value=t.since;$('taskRepeat').value=t.repeat;$('taskDueNone').checked=!t.due;$('taskDue').value=t.due||'';$('taskUntil').value=t.until||'';weekdayMarkup('taskWeekdays','task',t.days||[]);$('taskFormHeading').textContent=KonaI18n.t("Edit task");$('taskDelete').textContent=KonaI18n.t("Delete");$('taskDelete').classList.remove('hidden');updateRepeatUI();openSheet('taskFormModal')}
+ editTask=t.id;pinNewTask=false;$('taskImportant').checked=isTaskImportant(t);$('taskTitle').value=t.title;$('taskRoutineName').value=typeof t.routineName==='string'?t.routineName:'';$('taskKind').value=t.kind||'task';$('taskSince').value=t.since;$('taskRepeat').value=t.repeat;$('taskDueNone').checked=!t.due;$('taskDue').value=t.due||'';$('taskUntil').value=t.until||'';weekdayMarkup('taskWeekdays','task',t.days||[]);$('taskFormHeading').textContent=isDailyRoutine(t)?(KonaI18n.language==='ko'?'루틴 수정':'Edit routine'):KonaI18n.t("Edit task");$('taskDelete').textContent=KonaI18n.t("Delete");$('taskDelete').classList.remove('hidden');updateRepeatUI();openSheet('taskFormModal')}
 function splitEvent(prev,obj,from){
   const oldId=prev.id,newId=uid();
   const moveKey=(map,fromKey,toKey)=>{
@@ -1974,7 +1974,6 @@ $$('[data-schedulesub]').forEach(b=>b.onclick=()=>{scheduleSub=b.dataset.schedul
 weekdayMarkup('eventWeekdays','event');weekdayMarkup('taskWeekdays','task');clearEventForm();clearTaskForm();
 $('eventCategory').onchange=renderScheduleCategoryChips;
 $('eventRepeat').onchange=updateRepeatUI;$('taskRepeat').onchange=updateRepeatUI;$('taskDueNone').onchange=updateRepeatUI;$('taskImportant').addEventListener('change',updateRepeatUI);
-$('taskRoutineNameLabel').textContent=KonaI18n.language==='ko'?'루틴 표시 이름 (선택)':'Routine short name (optional)';$('taskRoutineName').placeholder=KonaI18n.language==='ko'?'예: 말씀 읽기':'e.g. Prayer';
 $('eventCancel').onclick=clearEventForm;$('taskCancel').onclick=clearTaskForm;
 $('eventForm').onsubmit=e=>{
   e.preventDefault();const start=$('eventStart').value,end=$('eventEnd').value,repeat=$('eventRepeat').value,days=repeat==='weekly'?weekdayValues('eventWeekdays'):[];
@@ -2018,7 +2017,7 @@ $('taskForm').onsubmit=e=>{
   if(due&&due<since){toast(KonaI18n.t("Check the due date."));return}
   if(repeat==='none'&&!$('taskDueNone').checked&&!due){toast(KonaI18n.t("A due date is required."));return}
   const obj={...(editTask?db.tasks.find(t=>t.id===editTask):{}),id:editTask||uid(),title:$('taskTitle').value.trim(),kind:$('taskKind').value,repeat,days,since,until,due,important:$('taskImportant').checked};if(!obj.title)return;
-  if(isDailyRoutine(obj))obj.routineName=$('taskRoutineName').value.trim().slice(0,12);
+  if(repeat==='daily')obj.routineName=$('taskRoutineName').value.trim().slice(0,12);
   const snapshot=JSON.stringify(db);
   if(editTask)db.tasks=db.tasks.map(t=>t.id===editTask?obj:t);else db.tasks.push(obj);
   const isNew=!editTask;if(isNew){taskExpanded=true;lastAddedTaskId=obj.id;setTimeout(()=>{if(lastAddedTaskId===obj.id)lastAddedTaskId=''},2000)}
