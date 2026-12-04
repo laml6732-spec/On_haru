@@ -3933,7 +3933,8 @@ body #focusLibraryModal #focusLibraryTitle{flex:1;min-width:0}
 body #focusLibraryModal .prayer-card>.sectionhead{display:none!important}
 body #focusLibraryModal #togglePrayerAdd[hidden]{display:none!important}
 
-body .settings-apply-actions{position:sticky;bottom:0;background:var(--surface,#fff);padding:10px 0;margin-top:12px;z-index:2;border-top:1px solid #dce4dd}body .settings-apply-actions button{width:100%;min-height:44px}body .settings-apply-actions p{margin:0 0 8px;font-size:calc((12px) * var(--kona-ui-scale,1))}
+/* Keep Apply in the normal flow so it cannot cover schedule or display controls. */
+body .settings-apply-actions{position:static;background:var(--surface,#fff);padding:10px 0;margin-top:12px;border-top:1px solid #dce4dd}body .settings-apply-actions button{width:100%;min-height:44px}body .settings-apply-actions p{margin:0 0 8px;font-size:calc((12px) * var(--kona-ui-scale,1))}
 
 /* Restore launch artwork at its original aspect ratio in every theme. */
 #launchScreen{background:#FDFDFB!important}
