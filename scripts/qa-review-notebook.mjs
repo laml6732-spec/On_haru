@@ -67,6 +67,13 @@ try{
    const allow=()=>page.evaluate(()=>{if(window.__qaOriginalSetItem){Storage.prototype.setItem=window.__qaOriginalSetItem;delete window.__qaOriginalSetItem}});
    const unchanged=async()=>{assert.equal(await page.evaluate(k=>window.localStorage.getItem(k),key),stored,'Failed save changed disk');assert.equal(await page.evaluate(()=>JSON.stringify(db)),before,'Failed save changed in-memory data')};
    await add.click();await field.fill('QA failed new note');await snapshot();await deny();
+   try{
+    await field.fill('QA autosave denied');assert.equal(await modal.locator('.notebook-draft-actions [data-failed="true"]').count(),1);
+    await page.locator('#konaInputCancel').click();assert.equal(await modal.isVisible(),true,'Failed draft must not silently close');
+    assert.equal(await field.inputValue(),'QA autosave denied');await unchanged();
+    await field.fill('QA failed new note');
+   }finally{await allow()}
+   await deny();
    try{await page.locator('#konaInputSubmit').click();assert.equal(await modal.isVisible(),true);assert.equal(await field.inputValue(),'QA failed new note');await unchanged()}finally{await allow()}
    await page.locator('#konaInputCancel').click();
    await edit();await titleField.fill('QA failed title');await field.fill('QA failed edit');await snapshot();await deny();
