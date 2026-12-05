@@ -34,8 +34,9 @@ try{
    await page.locator('.tabs [data-page="records"]').click();
    await page.locator('#rev-archive').click();
    if(await page.locator('.archive-mood-view-switch').count())throw Error('Retired Mood switch unexpectedly returned');
-   await page.locator('#archive-search .archive-records-search-button').click();
+   await page.locator('#archive-search .archive-filter-trigger').click();
    const search=page.locator('#archive-search-input');await search.fill('QA-MOOD-');
+   await page.locator('#archiveFilterDone').click();
    const rows=page.locator('#archive-search-results .archive-search-result');
    if(await rows.count()!==2)throw Error('Both recorded check-ins must remain searchable in Archive');
    if(await page.locator('#archive-search-results>.review-date-header').count()!==1)throw Error('Check-ins are not grouped under their date');

@@ -35,10 +35,13 @@ try{
       scheduleId:event.id,scheduleTitle:event.title,tags:[]}];
      if(d==='2026-11-05'){
       entry.quickCaptureEntries.push({id:'qa-independent',date:d,time:'12:44',title:'Independent note',text:'QA-PERSONAL-SAMPLE',scheduleId:'',tags:[]});
-      entry.sessions=[...(entry.sessions||[]),{id:'qa-prayer',start:'12:46',at:'12:56',seconds:600,kind:'prayer',task:'QA prayer',note:'QA-PRACTICE-SAMPLE'}];
+      entry.sessions=[...(entry.sessions||[]),
+       {id:'qa-prayer',start:'12:46',seconds:600,kind:'prayer',task:'QA prayer',note:'QA-PRACTICE-SAMPLE'},
+       {id:'qa-focus',start:'13:00',seconds:600,kind:'focus',task:'QA focus',note:'QA-FOCUS-SAMPLE'},
+       {id:'qa-devotion',start:'13:20',seconds:600,kind:'devotion',task:'QA devotion',note:'QA-DEVOTION-SAMPLE'}];
      }
     }
-    return {groupCount:2,scheduleCount:2,personalCount:1,practiceCount:1};
+    return {groupCount:2,scheduleCount:2,personalCount:1,practiceCount:3};
    },theme);
    await page.locator('.tabs [data-page="records"]').click();
    await page.locator('#rev-reflect').click();
@@ -52,11 +55,22 @@ try{
    if(!await page.locator('#archive-search-results .archive-prayer-result').filter({hasText:'QA-PRACTICE-SAMPLE'}).count())throw Error('Prayer source missing from Archive');
    if(!await rows.filter({hasText:'QA-PERSONAL-SAMPLE'}).count())throw Error('Personal note missing from Archive');
    if(await page.locator('#archive-search-results .review-schedule-label').count()<2)throw Error('Schedule provenance missing from Archive rows');
-   const disclosure=page.locator('#archive-search .archive-filter-disclosure');
-   await disclosure.waitFor();if(await disclosure.evaluate(el=>el.open))throw Error('Filter popover should default closed');
+   const trigger=page.locator('.archive-filter-trigger'),sheet=page.locator('#archiveFilterModal');
+   await trigger.waitFor();if(await sheet.isVisible())throw Error('Filter sheet should default closed');
    if(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)>1)throw Error('Archive initially overflows viewport');
    await page.screenshot({path:out+'/'+width+'-'+theme+'-archive.png',animations:'disabled'});
-   await page.locator('#archive-search .archive-records-search-button').click();
+   await trigger.click();
+   const schedule=sheet.getByRole('combobox',{name:'Related schedule',exact:true});
+   const options=await schedule.locator('option').evaluateAll(options=>options.map(option=>option.value));
+   if(options.sort().join(',')!=='all,schedule:qa-today-schedule,schedule:qa-yesterday-schedule')throw Error('Related schedule must list only actual schedules');
+   await schedule.selectOption('schedule:qa-today-schedule');
+   if(await rows.count()!==1||!(await rows.first().innerText()).includes('qa-today'))throw Error('Related schedule did not match the selected schedule');
+   await schedule.selectOption('all');
+   for(const [type,sample] of [['prayer','QA-PRACTICE-SAMPLE'],['focus','QA-FOCUS-SAMPLE'],['devotion','QA-DEVOTION-SAMPLE'],['personal','QA-PERSONAL-SAMPLE']]){
+    await sheet.locator('input[name=archive-type][value='+type+']').check();
+    if(await rows.count()!==1||!(await rows.first().innerText()).includes(sample))throw Error(type+' filter did not isolate its record');
+   }
+   await sheet.locator('input[name=archive-type][value=all]').check();
    const search=page.locator('#archive-search-input');await search.fill('QA-ARCHIVE-HIERARCHY');
    if(await rows.count()!==2)throw Error('Search must find both linked synthetic records');
    const heads=page.locator('#archive-search-results>.review-date-header');
@@ -67,20 +81,16 @@ try{
    const first=rows.first();
    const order=await first.evaluate(el=>[...el.children].map(x=>x.className));
    if(order[0]!=='archive-result-head'||order[1]!=='archive-search-preview')throw Error('Metadata and preview order changed: '+order);
-   await page.locator('#archive-search .archive-records-search-back').click();
-   // Search terms stay applied when closing the search field, and filters are now visible.
-   await disclosure.locator('summary').click();
-   if(!await disclosure.evaluate(el=>el.open))throw Error('Archive filters did not open');
-   const type=page.locator('#archive-search .archive-filter-row select[aria-label="Type"]');
-   await type.selectOption('schedule');
+   await sheet.locator('input[name=archive-type][value=schedule]').check();
+   await sheet.locator('#archiveFilterDone').click();
    if(await rows.count()!==2)throw Error('Schedule filter removed linked records');
-   const period=page.locator('#archive-search .archive-filter-row select[aria-label="Period"]');
-   await period.selectOption('date');
-   const picked=page.locator('#archive-search .review-archive-context input[type=date]');
+   await trigger.click();
+   await sheet.locator('input[name=archive-period][value=date]').check();
+   const picked=sheet.locator('input[type=date]');
    await picked.fill('2026-11-04');await picked.dispatchEvent('change');
    if(await rows.count()!==1)throw Error('Date + schedule + search intersection failed');
-   if(await disclosure.evaluate(el=>el.open))await disclosure.locator('summary').click();
-   if(await disclosure.evaluate(el=>el.open))throw Error('Filter popover failed to close before opening a record');
+   await sheet.locator('#archiveFilterDone').click();
+   if(await sheet.isVisible())throw Error('Filter sheet failed to close before opening a record');
    if(await page.locator('#archive-search .archive-records-condition-strip').count()!==1)throw Error('Active filter status missing');
    await page.screenshot({path:out+'/'+width+'-'+theme+'-filtered.png',animations:'disabled'});
    const archiveRow=rows.first();
@@ -102,10 +112,14 @@ try{
    // Saved filter and star must remain functional, without any permanent test data.
    const mark=page.locator('#archive-search-results .archive-save-toggle').first();
    await mark.click();if(await page.locator('#archive-search-results .archive-save-toggle').first().getAttribute('aria-pressed')!=='true')throw Error('Star action did not persist');
-   await page.locator('#archive-search .archive-records-star-button').click();
-   if(await page.locator('#archive-search .archive-records-star-button').getAttribute('aria-pressed')!=='true')throw Error('Saved-filter selection missing');
+   await trigger.click();
+   const star=sheet.getByRole('checkbox',{name:'Starred records only'});
+   await star.check();
+   await sheet.locator('#archiveFilterDone').click();
    if(await rows.count()!==1)throw Error('Saved-filter did not preserve matching note');
-   await page.locator('#archive-search .archive-records-star-button').click();
+   await trigger.click();
+   await star.uncheck();
+   await sheet.locator('#archiveFilterDone').click();
    if(await rows.count()!==1)throw Error('All-records view did not restore filtered note');
    if(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)>1)throw Error('Archive horizontal overflow after interactions');
    if(errors.length)throw Error('JavaScript exceptions '+errors.join('; '));
