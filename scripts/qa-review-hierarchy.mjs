@@ -67,13 +67,11 @@ try{
    const first=rows.first();
    const order=await first.evaluate(el=>[...el.children].map(x=>x.className));
    if(order[0]!=='archive-result-head'||order[1]!=='archive-search-preview')throw Error('Metadata and preview order changed: '+order);
-   const type=sheet.getByRole('combobox',{name:'Type',exact:true});
-   await type.selectOption('schedule');
+   await sheet.locator('input[name=archive-type][value=schedule]').check();
    await sheet.locator('#archiveFilterDone').click();
    if(await rows.count()!==2)throw Error('Schedule filter removed linked records');
    await trigger.click();
-   const period=sheet.getByRole('combobox',{name:'Period',exact:true});
-   await period.selectOption('date');
+   await sheet.locator('input[name=archive-period][value=date]').check();
    const picked=sheet.locator('input[type=date]');
    await picked.fill('2026-11-04');await picked.dispatchEvent('change');
    if(await rows.count()!==1)throw Error('Date + schedule + search intersection failed');

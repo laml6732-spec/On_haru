@@ -332,9 +332,39 @@ body .app #page-records #archive-search-results .archive-checkin-class-group .ar
   background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;
   font:inherit;
 }
-#archiveFilterModal .archive-filter-star{justify-content:flex-start}
+#archiveFilterModal .archive-filter-star{justify-content:flex-start;border:0}
 #archiveFilterModal .archive-filter-star input{width:17px;height:17px;margin:0;accent-color:var(--hero-ink)}
+#archiveFilterModal .archive-filter-chip-group{
+  min-width:0;margin:10px 0 12px;padding:0;border:0;
+}
+#archiveFilterModal .archive-filter-chip-group legend{
+  padding:0 2px;margin-bottom:3px;color:var(--ink);font-weight:650;
+  font-size:calc(13px * var(--kona-ui-scale,1));
+}
+#archiveFilterModal .archive-filter-chips{display:flex;flex-wrap:wrap;gap:0 6px}
+#archiveFilterModal .archive-filter-chip{
+  position:relative;display:flex;align-items:center;min-height:44px;cursor:pointer;
+}
+#archiveFilterModal .archive-filter-chip input{
+  position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;
+}
+#archiveFilterModal .archive-filter-chip span{
+  padding:6px 10px;border:1px solid var(--line);border-radius:10px;
+  background:var(--surface);color:var(--ink);line-height:1.35;
+  font-size:calc(13px * var(--kona-ui-scale,1));
+}
+#archiveFilterModal .archive-filter-chip input[value="all"]:checked + span{
+  background:color-mix(in srgb,var(--hero-ink) 12%,var(--surface));
+  border-color:color-mix(in srgb,var(--hero-ink) 35%,var(--line));font-weight:650;
+}
+#archiveFilterModal .archive-filter-chip input:checked:not([value="all"]) + span{
+  background:var(--solid);border-color:var(--solid);color:var(--solidText,#fff);font-weight:650;
+}
+#archiveFilterModal .archive-filter-chip input:focus-visible + span{
+  outline:2px solid var(--hero-ink);outline-offset:2px;
+}
 #archiveFilterModal .archive-filter-actions{
-  display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;
+  display:grid;justify-items:start;gap:2px;padding-top:5px;
 }
 #archiveFilterModal .archive-filter-actions button{min-height:44px}
+#archiveFilterModal #archiveFilterDone{width:100%}
