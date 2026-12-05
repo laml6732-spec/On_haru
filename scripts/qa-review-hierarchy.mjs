@@ -35,10 +35,13 @@ try{
       scheduleId:event.id,scheduleTitle:event.title,tags:[]}];
      if(d==='2026-11-05'){
       entry.quickCaptureEntries.push({id:'qa-independent',date:d,time:'12:44',title:'Independent note',text:'QA-PERSONAL-SAMPLE',scheduleId:'',tags:[]});
-      entry.sessions=[...(entry.sessions||[]),{id:'qa-prayer',start:'12:46',at:'12:56',seconds:600,kind:'prayer',task:'QA prayer',note:'QA-PRACTICE-SAMPLE'}];
+      entry.sessions=[...(entry.sessions||[]),
+       {id:'qa-prayer',start:'12:46',seconds:600,kind:'prayer',task:'QA prayer',note:'QA-PRACTICE-SAMPLE'},
+       {id:'qa-focus',start:'13:00',seconds:600,kind:'focus',task:'QA focus',note:'QA-FOCUS-SAMPLE'},
+       {id:'qa-devotion',start:'13:20',seconds:600,kind:'devotion',task:'QA devotion',note:'QA-DEVOTION-SAMPLE'}];
      }
     }
-    return {groupCount:2,scheduleCount:2,personalCount:1,practiceCount:1};
+    return {groupCount:2,scheduleCount:2,personalCount:1,practiceCount:3};
    },theme);
    await page.locator('.tabs [data-page="records"]').click();
    await page.locator('#rev-reflect').click();
@@ -57,6 +60,17 @@ try{
    if(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)>1)throw Error('Archive initially overflows viewport');
    await page.screenshot({path:out+'/'+width+'-'+theme+'-archive.png',animations:'disabled'});
    await trigger.click();
+   const schedule=sheet.getByRole('combobox',{name:'Related schedule',exact:true});
+   const options=await schedule.locator('option').evaluateAll(options=>options.map(option=>option.value));
+   if(options.sort().join(',')!=='all,schedule:qa-today-schedule,schedule:qa-yesterday-schedule')throw Error('Related schedule must list only actual schedules');
+   await schedule.selectOption('schedule:qa-today-schedule');
+   if(await rows.count()!==1||!(await rows.first().innerText()).includes('qa-today'))throw Error('Related schedule did not match the selected schedule');
+   await schedule.selectOption('all');
+   for(const [type,sample] of [['prayer','QA-PRACTICE-SAMPLE'],['focus','QA-FOCUS-SAMPLE'],['devotion','QA-DEVOTION-SAMPLE'],['personal','QA-PERSONAL-SAMPLE']]){
+    await sheet.locator('input[name=archive-type][value='+type+']').check();
+    if(await rows.count()!==1||!(await rows.first().innerText()).includes(sample))throw Error(type+' filter did not isolate its record');
+   }
+   await sheet.locator('input[name=archive-type][value=all]').check();
    const search=page.locator('#archive-search-input');await search.fill('QA-ARCHIVE-HIERARCHY');
    if(await rows.count()!==2)throw Error('Search must find both linked synthetic records');
    const heads=page.locator('#archive-search-results>.review-date-header');

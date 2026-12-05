@@ -3556,16 +3556,15 @@ function drawArchiveFilterFields(records){
  fields.append(dateRow);
 
  chips('archive-type',KonaI18n.t('Type'),[
-  ['all',word('All','전체')],['schedule',word('Schedule-linked','일정 연결')],
-  ['practice',word('Prayer · Focus · Devotion','기도·집중·묵상')],['personal',word('Unlinked notes','미연결 메모')]
+  ['all',word('All','전체')],['schedule',word('Schedule','일정')],
+  ['prayer',word('Prayer','기도')],['focus',word('Focus','집중')],
+  ['devotion',word('Devotion','묵상')],['personal',word('Personal notes','개인노트')]
  ],archiveType,value=>archiveType=value);
- const contexts=new Map();
+ const schedules=new Map();
  for(const record of records){
-  if(record.scheduleId)contexts.set('schedule:'+record.scheduleId,record.scheduleLabel);
-  if(record.sessionKind)contexts.set('kind:'+record.sessionKind,record.sessionKind[0].toUpperCase()+record.sessionKind.slice(1));
-  if(record.kind==='class')contexts.set('kind:class',KonaI18n.t('Class review'));
+  if(record.scheduleId&&record.scheduleLabel)schedules.set('schedule:'+record.scheduleId,record.scheduleLabel);
  }
- select(KonaI18n.t('Context'),[['all',KonaI18n.t('All contexts')],...contexts],archiveContext,value=>archiveContext=value);
+ select(word('Related schedule','관련 일정'),[['all',word('All schedules','모든 일정')],...schedules],archiveContext,value=>archiveContext=value);
 }
 
 archiveFilterTrigger.onclick=()=>{
@@ -3607,8 +3606,10 @@ function drawArchiveSearch(){
  const matchesDate=d=>archivePeriod==='date'?d===archiveExactDate:archivePeriod==='today'?d===today:konaArchivePeriodMatch(d,archivePeriod,today);
  const baseMatches=all.filter(r=>{
   if(r.kind==='anchor')return false;
-  const type=archiveType==='all'||archiveSemanticGroup(r)===archiveType;
-  const related=archiveContext==='all'||archiveContext==='schedule:'+r.scheduleId||archiveContext==='kind:'+r.sessionKind||archiveContext==='kind:class'&&r.kind==='class';
+  const group=archiveSemanticGroup(r);
+  const type=archiveType==='all'||(group==='practice'?r.sessionKind===archiveType:
+   archiveType==='personal'?group==='personal'&&(r.kind==='free'||r.kind==='capture'):group===archiveType);
+  const related=archiveContext==='all'||archiveContext==='schedule:'+r.scheduleId;
   return type&&related&&matchesDate(r.date)&&[r.title,r.noteTitle,r.body,r.feeling,r.scheduleLabel,r.recordedTime,(r.tags||[]).map(konaNoteTagEmoji).join(' ')].join('\n').toLocaleLowerCase().includes(query.toLocaleLowerCase());
  });
  const matches=baseMatches.filter(r=>archiveMeaning==='all'||(archiveMeaning==='saved'?archiveManuallySaved(r):konaSavedRecordMatches(r,archiveMeaning)))
