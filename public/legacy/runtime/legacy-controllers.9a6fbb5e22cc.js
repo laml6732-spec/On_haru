@@ -1219,8 +1219,8 @@ function syncFocusLayout(){
  $('focusLibraryOpen').textContent=kind==='prayer'?KonaI18n.format("Prayer requests (⟪0⟫) ▸",[activePrayers().length],false):kind==='focus'?KonaI18n.format("Tasks (⟪0⟫) ▸",[itemsDue(date).length],false):KonaI18n.t("Recent devotions ▸");
 }
 $('quietTimerToggle').onclick=()=>{quietTimer=!quietTimer;syncFocusLayout()};
-function openFocusLibrary(){
- const kind=sess.started?sess.kind:sessKind,root=$('focusLibraryList');root.replaceChildren();$('focusLibraryTitle').textContent=kind==='prayer'?KonaI18n.t("Prayer requests"):kind==='focus'?KonaI18n.t("Tasks"):KonaI18n.t("Recent devotions");
+function openFocusLibrary(kindOverride){
+ const kind=kindOverride==='prayer'?'prayer':sess.started?sess.kind:sessKind,root=$('focusLibraryList');root.replaceChildren();$('focusLibraryTitle').textContent=kind==='prayer'?KonaI18n.t("Prayer requests"):kind==='focus'?KonaI18n.t("Tasks"):KonaI18n.t("Recent devotions");
  $('focusLibraryModal').querySelector('.prayer-card').hidden=kind!=='prayer';const add=$('togglePrayerAdd');add.textContent='＋';add.setAttribute('aria-label',KonaI18n.t('Add request',true));add.title=KonaI18n.t('Add request');$('focusLibraryModal').querySelector('.top .close').before(add);add.hidden=kind!=='prayer';
  if(kind==='focus'){
   for(const t of itemsDue(date))root.append(btn('choice',escapeHTML(t.title),KonaI18n.t("Select ")+t.title,()=>{focusTaskKey=taskKey(t,date);db.settings.timerSelections??={};db.settings.timerSelections.focus=focusTaskKey;save();closeSheet('focusLibraryModal');renderFocus()}));
@@ -2147,7 +2147,7 @@ $('focusContext').oninput=e=>{if(sess.started){sess.title=e.target.value;storeAc
 $('timerNote').oninput=e=>{if(sess.started){sess.note=e.target.value;storeActiveSession()}else{timerDraft().note=e.target.value;save()}};
 $('focusNoteToggle').onclick=()=>{focusNoteOpen=!focusNoteOpen;syncFocusLayout();if(focusNoteOpen)$('timerNote').focus()};
 $('focusMore').onclick=()=>openChoices(KonaI18n.t("Session options"),[{label:KonaI18n.t("Cancel session"),sub:KonaI18n.t("Discard this session without saving"),danger:true,fn:cancelTimer}]);
-$('focusLibraryOpen').onclick=openFocusLibrary;$('focusCancel').onclick=cancelTimer;$('reflectDay').onclick=toggleReflection;
+$('focusLibraryOpen').onclick=()=>openFocusLibrary();$('focusCancel').onclick=cancelTimer;$('reflectDay').onclick=toggleReflection;
 $('focusStart').onclick=startSession;
 $('focusEnd').onclick=finishSession;
 $('focusMarkDone').onclick=()=>{if(afterTaskKey){db.checks[afterTaskKey]={date,time:new Date().toISOString()};save()}afterTaskKey=null;render();toast(KonaI18n.t("Done"))};
@@ -3042,7 +3042,11 @@ function konaSavedRecordMatches(record,filter){
  return filter==='pinned'?pinned:filter==='highlighted'?highlighted:filter==='revisit'?revisit:filter==='saved'&&(pinned||highlighted||revisit);
 }
 function reviewArchiveRecords(){
- const rows=[];for(const d of Object.keys(db.days||{}).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d))){rows.push(...reviewRecords(d));const v=db.days[d],f=v.reflectionNotes;if(reflectionHasText(f))rows.push({id:'daily-reflection',date:d,kind:'reflection',type:KonaI18n.t("Daily reflection"),title:KonaI18n.t("Daily reflection"),body:Object.entries(f).filter(([,v])=>typeof v==='string'&&v.trim()).map(([,v])=>v).join('\n'),tags:[],recordedTime:null});for(const [id,body] of Object.entries(v.meals||{}))if(String(body||'').trim()&&!konaReviewMirroredMeal(v,id,body)){const event=dayEvents(d).find(e=>e.id===id);rows.push({id:'meal-'+id,sourceId:id,date:d,kind:'meal',type:KonaI18n.t("Meal"),title:event?.title||KonaI18n.t("Meal"),scheduleLabel:event?.title||'',body:String(body),tags:v.eventNoteTags?.[id]||[],recordedTime:event?.start||null})}}
+ const rows=(window.konaPrayerResponseRecords?.()||[])
+  .filter(item=>/^\d{4}-\d{2}-\d{2}$/.test(item.date)&&item.text.trim())
+  .map(item=>({id:'prayer-'+item.identity,date:item.date,kind:'prayer-response',
+   prayerId:item.prayer.id,title:item.title,body:item.text,tags:[]}));
+ for(const d of Object.keys(db.days||{}).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d))){rows.push(...reviewRecords(d));const v=db.days[d],f=v.reflectionNotes;if(reflectionHasText(f))rows.push({id:'daily-reflection',date:d,kind:'reflection',type:KonaI18n.t("Daily reflection"),title:KonaI18n.t("Daily reflection"),body:Object.entries(f).filter(([,v])=>typeof v==='string'&&v.trim()).map(([,v])=>v).join('\n'),tags:[],recordedTime:null});for(const [id,body] of Object.entries(v.meals||{}))if(String(body||'').trim()&&!konaReviewMirroredMeal(v,id,body)){const event=dayEvents(d).find(e=>e.id===id);rows.push({id:'meal-'+id,sourceId:id,date:d,kind:'meal',type:KonaI18n.t("Meal"),title:event?.title||KonaI18n.t("Meal"),scheduleLabel:event?.title||'',body:String(body),tags:v.eventNoteTags?.[id]||[],recordedTime:event?.start||null})}}
  for(const [d,r] of Object.entries(db.weeklyReflections||{}))if(reflectionHasText(r))rows.push({id:'weekly-reflection',date:d,kind:'weekly-reflection',type:KonaI18n.t("Weekly reflection"),title:KonaI18n.t("Weekly reflection"),body:Object.entries(r).filter(([,v])=>typeof v==='string'&&v.trim()).map(([,v])=>v).join('\n'),tags:[],recordedTime:null});return rows;
 }
 
@@ -3376,8 +3380,9 @@ function reviewDateGroupHeading(d,count,tag='h3'){
   el('small',count+' '+(count===1?KonaI18n.t('record'):KonaI18n.t('records')),'review-date-count'));
  return heading;
 }
-// Archive groups are derived only from existing schedule IDs and session kinds.
+// Archive groups use the record kind and its existing schedule link.
 function archiveSemanticGroup(record){
+ if(record.kind==='prayer-response')return 'prayer';
  if(record.kind==='session')return 'practice';
  if((record.scheduleId&&String(record.scheduleId).trim())||(record.kind==='meal'&&record.scheduleLabel))return 'schedule';
  return 'personal';
@@ -3492,6 +3497,15 @@ function resetArchiveFilters(){
  drawArchiveSearch();
 }
 
+function archiveTypeOptions(){
+ const word=archiveMoodText;
+ return [
+  ['all',word('All','전체')],['schedule',word('Schedule','일정')],
+  ['prayer',word('Prayer','기도')],['focus',word('Focus','집중')],
+  ['devotion',word('Devotion','묵상')],['personal',word('Personal notes','개인노트')]
+ ];
+}
+
 function drawArchiveFilterFields(records){
  const word=archiveMoodText;
  const fields=archiveFilterFields;
@@ -3555,11 +3569,7 @@ function drawArchiveFilterFields(records){
  dateRow.append(el('span',KonaI18n.t('Record date')),dateField);
  fields.append(dateRow);
 
- chips('archive-type',KonaI18n.t('Type'),[
-  ['all',word('All','전체')],['schedule',word('Schedule','일정')],
-  ['prayer',word('Prayer','기도')],['focus',word('Focus','집중')],
-  ['devotion',word('Devotion','묵상')],['personal',word('Personal notes','개인노트')]
- ],archiveType,value=>archiveType=value);
+ chips('archive-type',KonaI18n.t('Type'),archiveTypeOptions(),archiveType,value=>archiveType=value);
  const schedules=new Map();
  for(const record of records){
   if(record.scheduleId&&record.scheduleLabel)schedules.set('schedule:'+record.scheduleId,record.scheduleLabel);
@@ -3628,7 +3638,9 @@ function drawArchiveSearch(){
  if(activeCriteria){
   const strip=el('div',undefined,'archive-records-condition-strip'),parts=[];
   if(query)parts.push('⌕ '+query);
-  if(archiveType!=='all'||archiveContext!=='all'||archivePeriod!=='all')parts.push(archiveMoodText('Filters','필터')+' · '+appliedCount);
+  if(archiveType!=='all')parts.push(archiveTypeOptions().find(([value])=>value===archiveType)[1]);
+  const otherCount=appliedCount-Number(archiveType!=='all');
+  if(otherCount)parts.push(archiveMoodText('Filters','필터')+' · '+otherCount);
   parts.push(matches.length+' '+archiveMoodText('records','개 기록'));
   strip.append(el('span',parts.join(' · '),'archive-condition-text'));
   const clearAll=el('button',archiveMoodText('Clear ×','해제 ×'),'archive-condition-clear');clearAll.type='button';clearAll.setAttribute('aria-label',archiveMoodText('Clear all filters','모든 필터 해제'));
@@ -3663,10 +3675,12 @@ function drawArchiveSearch(){
   const key=record.date+'|'+record.id,expanded=archiveExpandedRecords.has(key);
   const wrap=el('div',undefined,'archive-search-result-wrap'+(expanded?' archive-record-expanded':''));
   const button=el('button',undefined,'archive-search-result');button.type='button';button.dataset.recordDate=record.date;button.dataset.recordId=record.id;button.setAttribute('aria-expanded',String(expanded));
-  const isPrayer=record.kind==='session'&&record.sessionKind==='prayer',prayerTopic=isPrayer?reviewPrayerTopic(record):'';
+  const isResponse=record.kind==='prayer-response';
+  const isPrayer=isResponse||record.kind==='session'&&record.sessionKind==='prayer';
+  const prayerTopic=isResponse?record.title:isPrayer?reviewPrayerTopic(record):'';
+  const prayerLabel=isResponse?archiveMoodText('Response / gratitude','응답·감사'):archiveMoodText('Prayer','기도');
   button.classList.toggle('archive-prayer-result',isPrayer);
-  // In a prayer row the header owns the topic; the preview is ONLY the words
-  // entered during the session (never the topic or a generated fallback).
+  // Prayer rows keep the topic in the header and show the recorded text in the preview.
   const text=isPrayer?String(record.body||''):[record.noteTitle&&record.noteTitle!==record.scheduleLabel?record.noteTitle:'',record.body||record.feeling||record.title].filter(Boolean).join('\n');
   const preview=el('span',undefined,'archive-search-preview');reviewHighlight(preview,konaNoteDisplay(text,record.tags),query);konaApplyNoteTagIcon(preview,record.tags);
   const line=el('span',undefined,'archive-result-head'),isCheck=record.kind==='check',isClass=record.kind==='class';
@@ -3676,7 +3690,7 @@ function drawArchiveSearch(){
    line.append(el('span',KonaI18n.t(phaseLabel),'archive-checkin-label'));
    if(record.feeling)line.append(el('span',record.feeling,'archive-checkin-feeling'));
   }else if(isPrayer){
-   line.append(el('span',archiveMoodText('Prayer','기도'),'archive-prayer-origin'));
+   line.append(el('span',prayerLabel,'archive-prayer-origin'));
    if(prayerTopic)line.append(el('span',' · '+prayerTopic,'archive-prayer-topic'));
   }else{
    const type=el('span',isClass?'📖':'✎','archive-record-type');type.setAttribute('aria-label',isClass?archiveMoodText('Class notes','수업'):archiveMoodText('Note','기록'));line.append(type);
@@ -3684,16 +3698,24 @@ function drawArchiveSearch(){
   }
   const meta=[record.recordedTime,isPrayer?'':archivePracticeName(record)].filter(Boolean).join(' · ');if(meta)line.append(el('span',meta,'archive-search-meta'));
   const schedule=archiveSemanticGroup(record)==='schedule'?record.scheduleLabel:'';if(schedule)line.append(el('small',schedule,'review-schedule-label'));
-  const chevron=el('span',expanded?'⌃':'⌄','archive-record-chevron');chevron.hidden=!expanded;button.append(line);
+  const hasAction=record.kind!=='reflection';
+  const chevron=el('span',expanded?'⌃':'⌄','archive-record-chevron');
+  chevron.hidden=!expanded&&!hasAction;
+  chevron.setAttribute('aria-hidden','true');
+  line.append(chevron);
+  button.append(line);
   if(text.trim())button.append(preview);
-  button.append(chevron);
-  button.setAttribute('aria-label',(expanded?archiveMoodText('Collapse','접기'):archiveMoodText('Expand','펼치기'))+' · '+record.date+' · '+(isPrayer?[archiveMoodText('Prayer','기도'),prayerTopic,text].filter(Boolean).join(' · '):text).slice(0,100));
+  button.setAttribute('aria-label',(expanded?archiveMoodText('Collapse','접기'):archiveMoodText('Expand','펼치기'))+' · '+record.date+' · '+(isPrayer?[prayerLabel,prayerTopic,text].filter(Boolean).join(' · '):text).slice(0,100));
   button.onclick=()=>{if(expanded)archiveExpandedRecords.delete(key);else archiveExpandedRecords.add(key);drawArchiveSearch();requestAnimationFrame(()=>{const target=[...results.querySelectorAll('.archive-search-result')].find(x=>x.dataset.recordDate===record.date&&x.dataset.recordId===record.id);target?.focus({preventScroll:true});if(!expanded)target?.scrollIntoView({block:'nearest'})})};
-  if(!expanded)requestAnimationFrame(()=>{if(preview.isConnected)chevron.hidden=preview.scrollHeight<=preview.clientHeight+2});
+  if(!expanded&&!hasAction)requestAnimationFrame(()=>{if(preview.isConnected)chevron.hidden=preview.scrollHeight<=preview.clientHeight+2});
   const saved=archiveManuallySaved(record),mark=el('button',saved?'★':'☆','archive-save-toggle');mark.type='button';mark.dataset.recordDate=record.date;mark.dataset.recordId=record.id;mark.setAttribute('aria-pressed',String(saved));mark.setAttribute('aria-label',(saved?archiveMoodText('Remove star','별표 해제'):archiveMoodText('Star record','별표 표시'))+' · '+(record.noteTitle||record.title));mark.title=saved?archiveMoodText('Unstar','별표 해제'):archiveMoodText('Star','별표 표시');mark.onclick=e=>{e.stopPropagation();archiveToggleSaved(record)};
   wrap.append(button,mark);
   const extra=el('div',undefined,'archive-record-extra');extra.hidden=!expanded;const info=[record.kind==='check'?record.feeling:''].filter(Boolean);if(info.length)extra.append(el('span',info.join(' · ')));
-  if(record.kind!=='reflection'){
+  if(isResponse){
+   const open=el('button',archiveMoodText('Open prayer request','기도제목 보기'));
+   open.type='button';open.onclick=()=>{if(reviewCanEdit())window.konaOpenPrayerRequest?.(record.prayerId)};
+   extra.append(open);
+  }else if(record.kind!=='reflection'){
     const edit=el('button',archiveMoodText('Edit','수정'));edit.type='button';edit.onclick=e=>{e.stopPropagation();showReviewArchiveRecord(record,true)};extra.append(edit);
    }
    wrap.append(extra);parent.append(wrap);

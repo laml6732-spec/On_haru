@@ -26,7 +26,7 @@ try{;/* Device-local display preferences: never rewrite journal records. */
   ['original',text('On_HARU green','온하루 초록')],['sand',text('Warm sand','따뜻한 모래빛')],['mist',text('Blue mist','차분한 안개빛')],
  ]);
  choice('font',text('Typeface','글꼴'),[
-  ['pretendard',text('Pretendard (default)','프리텐다드 (기본)')],['system',text('System font','시스템 글꼴')],
+  ['pretendard',text('Pretendard','프리텐다드')],['system',text('System font','시스템 글꼴')],
   ['batang',text('Gowun Batang','고운바탕')],['gaegu',text('Gaegu','개구체')],
  ]);
  choice('theme',KonaI18n.t("Theme"),[['system',KonaI18n.t("System")],['light',KonaI18n.t("Light")],['dark',KonaI18n.t("Dark")]],KonaI18n.t("Follow your device or choose a theme."));choice('size',KonaI18n.t("UI text size"),[['13.5',KonaI18n.t("Default · 13.5")],['15',KonaI18n.t("Medium · 15")],['17',KonaI18n.t("Large · 17")],['19',KonaI18n.t("Extra large · 19")]],KonaI18n.t("Applies to all tabs, controls and notes on this device."));choice('spacing',KonaI18n.t("Line spacing"),[['compact',KonaI18n.t("Compact")],['standard',KonaI18n.t("Standard")],['relaxed',KonaI18n.t("Wide line spacing")]]);
