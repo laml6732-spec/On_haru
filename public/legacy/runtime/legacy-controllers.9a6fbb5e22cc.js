@@ -3497,6 +3497,15 @@ function resetArchiveFilters(){
  drawArchiveSearch();
 }
 
+function archiveTypeOptions(){
+ const word=archiveMoodText;
+ return [
+  ['all',word('All','전체')],['schedule',word('Schedule','일정')],
+  ['prayer',word('Prayer','기도')],['focus',word('Focus','집중')],
+  ['devotion',word('Devotion','묵상')],['personal',word('Personal notes','개인노트')]
+ ];
+}
+
 function drawArchiveFilterFields(records){
  const word=archiveMoodText;
  const fields=archiveFilterFields;
@@ -3560,11 +3569,7 @@ function drawArchiveFilterFields(records){
  dateRow.append(el('span',KonaI18n.t('Record date')),dateField);
  fields.append(dateRow);
 
- chips('archive-type',KonaI18n.t('Type'),[
-  ['all',word('All','전체')],['schedule',word('Schedule','일정')],
-  ['prayer',word('Prayer','기도')],['focus',word('Focus','집중')],
-  ['devotion',word('Devotion','묵상')],['personal',word('Personal notes','개인노트')]
- ],archiveType,value=>archiveType=value);
+ chips('archive-type',KonaI18n.t('Type'),archiveTypeOptions(),archiveType,value=>archiveType=value);
  const schedules=new Map();
  for(const record of records){
   if(record.scheduleId&&record.scheduleLabel)schedules.set('schedule:'+record.scheduleId,record.scheduleLabel);
@@ -3633,7 +3638,9 @@ function drawArchiveSearch(){
  if(activeCriteria){
   const strip=el('div',undefined,'archive-records-condition-strip'),parts=[];
   if(query)parts.push('⌕ '+query);
-  if(archiveType!=='all'||archiveContext!=='all'||archivePeriod!=='all')parts.push(archiveMoodText('Filters','필터')+' · '+appliedCount);
+  if(archiveType!=='all')parts.push(archiveTypeOptions().find(([value])=>value===archiveType)[1]);
+  const otherCount=appliedCount-Number(archiveType!=='all');
+  if(otherCount)parts.push(archiveMoodText('Filters','필터')+' · '+otherCount);
   parts.push(matches.length+' '+archiveMoodText('records','개 기록'));
   strip.append(el('span',parts.join(' · '),'archive-condition-text'));
   const clearAll=el('button',archiveMoodText('Clear ×','해제 ×'),'archive-condition-clear');clearAll.type='button';clearAll.setAttribute('aria-label',archiveMoodText('Clear all filters','모든 필터 해제'));
@@ -3691,12 +3698,16 @@ function drawArchiveSearch(){
   }
   const meta=[record.recordedTime,isPrayer?'':archivePracticeName(record)].filter(Boolean).join(' · ');if(meta)line.append(el('span',meta,'archive-search-meta'));
   const schedule=archiveSemanticGroup(record)==='schedule'?record.scheduleLabel:'';if(schedule)line.append(el('small',schedule,'review-schedule-label'));
-  const chevron=el('span',expanded?'⌃':'⌄','archive-record-chevron');chevron.hidden=!expanded;button.append(line);
+  const hasAction=record.kind!=='reflection';
+  const chevron=el('span',expanded?'⌃':'⌄','archive-record-chevron');
+  chevron.hidden=!expanded&&!hasAction;
+  chevron.setAttribute('aria-hidden','true');
+  line.append(chevron);
+  button.append(line);
   if(text.trim())button.append(preview);
-  button.append(chevron);
   button.setAttribute('aria-label',(expanded?archiveMoodText('Collapse','접기'):archiveMoodText('Expand','펼치기'))+' · '+record.date+' · '+(isPrayer?[prayerLabel,prayerTopic,text].filter(Boolean).join(' · '):text).slice(0,100));
   button.onclick=()=>{if(expanded)archiveExpandedRecords.delete(key);else archiveExpandedRecords.add(key);drawArchiveSearch();requestAnimationFrame(()=>{const target=[...results.querySelectorAll('.archive-search-result')].find(x=>x.dataset.recordDate===record.date&&x.dataset.recordId===record.id);target?.focus({preventScroll:true});if(!expanded)target?.scrollIntoView({block:'nearest'})})};
-  if(!expanded)requestAnimationFrame(()=>{if(preview.isConnected)chevron.hidden=preview.scrollHeight<=preview.clientHeight+2});
+  if(!expanded&&!hasAction)requestAnimationFrame(()=>{if(preview.isConnected)chevron.hidden=preview.scrollHeight<=preview.clientHeight+2});
   const saved=archiveManuallySaved(record),mark=el('button',saved?'★':'☆','archive-save-toggle');mark.type='button';mark.dataset.recordDate=record.date;mark.dataset.recordId=record.id;mark.setAttribute('aria-pressed',String(saved));mark.setAttribute('aria-label',(saved?archiveMoodText('Remove star','별표 해제'):archiveMoodText('Star record','별표 표시'))+' · '+(record.noteTitle||record.title));mark.title=saved?archiveMoodText('Unstar','별표 해제'):archiveMoodText('Star','별표 표시');mark.onclick=e=>{e.stopPropagation();archiveToggleSaved(record)};
   wrap.append(button,mark);
   const extra=el('div',undefined,'archive-record-extra');extra.hidden=!expanded;const info=[record.kind==='check'?record.feeling:''].filter(Boolean);if(info.length)extra.append(el('span',info.join(' · ')));

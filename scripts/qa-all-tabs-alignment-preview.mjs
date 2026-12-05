@@ -12,7 +12,7 @@ const results=[];
 const base='http://127.0.0.1:8080/legacy/';
 const screenshots=process.env.ONHARU_ALL_SCREENSHOTS!=='0';
 const matrix=process.env.ONHARU_ALIGNMENT_MODE==='matrix';
-const widths=matrix?(process.env.ONHARU_WIDTH?[Number(process.env.ONHARU_WIDTH)]:[320,360,390,430,768,1024]):[320,390,1024];
+const widths=(!matrix&&process.env.ONHARU_WIDTH)?[Number(process.env.ONHARU_WIDTH)]:matrix?(process.env.ONHARU_WIDTH?[Number(process.env.ONHARU_WIDTH)]:[320,360,390,430,768,1024]):[320,390,1024];
 const groupSelectors=[
  ['dock','.tabs','button'],
  ['checkin-phases','#page-checkin .phases','button'],
@@ -36,7 +36,7 @@ const attempt=async(row,name,fn)=>{
  catch(e){row.actions.push({name,ok:false,error:String(e)});console.log('ALIGN_ACTION_UNAVAILABLE',row.key,name,String(e).slice(0,450));return false}
 };
 const visible=async loc=>await loc.count()>0 && await loc.first().isVisible();
-for(const width of widths)for(const theme of ['light','dark'])for(const language of matrix?['en','ko']:['en'])for(const size of matrix?['13.5','19']:['13.5']){
+for(const width of widths)for(const theme of ['light','dark'])for(const language of matrix?['en','ko']:[process.env.ONHARU_LANGUAGE||'en'])for(const size of matrix?['13.5','19']:['13.5']){
  const row={key:matrix?[width,theme,language,size].join('-'):width+'-'+theme,width,theme,language,size,checks:[],actions:[],states:[],pageErrors:[]};results.push(row);
  const context=await browser.newContext({viewport:{width,height:844},isMobile:width<600,hasTouch:width<600,locale:language==='ko'?'ko-KR':'en-US',colorScheme:theme,timezoneId:'Pacific/Honolulu',serviceWorkers:'block',reducedMotion:'reduce'});
  await context.addInitScript(({theme,size})=>{
@@ -147,6 +147,17 @@ for(const width of widths)for(const theme of ['light','dark'])for(const language
     }
     if(selects.length>1&&document.documentElement.dataset.uiEnlarged!=='true'){
      for(const control of selects)measure('Settings equal select width',box(control).width,box(selects[0]).width);
+    }
+   }
+   if(scopeSelector==='#taskFormModal'){
+    const title=root.querySelector('#taskTitle');
+    const peers=[
+     ['Important checkbox',root.querySelector('#taskImportant')],
+     ['Repeat label',root.querySelector('.task-repeat-line>.flabel')],
+     ['Start label',root.querySelector('#taskSince')?.previousElementSibling]
+    ];
+    for(const [name,control] of peers){
+     keylines.push({name:'Task '+name,delta:on(title)&&on(control)?Math.abs(contentLeft(title)-box(control).left):Infinity});
     }
    }
    if(root.matches('.modal-under')){
@@ -269,7 +280,7 @@ for(const width of widths)for(const theme of ['light','dark'])for(const language
   if(await visible(page.locator('.capture-recent-note').first())){
    await attempt(row,'saved note edit open',async()=>page.locator('.capture-recent-note').first().click());
    if(await visible(page.locator('#konaReviewEditor')))await state('capture-note-editor-open','#konaReviewEditor');
-   await attempt(row,'saved note edit close',async()=>page.locator('#konaReviewEditor').getByRole('button',{name:'Cancel',exact:true}).click());
+   await attempt(row,'saved note edit close',async()=>page.locator('#konaReviewEditor').getByRole('button',{name:language==='ko'?'취소':'Cancel',exact:true}).click());
   }
   await openTab('today');
   await state('plan-closed','#page-today');
@@ -288,6 +299,9 @@ for(const width of widths)for(const theme of ['light','dark'])for(const language
    if(await page.locator('#page-today #pinRow .task-fold').getAttribute('aria-expanded')!=='true')
      await attempt(row,'plan tasks open',async()=>page.locator('#page-today #pinRow .task-fold').click());
    await state('plan-tasks-open','#page-today');
+   await page.locator('#todayTaskCard button.task-title').first().click();
+   await state('plan-task-edit-open','#taskFormModal');
+   await page.locator('#taskFormModal .close').click();
    pass(row,'Plan open state has visible task row',
      await page.locator('#page-today #pinRow .task-fold').getAttribute('aria-expanded')==='true' &&
      await visible(page.locator('#page-today #todayTaskCard .task-name').first()),'open task UI');

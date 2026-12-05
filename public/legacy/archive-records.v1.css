@@ -146,7 +146,7 @@ body .app #page-records #archive-search-results .archive-record-expanded .archiv
   white-space:pre-wrap!important;
 }
 body .app #page-records #archive-search-results .archive-record-chevron{
-  display:inline-block!important;align-self:flex-end!important;
+  display:inline-block!important;flex:none!important;margin-inline-start:auto!important;
   font-size:14px!important;line-height:1!important;color:var(--sub)!important;
 }
 body .app #page-records #archive-search-results .archive-record-chevron[hidden]{display:none!important}

@@ -124,9 +124,14 @@ for(const {width,theme,lang} of [
    visibleRows.length===4&&visibleRows[0][0]==='s-qa-prayer-without-note'&&
    visibleRows[1][0]==='s-qa-prayer-with-note'&&visibleRows[2][1]==='2026-11-11'&&
    visibleRows[3][1]==='2026-11-09'&&await response.count()===1&&await legacy.count()===1,visibleRows);
+  verify(r,'Applied filter identifies Prayer on the list',
+   (await page.locator('.archive-condition-text').textContent()).startsWith(lang==='ko'?'기도':'Prayer'));
+  verify(r,'Short response with an action has a visible disclosure indicator',
+   await response.locator('.archive-record-chevron').isVisible());
   const responseLabel=lang==='ko'?'응답·감사':'Response / gratitude';
   verify(r,'Response heading names the type and topic, with the original body below',
-   await response.locator('.archive-result-head').textContent()===responseLabel+' · Family and outreach team'&&
+   await response.locator('.archive-prayer-origin').textContent()===responseLabel&&
+   (await response.locator('.archive-prayer-topic').textContent()).trim()==='· Family and outreach team'&&
    await response.locator('.archive-search-preview').textContent()==='QA response gratitude');
   const query=page.locator('#archive-search-input');
   await openFilter();
