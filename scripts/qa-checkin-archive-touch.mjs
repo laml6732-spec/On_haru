@@ -51,9 +51,10 @@ try{
        const v=day(d);v.checkins.morning={note:'QA-ARCHIVE-TOUCH',morningEnergy:3,morningHappiness:4,moodTime:'08:23'};
        renderRecords();
      });
-     const archiveSearch=page.locator('#archive-search .archive-records-search-button');
+     const archiveSearch=page.locator('#archive-search .archive-filter-trigger');
      await archiveSearch.click();
      await page.locator('#archive-search-input').fill('QA-ARCHIVE-TOUCH');
+   await page.locator('#archiveFilterDone').click();
      const archiveRows=page.locator('#archive-search-results .archive-search-result');
      if(await archiveRows.count()!==1)throw Error('Archived morning check-in not found');
      const archiveRow=archiveRows.first();

@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" style="--dock-h: 76px; --review-header-height: 50px;"><head><meta name="kona-release" content="tasksheetoutline1"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F9FAF7"><script src="./runtime/display-preferences.v1.js?rev=reviewappearancev1"></script>
+<!DOCTYPE html><html lang="en" style="--dock-h: 76px; --review-header-height: 50px;"><head><meta name="kona-release" content="uiarchivecombined1"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F9FAF7"><script src="./runtime/display-preferences.v1.js?rev=reviewappearancev1"></script>
 <style id="onharu-launch-edge-fix">
 /* True-alpha watercolor launch image; do not blend or mask its transparent edges. */
 #launchScreen{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;isolation:isolate;background:var(--onharu-launch-bg,#FDFDFB)!important;overflow:hidden}
@@ -49,7 +49,7 @@ html[data-onharu-daypart="night"]{--onharu-launch-bg:radial-gradient(ellipse at 
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&amp;family=Fredoka:wght@600&amp;family=Gaegu:wght@400;700&amp;family=Gowun+Batang:wght@400;700&amp;family=Manrope:wght@300&amp;family=Nunito:wght@400;600;700&amp;family=Pacifico&amp;display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-<link rel="stylesheet" href="./app.7cb1b71d4eb6.css?rev=mobilealignment1">
+<link rel="stylesheet" href="./app.7cb1b71d4eb6.css?rev=uiarchivecombined1">
 <style id="onharu-capture-sheep-visibility">
 /* Keep the original listening sheep artwork while giving it legibility at emoji size.
    This affects only its Capture tag. Selection remains a single green ring. */
@@ -696,8 +696,8 @@ body .app #page-records #archive-search-results .archive-record-schedule-title{
 body .app #page-records #archive-search-results .archive-record-schedule-title + .archive-search-result{margin-top:0}
 </style>
 <link rel="stylesheet" href="./review-hierarchy.v1.css?rev=routineseparatev1">
-<link rel="stylesheet" href="./archive-records.v1.css?rev=checkinfeeling20261112c">
-<link rel="stylesheet" href="./typography-preview.v1.css?rev=mobilealignment1">
+<link rel="stylesheet" href="./archive-records.v1.css?rev=uiarchivecombined1">
+<link rel="stylesheet" href="./typography-preview.v1.css?rev=uiarchivecombined1">
 <style id="task-form-compact">
 /* Shared visual rhythm for the task sheet; behavior remains in the existing controller. */
 #taskForm{--task-quiet:var(--sub,#4e6458);--task-tint:color-mix(in srgb,var(--hero-ink,#246c58) 14%,transparent);--task-action-width:132px}
@@ -1016,6 +1016,15 @@ html[lang=en] #taskForm{--task-field-guide:calc(48px * var(--kona-ui-scale,1))}
 </div></div>
 
 
+<div id="archiveFilterModal" class="modal-under" hidden role="presentation">
+ <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="archiveFilterHeading">
+  <div class="top"><strong id="archiveFilterHeading">Search &amp; filters</strong><button class="close" type="button" data-close aria-label="Close">×</button></div>
+  <div id="archiveFilterQuery"></div>
+  <div id="archiveFilterFields"></div>
+  <div class="archive-filter-actions"><button id="archiveFilterReset" type="button" class="mini-btn">Reset</button><button id="archiveFilterDone" type="button" class="solid" data-close>View records</button></div>
+ </div>
+</div>
+
 <div id="sessionNoteModal" class="modal-under" hidden="" role="presentation"><div class="sheet" role="dialog" aria-modal="true" aria-label="Devotion and prayer notes"><div class="top"><strong id="sessionNoteTitle">What stayed with you</strong><button class="close" data-close="" aria-label="Close">×</button></div><p id="sessionNoteMeta" class="micro"></p><label class="label" for="sessionMemo">What stayed with you</label><textarea id="sessionMemo" class="field" maxlength="5000" placeholder="Write what came to mind, what you prayed, or a passage you want to remember."></textarea><p class="note-status" id="sessionNoteStatus">Auto-saved as you type.</p><button class="solid wide" id="finishSessionNote">Done</button></div></div>
 <div id="timeNotesModal" class="modal-under" hidden="" role="presentation"><div class="sheet" role="dialog" aria-modal="true" aria-label="Time-slot notes"><div class="top"><strong id="timeNotesTitle"></strong><button class="close" data-close="" aria-label="Close">×</button></div><div id="timeNotesBody"></div><p class="micro" id="timeNotesStatus" aria-live="polite"></p></div></div>
 <div id="mealLogModal" class="modal-under" hidden="" role="presentation"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mealLogHeading"><div class="top"><strong id="mealLogHeading">Meal</strong><button class="close" data-close="" aria-label="Close">×</button></div><p class="micro" id="mealLogDate"></p><label class="label" for="mealLogText">What did you eat?</label><textarea id="mealLogText" class="field" rows="4" maxlength="1200" placeholder="Add food, drinks, or portions"></textarea><div class="review-entry-actions"><button type="button" id="mealLogClear" class="mini-btn">Clear</button><button type="button" id="mealLogSave" class="solid">Save meal</button></div></div></div>
@@ -1071,7 +1080,7 @@ html[lang=en] #taskForm{--task-field-guide:calc(48px * var(--kona-ui-scale,1))}
 
 
 
-<link rel="stylesheet" href="./scripture-memory.v1.css?rev=scripturelicensed20261122b"><link rel="stylesheet" href="./prayer-linked.v1.css?rev=prayerdetailtimeline1"><link rel="stylesheet" href="./plan-manage-compact.v1.css?rev=reflection-ko-nav-clean20261115a"><link rel="stylesheet" href="./checkin-auto-midday.v1.css?rev=autoclassmidday20261115b"><link rel="stylesheet" href="./morning-prayer-anchor.v1.css?rev=integration126128v1"><link rel="stylesheet" href="./ios-keyboard.v1.css?rev=captureios20261122a"><script src="./runtime/morning-prayer-rotation.v1.js?rev=inkAssetsEye20261122b"></script><script src="./runtime/schedule-categories.v1.js?rev=schedulem5v1"></script><script src="./runtime/legacy-controllers.9a6fbb5e22cc.js?rev=mobilealignment1"></script><script src="./runtime/prayer-linked.v1.js?rev=prayerdetailtimeline1"></script><script src="./runtime/plan-manage-compact.v1.js?rev=reflection-ko-plan-only20261115b"></script><script src="./runtime/settings.58b48f87b05a.js?rev=backlayers1"></script><script src="./runtime/scripture-memory.v1.js?rev=backlayers1"></script><script src="./runtime/overlay-history.v1.js?rev=backlayers1"></script><script src="./runtime/ios-keyboard.v1.js?rev=captureios20261122a" defer></script>
+<link rel="stylesheet" href="./scripture-memory.v1.css?rev=scripturelicensed20261122b"><link rel="stylesheet" href="./prayer-linked.v1.css?rev=uiarchivecombined1"><link rel="stylesheet" href="./plan-manage-compact.v1.css?rev=reflection-ko-nav-clean20261115a"><link rel="stylesheet" href="./checkin-auto-midday.v1.css?rev=autoclassmidday20261115b"><link rel="stylesheet" href="./morning-prayer-anchor.v1.css?rev=integration126128v1"><link rel="stylesheet" href="./ios-keyboard.v1.css?rev=captureios20261122a"><script src="./runtime/morning-prayer-rotation.v1.js?rev=inkAssetsEye20261122b"></script><script src="./runtime/schedule-categories.v1.js?rev=schedulem5v1"></script><script src="./runtime/legacy-controllers.9a6fbb5e22cc.js?rev=uiarchivecombined1"></script><script src="./runtime/prayer-linked.v1.js?rev=uiarchivecombined1"></script><script src="./runtime/plan-manage-compact.v1.js?rev=reflection-ko-plan-only20261115b"></script><script src="./runtime/settings.58b48f87b05a.js?rev=backlayers1"></script><script src="./runtime/scripture-memory.v1.js?rev=backlayers1"></script><script src="./runtime/overlay-history.v1.js?rev=backlayers1"></script><script src="./runtime/ios-keyboard.v1.js?rev=captureios20261122a" defer></script>
 <!-- Cloudflare Web Analytics: On_HARU workers.dev -->
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"f9b29e261a624202a5e611671cd6e2b9"}'></script>
 <link rel="stylesheet" href="./dark-appearance.v1.css?rev=tutorialwrite20261124c">

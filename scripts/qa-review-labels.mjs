@@ -51,8 +51,9 @@ try{
    await page.screenshot({path:folder+'/'+width+'-'+theme+'-daily.png',animations:'disabled'});
    // Archive opens in the list mode; tapping Search shows the field.
    await page.locator('#rev-archive').click();
-   await page.locator('#archive-search .archive-records-search-button').click();
+   await page.locator('#archive-search .archive-filter-trigger').click();
    const search=page.locator('#archive-search-input');await search.fill('QA linked sample for schedule tag');
+   await page.locator('#archiveFilterDone').click();
    const archiveResult=page.locator('#archive-search-results .archive-search-result').filter({hasText:'QA linked sample for schedule tag'}).first();
    await archiveResult.waitFor();
    const archiveTag=archiveResult.locator('.review-schedule-label');await archiveTag.waitFor();

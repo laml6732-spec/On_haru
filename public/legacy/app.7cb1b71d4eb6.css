@@ -2986,7 +2986,7 @@ body #page-records #new-reflect-page #dailyReflectionMood .rv-rating-heading[hid
 body #page-records #new-reflect-page #dailyReflectionMood .kona-rating-summary{padding:12px 14px!important;box-shadow:none!important}
 /* Mobile hierarchy: quiet navigation, compact check-in, useful space for the plan. */
 body #dock .tabs{padding:4px 5px 2px!important;gap:4px!important}
-body #dock .tabs button{font-size:calc((9.5px) * var(--kona-ui-scale,1))!important;font-weight:550!important;line-height:1.2!important;min-height:49px!important;height:49px!important;padding:5px 1px!important;gap:4px!important;border-radius:10px!important;letter-spacing:0!important}
+body #dock .tabs button{font-size:calc((11px) * var(--kona-ui-scale,1))!important;font-weight:550!important;line-height:1.2!important;min-height:49px!important;height:49px!important;padding:5px 1px!important;gap:4px!important;border-radius:10px!important;letter-spacing:0!important}
 body #dock .tabs button.active{font-weight:650!important;background:#eaf1eb!important}
 body #dock .tabs .navico,body #dock .tabs .navico svg,body #dock .tabs .navico img{width:20px!important;height:20px!important;min-width:20px!important}
 body #dock{padding-bottom:env(safe-area-inset-bottom,0px)!important}
@@ -5291,13 +5291,6 @@ body .app #page-capture .capture-tasks .capture-recent-head{
  min-height:28px!important;margin:0!important;padding:0 1px 6px!important;
  align-items:center!important;
 }
-body .app #page-capture .capture-tasks .capture-recent-head h2{
- color:#344B3F!important;font-weight:700!important;
-}
-body .app #page-capture .capture-tasks .capture-recent-head .mini-btn{
- min-height:44px!important;height:44px!important;border-radius:7px!important;
- color:#456D58!important;font-weight:650!important;
-}
 body .app #page-capture .capture-tasks .capture-task-row{
  display:flex!important;align-items:center!important;flex-wrap:nowrap!important;
  background:transparent!important;border:0!important;
@@ -5322,12 +5315,6 @@ body .app #page-capture .capture-tasks .done-tasks > summary{
 }
 body .app #page-capture .capture-tasks .capture-empty{
  margin:4px 0 8px!important;color:#677A6D!important;
-}
-html[data-appearance=dark] body .app #page-capture .capture-tasks .capture-recent-head h2{
- color:#E6F0E6!important;
-}
-html[data-appearance=dark] body .app #page-capture .capture-tasks .capture-recent-head .mini-btn{
- color:#C5DCC7!important;
 }
 
 body .app #page-capture .capture-tasks .capture-task-row .task-title .task-name{
