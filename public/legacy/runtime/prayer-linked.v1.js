@@ -185,17 +185,17 @@
   function heading(label){
     return node('div','prayer-list-caption',label);
   }
+  function prayerResponseRecords(){
+    return db.prayers.flatMap(prayer=>responseEntries(prayer).map(entry=>({
+      type:'response',date:entry.date||prayer.since||'',time:'',
+      title:prayerTitle(prayer),text:String(entry.text||''),prayer,
+      identity:'response:'+prayer.id+':'+entry.identity
+    })));
+  }
+  window.konaPrayerResponseRecords=prayerResponseRecords;
+
   function allPrayerRecords(){
-    const records=[],prayersById=new Map(db.prayers.map(p=>[p.id,p]));
-    // Include current response/gratitude entries AND legacy answer text, without duplicating
-    // records that are already represented by responseLogs.
-    for(const prayer of db.prayers){
-      responseEntries(prayer).forEach((entry,index)=>records.push({
-        type:'response',date:entry.date||prayer.since||'',time:'',
-        title:prayerTitle(prayer),text:String(entry.text||''),prayer,
-        identity:'response:'+prayer.id+':'+(entry.id||index)
-      }));
-    }
+    const records=prayerResponseRecords(),prayersById=new Map(db.prayers.map(p=>[p.id,p]));
     // Prayer-session notes are saved in day.sessions, including personal / morning
     // prayers with no prayerId. Never show unrelated Focus or Devotion memos here.
     for(const [date,value] of Object.entries(db.days||{})){
@@ -314,12 +314,14 @@
     else rows.forEach(p=>list.append(makeRow(p)));
   }
   function responseEntries(p){
-    const list=storedResponses(p).filter(x=>x&&typeof x==='object').map(x=>({date:x.date||'',text:x.text||'',id:x.id}));
+    const list=storedResponses(p).flatMap((entry,index)=>entry&&typeof entry==='object'? [{
+      date:entry.date||'',text:entry.text||'',identity:entry.id?'log:'+entry.id:'index:'+index
+    }]:[]);
     // Legacy answer notes remain visible even after a prayer is reopened.
     if(p.answered||p.note){
       const originalDate=p.legacyResponseDate||p.answered||p.since||'';
       const isDuplicate=list.some(x=>x.date===originalDate&&x.text===(p.note||''));
-      if(!isDuplicate)list.push({date:originalDate,text:p.note||'',legacy:true});
+      if(!isDuplicate)list.push({date:originalDate,text:p.note||'',identity:'legacy'});
     }
     return list.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   }
@@ -576,19 +578,20 @@
     if(globalHistory)globalHistory.hidden=true; // Detail owns prayer history.
   };
   const oldOpenFocusLibrary=openFocusLibrary;
-  openFocusLibrary=function(){
-    selectedId='';addOpen=false;filter='all';search='';detailView='preview';
+  openFocusLibrary=function({prayerId}={}){
+    selectedId=prayerId??'';addOpen=false;filter='all';search='';detailView='preview';
     detailObserver?.disconnect();
     modal.classList.remove('is-prayer-detail');
     detailBack.hidden=true;
     libraryTitle.hidden=false;
     librarySheet.setAttribute('aria-labelledby',libraryTitle.id);
-    oldOpenFocusLibrary.apply(this,arguments);
-    const kind=sess.started?sess.kind:sessKind;
+    const kind=prayerId?'prayer':sess.started?sess.kind:sessKind;
+    oldOpenFocusLibrary(kind);
     const globalHistory=modal.querySelector('.focus-history');
     if(globalHistory)globalHistory.hidden=kind==='prayer';
     if(kind==='prayer')renderPrayerBox();
   };
+  window.konaOpenPrayerRequest=prayerId=>openFocusLibrary({prayerId});
   // The legacy script renders Capture/Plan before this integration loads.
   // Populate the shortcut on the very first page load as well as later renders.
   if(document.querySelector('#page-today #pinRow .tasks-overview'))renderPins();

@@ -46,6 +46,14 @@ for(const {width,theme,lang} of [
     {id:'qa-focus-with-note',kind:'focus',task:'Review project dashboard',note:'QA focus session memo',start:'19:45',seconds:120}
    ];
    d.quickCaptureEntries=[{id:'qa-personal',text:'QA other personal note',time:'18:40',createdAt:'2026-11-14T04:40:00Z',tags:[],scheduleId:''}];
+   db.prayers=[
+    {id:'qa-family',title:'Family and outreach team',since:'2026-11-10',answered:'2026-11-11',
+     note:'QA response gratitude',
+     responseLogs:[{id:'qa-gratitude',date:'2026-11-11',text:'QA response gratitude'}]},
+    {id:'qa-friends',title:'Friends and neighbors',since:'2026-11-08',answered:'2026-11-09',
+     note:'QA legacy prayer answer'},
+    {id:'qa-closed',title:'Closed without a note',since:'2026-11-10',answered:'2026-11-12'}
+   ];
    const old=day('2026-11-12');old.reflectionNotes={insight:'QA earlier reflection'};
    old.checkins.morning={note:'QA earlier check-in',moodTime:'09:00'};
    const saved=save();render();
@@ -99,6 +107,47 @@ for(const {width,theme,lang} of [
   verify(r,'No horizontal viewport overflow',overflow<=2,overflow);
   await page.screenshot({path:out+'/'+id+'-archive.png',fullPage:true,animations:'disabled'});
 
+  const filter=page.locator('#archiveFilterModal');
+  const openFilter=()=>page.locator('.archive-filter-trigger').click();
+  const applyFilter=()=>filter.locator('#archiveFilterDone').click();
+  const pickFilter=(name,value)=>filter.locator('label').filter({
+   has:page.locator('input[name="'+name+'"][value="'+value+'"]')
+  }).click();
+  await openFilter();
+  await pickFilter('archive-type','prayer');
+  await applyFilter();
+  const prayerRows=results.locator('button.archive-search-result');
+  const visibleRows=await prayerRows.evaluateAll(rows=>rows.map(row=>[row.dataset.recordId,row.dataset.recordDate]));
+  const response=prayerRows.filter({hasText:'QA response gratitude'});
+  const legacy=prayerRows.filter({hasText:'QA legacy prayer answer'});
+  verify(r,'Prayer filter keeps timer entries and shows each saved response on its own date',
+   visibleRows.length===4&&visibleRows[0][0]==='s-qa-prayer-without-note'&&
+   visibleRows[1][0]==='s-qa-prayer-with-note'&&visibleRows[2][1]==='2026-11-11'&&
+   visibleRows[3][1]==='2026-11-09'&&await response.count()===1&&await legacy.count()===1,visibleRows);
+  const responseLabel=lang==='ko'?'응답·감사':'Response / gratitude';
+  verify(r,'Response heading names the type and topic, with the original body below',
+   await response.locator('.archive-result-head').textContent()===responseLabel+' · Family and outreach team'&&
+   await response.locator('.archive-search-preview').textContent()==='QA response gratitude');
+  const query=page.locator('#archive-search-input');
+  await openFilter();
+  await query.fill('legacy prayer answer');
+  verify(r,'Prayer search matches response body text',await prayerRows.count()===1&&await legacy.count()===1);
+  await query.fill('');
+  await pickFilter('archive-period','date');
+  await filter.locator('input[type=date]').fill('2026-11-11');
+  await applyFilter();
+  verify(r,'Exact date selects the saved response date',await prayerRows.count()===1&&await response.count()===1);
+  await response.click();
+  await results.getByRole('button',{name:lang==='ko'?'기도제목 보기':'Open prayer request'}).click();
+  const library=page.locator('#focusLibraryModal');
+  verify(r,'Response opens its original prayer request from Archive',
+   await library.isVisible()&&await library.locator('#prayerDetailHeading').textContent()==='Family and outreach team');
+  await library.locator('[data-close]').first().click();
+  verify(r,'Closing the prayer request returns to the filtered list',await response.isVisible());
+  await openFilter();
+  await filter.locator('#archiveFilterReset').click();
+  await applyFilter();
+
   // Detail view must also show Prayer · topic, with its original note in the body.
   await prayer.click();
   const action=results.locator('.archive-search-result-wrap:has(button.archive-search-result[data-record-id="s-qa-prayer-with-note"]) .archive-record-extra button');
@@ -109,6 +158,10 @@ for(const {width,theme,lang} of [
   verify(r,'Detailed prayer retains heading and note separation',detail.meta.includes(lang==='ko'?'기도':'Prayer')&&detail.meta.includes('Family and outreach team')&&detail.body==='QA Prayer Content written during the session',detail);
   await page.screenshot({path:out+'/'+id+'-prayer-detail.png',animations:'disabled'});
   await page.reload({waitUntil:'domcontentloaded'});
+  await page.evaluate(()=>{
+   document.getElementById('launchScreen')?.remove();
+   document.getElementById('tutorialModal').hidden=true;
+  });
   const persisted=await page.evaluate(()=>({
    note:db.days['2026-11-13']?.sessions?.find(x=>x.id==='qa-prayer-with-note')?.note,
    topic:db.days['2026-11-13']?.sessions?.find(x=>x.id==='qa-prayer-with-note')?.task,
