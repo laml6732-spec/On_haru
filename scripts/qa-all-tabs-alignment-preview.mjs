@@ -159,6 +159,14 @@ for(const width of widths)for(const theme of ['light','dark'])for(const language
     for(const [name,control] of peers){
      keylines.push({name:'Task '+name,delta:on(title)&&on(control)?Math.abs(contentLeft(title)-box(control).left):Infinity});
     }
+    const remove=root.querySelector('#taskDelete'),save=root.querySelector('#taskSave');
+    if(on(remove)&&on(save)){
+     measure('Task delete left edge',box(remove).left,contentLeft(title));
+     measure('Task delete and save center',box(remove).cy,box(save).cy);
+     measure('Task delete and save height',box(remove).height,box(save).height);
+     const style=getComputedStyle(remove);
+     keylines.push({name:'Task delete outline visible',delta:style.borderLeftStyle==='solid'&&parseFloat(style.borderLeftWidth)>=1?0:Infinity});
+    }
    }
    if(root.matches('.modal-under')){
     const close=root.querySelector('.sheet .top .close');
