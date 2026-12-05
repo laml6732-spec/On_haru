@@ -295,3 +295,46 @@ body .app #page-records #archive-search-results .archive-checkin-feeling{
 body .app #page-records #archive-search-results .archive-checkin-class-group .archive-result-head{
   display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:4px 6px!important;min-width:0!important;
 }
+
+/* Archive opens in reading mode. Search and filters share one sheet. */
+#archive-search .archive-scope-heading{
+  flex:1;min-width:0;margin:0;padding-inline-start:2px;
+  color:var(--ink);font-size:calc(14px * var(--kona-ui-scale,1));line-height:1.4;
+}
+#archive-search .archive-filter-trigger{
+  flex:none;min-height:44px;padding:0 12px;border:1px solid var(--line);
+  border-radius:10px;background:var(--surface);color:var(--ink);
+  font:inherit;font-size:calc(13px * var(--kona-ui-scale,1));font-weight:650;
+}
+#archive-search .archive-filter-trigger.is-active{
+  border-color:var(--hero-ink);background:color-mix(in srgb,var(--hero-ink) 12%,var(--surface));
+}
+#archiveFilterModal .sheet{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+#archiveFilterModal #archiveFilterQuery{position:relative;margin-top:8px}
+#archiveFilterModal #archive-search-input{
+  width:100%;min-height:44px;padding:8px 46px 8px 12px;
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;
+  font:inherit;
+}
+#archiveFilterModal #archive-search-input::-webkit-search-cancel-button{display:none}
+#archiveFilterModal #archive-search-clear{
+  position:absolute;inset-block-start:0;inset-inline-end:0;min-width:44px;min-height:44px;
+  border:0;background:transparent;color:var(--ink);font-size:20px;
+}
+#archiveFilterModal .archive-filter-field,#archiveFilterModal .archive-filter-star{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;
+  padding:4px 2px;border-bottom:1px solid var(--line);color:var(--ink);
+  font-size:calc(13px * var(--kona-ui-scale,1));
+}
+#archiveFilterModal .archive-filter-field[hidden],#archiveFilterModal #archive-search-clear[hidden]{display:none}
+#archiveFilterModal .archive-filter-field :is(select,input){
+  max-width:64%;min-width:0;min-height:40px;padding-inline:5px;
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;
+  font:inherit;
+}
+#archiveFilterModal .archive-filter-star{justify-content:flex-start}
+#archiveFilterModal .archive-filter-star input{width:17px;height:17px;margin:0;accent-color:var(--hero-ink)}
+#archiveFilterModal .archive-filter-actions{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;
+}
+#archiveFilterModal .archive-filter-actions button{min-height:44px}

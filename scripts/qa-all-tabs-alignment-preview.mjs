@@ -389,11 +389,11 @@ for(const width of widths)for(const theme of ['light','dark'])for(const language
   }
   await page.locator('#rev-archive').click();
   await state('review-archive-closed','#page-records');
-  const filters=page.locator('#page-records .archive-filter-disclosure>summary').first();
+  const filters=page.locator('#page-records .archive-filter-trigger').first();
   if(await visible(filters)){
     await attempt(row,'Archive filter open',async()=>filters.click());
-    await state('review-archive-filter-open','#page-records');
-    await attempt(row,'Archive filter close',async()=>filters.click());
+    await state('review-archive-filter-open','#archiveFilterModal');
+    await attempt(row,'Archive filter close',async()=>page.locator('#archiveFilterDone').click());
     await state('review-archive-filter-closed','#page-records');
   }
   await attempt(row,'Settings open',async()=>page.locator('.app-settings-shortcut').click());

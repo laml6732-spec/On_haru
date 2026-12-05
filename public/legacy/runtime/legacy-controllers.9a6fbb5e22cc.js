@@ -2742,7 +2742,7 @@ if(!panel){panel=document.createElement('section');panel.id='new-reflect-page';b
 let reflectionSettingsShortcut=root.querySelector('#review-reflection-settings');if(!reflectionSettingsShortcut){reflectionSettingsShortcut=document.createElement('button');reflectionSettingsShortcut.id='review-reflection-settings';reflectionSettingsShortcut.type='button';reflectionSettingsShortcut.className='reflection-settings-link';reflectionSettingsShortcut.setAttribute('aria-label',KonaI18n.t("Reflection settings",true));reflectionSettingsShortcut.title=KonaI18n.t("Reflection settings",true);reflectionSettingsShortcut.textContent='⚙';box.after(reflectionSettingsShortcut)}
 let archiveSearch=root.querySelector('#archive-search');if(!archiveSearch){archiveSearch=document.createElement('section');archiveSearch.id='archive-search';archiveSearch.className='archive-search';const label=document.createElement('label');label.htmlFor='archive-search-input';label.textContent=KonaI18n.t("Search records");const row=document.createElement('div');row.className='archive-search-row';const input=document.createElement('input');input.id='archive-search-input';input.type='search';input.setAttribute('aria-label',KonaI18n.t("Search records",true));const clear=document.createElement('button');clear.id='archive-search-clear';clear.type='button';clear.textContent=KonaI18n.t("Clear");clear.setAttribute('aria-label',KonaI18n.t("Clear record search",true));const status=document.createElement('p');status.id='archive-search-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');const results=document.createElement('div');results.id='archive-search-results';row.append(input,clear);archiveSearch.append(label,row,status,results);const picker=root.querySelector('.kx-archive-select');if(picker)picker.after(archiveSearch);else navOld.before(archiveSearch)}
 const notebookPanel=document.createElement('section');notebookPanel.id='new-notebook-page';notebookPanel.hidden=true;notebookPanel.setAttribute('aria-labelledby','rev-notebook');archiveSearch.after(notebookPanel);
-window.__konaReflectControllerReady=true;let mode='reflect',reflectPeriod='daily',weeklyOffset=0,weeklySelectedDate='',ratingEditorOpen=false,weeklyRecordsExpanded=false,archivePeriod='all',archiveFiltersOpen=false;
+window.__konaReflectControllerReady=true;let mode='reflect',reflectPeriod='daily',weeklyOffset=0,weeklySelectedDate='',ratingEditorOpen=false,weeklyRecordsExpanded=false,archivePeriod='all';
 function el(tag,text,cls){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function reflectTimestamp(iso){
  if(typeof iso!=='string'||!iso.trim())return null;
@@ -2878,7 +2878,7 @@ if(section.key==='checkins'){
  group.append(bar,content);return group;
 }
 let reviewActiveEdit=null,archiveDetailRecord=null,archiveReturnState=null,archiveType='all',archiveContext='all',archiveMeaning='all',archiveExactDate='';
-let archiveSearchOpen=false;const archiveExpandedRecords=new Set();
+const archiveExpandedRecords=new Set();
 document.addEventListener('click',event=>{if(!reviewActiveEdit||!reviewActiveEdit.dirty()||!event.target.closest('button,summary,a'))return;const current=reviewActiveEdit.element;if(current?.contains(event.target))return;event.preventDefault();event.stopImmediatePropagation();toast(KonaI18n.t("Save or cancel the note you are editing first."));},true);
 document.addEventListener('change',event=>{if(reviewActiveEdit?.dirty()&&event.target.id==='datePicker'){event.preventDefault();event.stopImmediatePropagation();event.target.value=date;toast(KonaI18n.t("Save or cancel your note before changing the date."))}},true);
 function reviewCanEdit(){if(!reviewActiveEdit)return true;if(reviewActiveEdit.dirty()){toast(KonaI18n.t("Save or cancel the note you are editing first."));return false}reviewActiveEdit.cancel();return true}
@@ -3470,16 +3470,103 @@ function drawNotebookSection(){
  }
  input.oninput=()=>{notebookQuery=input.value;drawList()};drawList();return section;
 }
+const archiveFilterModal=document.getElementById('archiveFilterModal');
+const archiveQuery=document.getElementById('archive-search-input');
+const archiveQueryClear=document.getElementById('archive-search-clear');
+const archiveFilterFields=document.getElementById('archiveFilterFields');
+const archiveFilterTrigger=el('button',undefined,'archive-filter-trigger');
+archiveFilterTrigger.type='button';
+archiveFilterTrigger.setAttribute('aria-haspopup','dialog');
+archiveFilterTrigger.setAttribute('aria-controls','archiveFilterModal');
+const archiveScopeHeading=el('h2',undefined,'archive-scope-heading');
+const archiveSearchRow=archiveSearch.querySelector('.archive-search-row');
+archiveSearchRow.replaceChildren(archiveScopeHeading,archiveFilterTrigger);
+archiveSearch.querySelector('label[for="archive-search-input"]')?.remove();
+document.getElementById('archiveFilterQuery').append(archiveQuery,archiveQueryClear);
+
+function resetArchiveFilters(){
+ archiveQuery.value='';
+ archiveMeaning=archiveType=archiveContext=archivePeriod='all';
+ archiveExactDate='';
+ if(!archiveFilterModal.hidden)drawArchiveFilterFields(reviewArchiveRecords());
+ drawArchiveSearch();
+}
+
+function drawArchiveFilterFields(records){
+ const word=archiveMoodText;
+ const fields=archiveFilterFields;
+ fields.replaceChildren();
+ const starLabel=el('label',undefined,'archive-filter-star');
+ const star=el('input');
+ star.type='checkbox';
+ star.checked=archiveMeaning==='saved';
+ star.onchange=()=>{if(!reviewCanEdit()){star.checked=archiveMeaning==='saved';return}archiveMeaning=star.checked?'saved':'all';drawArchiveSearch()};
+ starLabel.append(star,el('span',word('Starred records only','별표한 기록만 보기')));
+ fields.append(starLabel);
+
+ function select(label,options,value,change){
+  const row=el('label',undefined,'archive-filter-field');
+  const control=el('select');
+  for(const [key,text] of options)control.append(new Option(text,key));
+  control.value=value;
+  control.onchange=()=>{if(!reviewCanEdit()){control.value=value;return}change(control.value);value=control.value;drawArchiveSearch()};
+  row.append(el('span',label),control);
+  fields.append(row);
+  return control;
+ }
+
+ const when=select(KonaI18n.t('Period'),[['all',KonaI18n.t('All dates')],['week',KonaI18n.t('This week')],['month',KonaI18n.t('This month')],['date',KonaI18n.t('On a date')]],archivePeriod,value=>{
+  archivePeriod=value;
+  if(value==='date'&&!archiveExactDate)archiveExactDate=date;
+  dateField.value=archiveExactDate;
+  dateRow.hidden=value!=='date';
+ });
+ const dateRow=el('label',undefined,'archive-filter-field');
+ dateRow.hidden=when.value!=='date';
+ const dateField=el('input');
+ dateField.type='date';
+ dateField.value=archiveExactDate;
+ dateField.onchange=()=>{if(!reviewCanEdit()){dateField.value=archiveExactDate;return}archiveExactDate=dateField.value;drawArchiveSearch()};
+ dateRow.append(el('span',KonaI18n.t('Record date')),dateField);
+ fields.append(dateRow);
+
+ select(KonaI18n.t('Type'),[['all',KonaI18n.t('All types')],['schedule',word('Schedule-linked','일정별')],['practice',word('Prayer · Focus · Devotion','기도 · 포커스 · 묵상')],['personal',word('Unlinked notes','일정과 무관한 메모')]],archiveType,value=>archiveType=value);
+ const contexts=new Map();
+ for(const record of records){
+  if(record.scheduleId)contexts.set('schedule:'+record.scheduleId,record.scheduleLabel);
+  if(record.sessionKind)contexts.set('kind:'+record.sessionKind,record.sessionKind[0].toUpperCase()+record.sessionKind.slice(1));
+  if(record.kind==='class')contexts.set('kind:class',KonaI18n.t('Class review'));
+ }
+ select(KonaI18n.t('Context'),[['all',KonaI18n.t('All contexts')],...contexts],archiveContext,value=>archiveContext=value);
+}
+
+archiveFilterTrigger.onclick=()=>{
+ drawArchiveFilterFields(reviewArchiveRecords());
+ openSheet('archiveFilterModal');
+};
+archiveFilterModal.querySelectorAll('[data-close]').forEach(button=>{
+ button.onclick=()=>closeSheet('archiveFilterModal');
+});
+archiveFilterModal.onclick=event=>{
+ if(event.target===archiveFilterModal)closeSheet('archiveFilterModal');
+};
+document.getElementById('archiveFilterReset').onclick=()=>{
+ resetArchiveFilters();
+ document.getElementById('archiveFilterDone').focus({preventScroll:true});
+};
+archiveQuery.addEventListener('keydown',event=>{
+ if(event.key==='Enter'&&!event.isComposing){event.preventDefault();closeSheet('archiveFilterModal')}
+});
+
 function drawArchiveSearch(){
- const input=document.getElementById('archive-search-input'),results=document.getElementById('archive-search-results'),status=document.getElementById('archive-search-status');if(!input||!results||!status)return;
- archiveSearch.append(status);status.hidden=!!archiveDetailRecord;root.classList.add('review-modern-archive');root.classList.remove('archive-searching');other.forEach(p=>p.style.display='none');document.getElementById('archivedWeeklyReflection')?.remove();archiveSearch.querySelectorAll('.archive-toolbar,.archive-back,.archive-filter-disclosure,.archive-active-filters,.archive-filter-row,.archive-period-row,.review-archive-context,.review-saved-filters,.archive-mood-view-switch,.archive-mood-panel,.archive-records-search-button,.archive-records-search-back,.archive-records-star-button,.archive-records-condition-strip').forEach(n=>n.remove());
- const searchRow=archiveSearch.querySelector('.archive-search-row'),label=archiveSearch.querySelector('label[for="archive-search-input"]');
+ const input=archiveQuery,results=document.getElementById('archive-search-results'),status=document.getElementById('archive-search-status');if(!input||!results||!status)return;
+ archiveSearch.append(status);status.hidden=!!archiveDetailRecord;root.classList.add('review-modern-archive');root.classList.remove('archive-searching');other.forEach(p=>p.style.display='none');document.getElementById('archivedWeeklyReflection')?.remove();archiveSearch.querySelectorAll('.archive-back,.archive-records-condition-strip').forEach(n=>n.remove());
  input.placeholder=archiveMoodText('Search records…','기록 검색…');
- // Preserve the input/clear controls across Archive rerenders while putting Filters beside search.
- let searchWrap=searchRow.querySelector('.archive-search-input-wrap');
- if(!searchWrap){searchWrap=el('div',undefined,'archive-search-input-wrap');searchRow.prepend(searchWrap);searchWrap.append(input,document.getElementById('archive-search-clear'))}
- searchRow.hidden=!!archiveDetailRecord;searchWrap.hidden=!archiveSearchOpen;searchRow.dataset.archiveSearchMode=archiveSearchOpen?'input':'browse';results.hidden=false;results.replaceChildren();status.textContent='';
- label?.style.removeProperty('display');searchRow.style.removeProperty('display');results.style.removeProperty('display');status.style.removeProperty('display');
+ input.setAttribute('aria-label',archiveMoodText('Search records','기록 검색'));
+ archiveQueryClear.setAttribute('aria-label',archiveMoodText('Clear record search','검색어 지우기'));
+ archiveSearchRow.hidden=!!archiveDetailRecord;
+ results.hidden=false;results.replaceChildren();status.textContent='';
+ archiveSearchRow.style.removeProperty('display');results.style.removeProperty('display');status.style.removeProperty('display');
  // Archive opens directly to Records. Mood scores remain in stored Check-ins.
  const all=reviewArchiveRecords(),query=input.value.trim();const clear=document.getElementById('archive-search-clear');if(clear)clear.hidden=!query;
  if(archiveDetailRecord){
@@ -3488,45 +3575,6 @@ function drawArchiveSearch(){
   results.append(el('h3',fmt(record.date),'archive-date-group'));const row=reviewRow(record);results.append(row);if(record.kind==='weekly-reflection')konaBindEditTarget(row.querySelector('.rv-note-preview'),KonaI18n.t("Open reflection · ")+record.date,()=>{if(!reviewCanEdit())return;archiveDetailRecord=null;if(date!==record.date)changeDate(record.date);if(record.kind==='weekly-reflection')openWeeklyAt(record.date);else{mode='reflect';reflectPeriod='daily';renderRecords();reviewJumpToReflection()}});else if(record.kind==='meal')konaBindEditTarget(row.querySelector('.rv-note-preview'),KonaI18n.t("Change meal note · ")+record.date,()=>{if(date!==record.date)changeDate(record.date);const event=dayEvents(record.date).find(e=>e.id===record.sourceId);if(event)openMealLog(event)});return;
  }
  root.classList.remove('archive-detail');
- const toolbar=el('div',undefined,'archive-toolbar');searchRow.after(toolbar);
- const filters=el('div',undefined,'archive-filter-row review-filters');
- function selectFilter(label,options,value,change){const wrap=el('label',undefined,'review-filter');wrap.append(el('span',label));const select=el('select');select.setAttribute('aria-label',label);for(const [id,text] of options)select.append(new Option(text,id));select.value=value;select.onchange=()=>{if(!reviewCanEdit())return;archiveFiltersOpen=true;change(select.value);drawArchiveSearch()};wrap.append(select);filters.append(wrap)}
- selectFilter(KonaI18n.t("Type"),[['all',KonaI18n.t("All types")],['schedule',archiveMoodText('Schedule-linked','일정별')],['practice',archiveMoodText('Prayer · Focus · Devotion','기도 · 포커스 · 묵상')],['personal',archiveMoodText('Unlinked notes','일정과 무관한 메모')]],archiveType,v=>archiveType=v);
- const contexts=new Map();for(const record of all){if(record.scheduleId)contexts.set('schedule:'+record.scheduleId,record.scheduleLabel);if(record.sessionKind)contexts.set('kind:'+record.sessionKind,record.sessionKind[0].toUpperCase()+record.sessionKind.slice(1));if(record.kind==='class')contexts.set('kind:class',KonaI18n.t("Class review"))}
- selectFilter(KonaI18n.t("Context"),[['all',KonaI18n.t("All contexts")],...contexts],archiveContext,v=>archiveContext=v);
- selectFilter(KonaI18n.t("Period"),[['all',KonaI18n.t("All dates")],['week',KonaI18n.t("This week")],['month',KonaI18n.t("This month")],['date',KonaI18n.t("On a date")]],archivePeriod,v=>{archivePeriod=v;if(v==='date'&&!archiveExactDate)archiveExactDate=date});
- if(archiveMeaning!=='all')selectFilter(KonaI18n.t("Saved filter"),[['saved',KonaI18n.t("All saved")],['pinned',KonaI18n.t("📌 Pinned")],['highlighted',KonaI18n.t("Highlighted")],['revisit',KonaI18n.t("Revisited")]],archiveMeaning,v=>archiveMeaning=v);
- const disclosure=el('details',undefined,'archive-filter-disclosure');
- disclosure.open=archiveFiltersOpen;
- disclosure.ontoggle=()=>{if(disclosure.isConnected)archiveFiltersOpen=disclosure.open};
- const appliedCount=Number(archiveType!=='all')+Number(archiveContext!=='all')+Number(archivePeriod!=='all')+Number(archiveMeaning!=='all'&&archiveMeaning!=='saved');
- const summary=el('summary',undefined,'archive-filter-summary');summary.title=archiveMoodText('Filters','필터');summary.dataset.active=String(!!appliedCount);
- summary.setAttribute('aria-label',summary.title+(appliedCount?' · '+appliedCount:''));
- summary.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>';
- const popover=el('div',undefined,'archive-records-filter-popover');popover.append(filters);disclosure.append(summary,popover);
- searchRow.append(disclosure);
- const context=el('div',undefined,'review-archive-context');
- filters.after(context);
- if(archivePeriod==='date'){const picked=el('input');picked.type='date';picked.value=archiveExactDate;picked.setAttribute('aria-label',KonaI18n.t("Record date",true));picked.onchange=()=>{archiveExactDate=picked.value;archiveFiltersOpen=true;drawArchiveSearch()};context.append(picked)}
- const reset=el('button',KonaI18n.t("Clear filters"));reset.type='button';
- reset.hidden=!query&&archiveType==='all'&&archiveContext==='all'&&archivePeriod==='all'&&archiveMeaning==='all';
- reset.onclick=()=>{input.value='';archiveType='all';archiveContext='all';archivePeriod='all';archiveExactDate='';archiveMeaning='all';drawArchiveSearch();input.focus()};
- context.append(reset);
- const chips=el('div',undefined,'archive-active-filters');
- function chip(label,value,clear){
-  if(!value)return;
-  const button=el('button',label+': '+value+' ×','archive-active-filter-chip');
-  button.type='button';button.setAttribute('aria-label',archiveMoodText('Clear ','해제: ')+label+' '+value);
-  button.onclick=()=>{clear();drawArchiveSearch()};
-  chips.append(button);
- }
- const typeLabels={schedule:archiveMoodText('Schedule-linked','일정별'),practice:archiveMoodText('Prayer · Focus · Devotion','기도 · 포커스 · 묵상'),personal:archiveMoodText('Unlinked notes','일정과 무관한 메모')};
- if(archiveType!=='all')chip(KonaI18n.t('Type'),typeLabels[archiveType]||archiveType,()=>archiveType='all');
- if(archiveContext!=='all')chip(KonaI18n.t('Context'),contexts.get(archiveContext.replace(/^schedule:/,'schedule:'))||archiveContext.replace(/^kind:/,''),()=>archiveContext='all');
- if(archivePeriod!=='all')chip(KonaI18n.t('Period'),archivePeriod==='date'?archiveExactDate:archivePeriod==='week'?KonaI18n.t('This week'):KonaI18n.t('This month'),()=>{archivePeriod='all';archiveExactDate=''});
- // Active filters are summarized in the slim sticky strip.
-
-
  const baseMatches=all.filter(r=>{
   if(r.kind==='anchor')return false;
   const type=archiveType==='all'||archiveSemanticGroup(r)===archiveType;
@@ -3536,32 +3584,26 @@ function drawArchiveSearch(){
  });
  const matches=baseMatches.filter(r=>archiveMeaning==='all'||(archiveMeaning==='saved'?archiveManuallySaved(r):konaSavedRecordMatches(r,archiveMeaning)))
   .sort((a,b)=>b.date.localeCompare(a.date)||String(b.recordedTime||'').localeCompare(String(a.recordedTime||'')));
- const starCount=baseMatches.filter(archiveManuallySaved).length,cap=n=>n>99?'99+':String(n);
- const searchButton=el('button',undefined,'archive-records-search-button');searchButton.type='button';searchButton.title=archiveMoodText('Search records','기록 검색');searchButton.setAttribute('aria-label',searchButton.title);searchButton.dataset.active=String(!!query);
- searchButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>';
- searchButton.onclick=()=>{archiveSearchOpen=true;drawArchiveSearch();requestAnimationFrame(()=>input.focus({preventScroll:true}))};
- const backButton=el('button','←','archive-records-search-back');backButton.type='button';backButton.setAttribute('aria-label',archiveMoodText('Close search','검색 닫기'));backButton.onclick=()=>{archiveSearchOpen=false;drawArchiveSearch()};
- const starButton=el('button',undefined,'archive-records-star-button'),starred=archiveMeaning==='saved';
- starButton.type='button';starButton.setAttribute('aria-pressed',String(starred));starButton.setAttribute('aria-label',starred?archiveMoodText('Show all records','전체 기록 보기'):archiveMoodText('Show starred records','별표한 기록 보기'));
- const starIcon=el('span',starred?'★':'☆','archive-star-icon');
- starIcon.setAttribute('aria-hidden','true');starButton.append(starIcon);
- starButton.append(el('span',starred?archiveMoodText('Starred','별표'):archiveMoodText('All','전체'),'archive-star-name'));
- starButton.append(el('span',cap(starred?starCount:baseMatches.length),'archive-star-count'));
- starButton.onclick=()=>{if(!reviewCanEdit())return;archiveMeaning=starred?'all':'saved';drawArchiveSearch()};
- if(archiveSearchOpen){searchRow.prepend(backButton);disclosure.hidden=true}else{searchRow.prepend(searchButton);searchWrap.after(starButton);disclosure.hidden=false}
- clear.textContent='×';clear.setAttribute('aria-label',archiveMoodText('Clear search','검색어 지우기'));
- const activeCriteria=!!query||archiveMeaning!=='all'||archiveType!=='all'||archiveContext!=='all'||archivePeriod!=='all';archiveSearch.classList.toggle('archive-records-has-condition',activeCriteria);
+ const appliedCount=Number(archiveType!=='all')+Number(archiveContext!=='all')+Number(archivePeriod!=='all')+Number(archiveMeaning!=='all'&&archiveMeaning!=='saved');
+ const activeCriteria=Boolean(query||appliedCount||archiveMeaning==='saved');
+ const filterLabel=archiveMoodText('Search & filters','검색·필터');
+ archiveScopeHeading.textContent=archiveMeaning==='saved'?archiveMoodText('Starred records','별표한 기록'):activeCriteria?archiveMoodText('Matching records','검색·필터 결과'):archiveMoodText('All records','모든 기록');
+ archiveFilterTrigger.textContent=filterLabel;
+ archiveFilterTrigger.classList.toggle('is-active',activeCriteria);
+ document.getElementById('archiveFilterHeading').textContent=filterLabel;
+ document.getElementById('archiveFilterDone').textContent=archiveMoodText('View records','기록 보기');
+ document.getElementById('archiveFilterReset').textContent=archiveMoodText('Reset','초기화');
+ document.getElementById('archiveFilterReset').disabled=!activeCriteria;
+ archiveQueryClear.textContent='×';
  if(activeCriteria){
   const strip=el('div',undefined,'archive-records-condition-strip'),parts=[];
-  if(archiveMeaning==='saved')parts.push('★ '+archiveMoodText('Starred','별표'));
-  else if(archiveMeaning!=='all')parts.push(archiveMoodText('Saved filter','저장 필터'));
   if(query)parts.push('⌕ '+query);
   if(archiveType!=='all'||archiveContext!=='all'||archivePeriod!=='all')parts.push(archiveMoodText('Filters','필터')+' · '+appliedCount);
   parts.push(matches.length+' '+archiveMoodText('records','개 기록'));
   strip.append(el('span',parts.join(' · '),'archive-condition-text'));
   const clearAll=el('button',archiveMoodText('Clear ×','해제 ×'),'archive-condition-clear');clearAll.type='button';clearAll.setAttribute('aria-label',archiveMoodText('Clear all filters','모든 필터 해제'));
-  clearAll.onclick=()=>{input.value='';archiveMeaning='all';archiveType='all';archiveContext='all';archivePeriod='all';archiveExactDate='';archiveFiltersOpen=false;archiveSearchOpen=false;drawArchiveSearch()};
-  strip.append(clearAll);toolbar.after(strip);
+  clearAll.onclick=resetArchiveFilters;
+  strip.append(clearAll);archiveSearchRow.after(strip);
  }
  status.textContent=matches.length+' '+(matches.length===1?KonaI18n.t("record"):KonaI18n.t("records"));
  status.title=archiveMoodText('Newest first','최신순');
@@ -3586,7 +3628,7 @@ function drawArchiveSearch(){
  const sortedDates=[...dates].sort((a,b)=>b.localeCompare(a));
  if(!sortedDates.length){
   results.append(el('p',archiveMoodText('No records match your criteria.','조건에 맞는 기록이 없어요'),'archive-empty'));
-  if(activeCriteria){const resetButton=el('button',archiveMoodText('Clear filters','필터 해제'),'archive-empty-clear');resetButton.type='button';resetButton.onclick=()=>{input.value='';archiveMeaning='all';archiveType='all';archiveContext='all';archivePeriod='all';archiveExactDate='';archiveFiltersOpen=false;archiveSearchOpen=false;drawArchiveSearch()};results.append(resetButton)}
+  if(activeCriteria){const resetButton=el('button',archiveMoodText('Clear filters','필터 해제'),'archive-empty-clear');resetButton.type='button';resetButton.onclick=resetArchiveFilters;results.append(resetButton)}
  }
  function addArchiveRecord(record,parent=results){
   const key=record.date+'|'+record.id,expanded=archiveExpandedRecords.has(key);
