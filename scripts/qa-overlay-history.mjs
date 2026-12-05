@@ -114,10 +114,10 @@ try {
 
     await tab('records');
     await open('#rev-archive');
-    await open('.archive-filter-disclosure summary');
+    await open('.archive-filter-trigger');
     await expectDepth(1);
     await back(0);
-    await wait('.archive-filter-disclosure[open]', 'hidden');
+    await wait('#archiveFilterModal', 'hidden');
     await page.evaluate(() => window.konaOpenArchiveRecord(date, 'qa-back-note'));
     await wait('.archive-back');
     await expectDepth(1);
