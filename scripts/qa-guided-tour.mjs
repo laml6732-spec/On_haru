@@ -81,18 +81,26 @@ try {
       await page.locator('.onharu-dialog-cancel').click();
       assert.equal(await page.locator('#guidedTour').isVisible(), true);
       const next = page.locator('#tourNext');
+      assert.equal(await page.locator('#tourBack').isVisible(), false);
       await page.locator('#morningPrayerPrompt button.guided-target').click();
+      assert.equal(await page.locator('#focusStart.guided-target').count(), 1);
+      assert.match(await page.locator('#tourCopy').innerText(), /편한 시간을|Choose a time/);
       await page.locator('#focusDurations [data-time="2"]').click();
       await page.locator('#focusStart').click();
-      await page.locator('#focusEnd').waitFor();
+      await page.locator('#focusEnd.guided-target').waitFor();
+      assert.match(await page.locator('#tourCopy').innerText(), /종료|Finish/);
       assert.equal(await page.evaluate(() => localStorage.getItem(ACTIVE_SESSION_KEY)), null);
       await page.screenshot({ path: output + '/' + width + '-prayer.png' });
       await page.waitForTimeout(1150);
       await page.locator('#focusEnd').click();
-      await page.locator('#choiceModal').waitFor();
-      assert.match(await page.locator('#choiceTitle').innerText(), lang === 'ko' ? /아침기도/ : /Morning prayer/);
+      await next.waitFor();
+      assert.equal(await page.locator('#choiceModal').isVisible(), false);
+      assert.equal(await page.locator('#focusStart').isVisible(), false);
+      assert.equal(await skip.isVisible(), false);
+      assert.match(await page.locator('#tourHeading').innerText(), /아침기도를 마쳤어요|Morning prayer is complete/);
+      assert.match(await page.locator('#tourCopy').innerText(), /한 줄로 이어가|into one line/);
       await page.screenshot({ path: output + '/' + width + '-prayer-complete.png' });
-      await page.locator('#choiceList .morning-prayer-primary').click();
+      await next.click();
       const anchor = lang === 'ko'
         ? '마음이 급해질 때, 잠깐 멈추고 하나님을 떠올리자.'
         : 'When I feel rushed, I’ll pause and turn my thoughts back to God.';
@@ -123,21 +131,29 @@ try {
       await page.screenshot({ path: output + '/' + width + '-plan.png' });
       await page.locator('#taskSave').click();
       assert.equal(await page.evaluate(() => db.tasks.length), 1);
+      await page.locator('#tourHeading').filter({hasText: /산책을 할 일에 담았어요|Your walk is on the list/}).waitFor();
+      assert.equal(await skip.isVisible(), false);
       await next.click();
       await assertEditorClear(page, '#qc-text');
       assert.match(await page.locator('#qc-text').inputValue(), /점심 먹고 잠깐 걸었더니|short walk after lunch/);
       if (width === 390) await page.locator('#qc-text').fill('Practice note from the walk');
-      await page.locator('#qc-v2 [data-tag="meaning_listening"]').click();
+      await page.locator('#qc-v2 [data-tag="meaning_listening"].guided-target').click();
+      await page.locator('#qc-submit.guided-target').waitFor();
+      assert.match(await page.locator('#tourCopy').innerText(), /메모 저장|Save note/);
       await page.locator('#qc-submit').click();
       assert(await page.evaluate(() => day(date).quickCaptureEntries.some(
         note => note.time === '12:40' && note.tags.includes('meaning_listening'),
       )));
+      await page.locator('#tourHeading').filter({hasText: /점심 메모를 남겼어요|Your lunch note is saved/}).waitFor();
       await next.click();
-      await page.locator('#focusLibraryOpen').click();
+      assert.equal(await next.isVisible(), false);
+      await page.locator('#focusLibraryOpen.guided-target').click();
       const prayerName = lang === 'ko' ? '힘이 필요한 날' : 'Days when I need strength';
       assert.ok((await page.locator('#tourCopy').innerText()).includes(prayerName));
-      await page.locator('.prayer-row-main').filter({hasText: prayerName}).click();
+      await page.locator('.prayer-row-main.guided-target').filter({hasText: prayerName}).click();
       assert(await page.locator('.prayer-record-text').count() >= 2);
+      assert.match(await page.locator('#tourCopy').innerText(), /응답·감사를 읽어|note of thanks/);
+      await next.waitFor();
       await next.click();
       await page.locator('.rv-timeline img.kona-sheep-icon').first().waitFor();
       assert.equal(await page.locator('.rv-anchor-text').first().innerText(), width === 390 ? anchor : sampleAnchor);
