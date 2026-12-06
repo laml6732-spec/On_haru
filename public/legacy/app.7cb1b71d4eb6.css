@@ -3592,7 +3592,13 @@ body .app #page-records #new-reflect-page .review-v3-section .rv-linked-group h5
 
 /* User note title and hanging emoji alignment. */
 body .app #qc-note-title{display:block;width:100%;box-sizing:border-box;min-height:44px;margin:0 0 4px;padding:8px 0;border:0;border-bottom:1px solid #e0e7e1;background:transparent;font-family:inherit;font-size:calc((var(--reading-size,13.5px)) * var(--kona-ui-scale,1));font-weight:600;color:#30454d;border-radius:0}body .app .capture-recent-title{display:block;font-size:calc((var(--reading-size,13.5px)) * var(--kona-ui-scale,1));font-weight:600;margin:4px 0}
-body .app #page-records :is(#new-reflect-page,#archive-search-results) .review-has-emoji :is(.rv-user-note-title,.rv-note-preview){position:relative;box-sizing:border-box}body .app #page-records .review-note-leading-emoji{position:absolute;left:0;top:0;display:inline-block;width:1.5em;text-align:left;font-weight:400;line-height:inherit}
+body .app #page-records :is(#new-reflect-page,#archive-search-results) .review-has-emoji :is(.rv-user-note-title,.rv-note-preview){position:relative;box-sizing:border-box}body .app #page-records .review-emoji-title-line{display:block;position:relative}
+body .app #page-records .review-note-leading-emoji{
+ position:absolute;inset-block-start:0;inset-inline-start:calc(-1 * var(--review-emoji-inset,2em));
+ display:grid;align-items:center;justify-items:start;width:1em;height:1lh;
+ font-size:1em;font-weight:400;line-height:inherit;
+}
+body .app #page-records .rv-note-preview > .review-note-leading-emoji{inset-inline-start:0}
 body .app #page-records #new-reflect-page .review-v3-section .rv-linked-group h5.review-event-heading{display:inline-flex!important;width:auto!important;max-width:100%;background:#edf2eb!important;border-radius:5px!important;padding:4px 7px!important;color:#52664e!important;box-sizing:border-box;margin-bottom:8px!important;font-weight:500!important}body .app #page-records .review-schedule-label{display:inline-block;background:#edf2eb;border-radius:5px;padding:4px 7px;color:#52664e;font-size:calc((11px) * var(--kona-ui-scale,1));font-weight:500;margin-bottom:8px}
 
 body .app #page-records :is(#new-reflect-page,#archive-search-results) .review-has-emoji .rv-note-preview{min-height:16.5px!important}
@@ -5013,8 +5019,7 @@ body .app #page-records #new-reflect-page .rv-timeline .rv-daily-check-header{
 }
 body .app #page-records #new-reflect-page .rv-timeline .rv-daily-checkin .rv-daily-phase-icon{width:20px!important}
 body .app #page-records #new-reflect-page .rv-timeline .review-v3-section .rv-linked-group.rv-daily-book-card>h5.rv-daily-book-heading{column-gap:.375em!important}
-body .app #page-records #new-reflect-page .rv-timeline .review-has-emoji .review-emoji-target{padding-left:1.375em!important}
-body .app #page-records #new-reflect-page .rv-timeline .review-note-leading-emoji{width:1em!important}
+body .app #page-records #new-reflect-page .rv-timeline .review-has-emoji .review-emoji-target{--review-emoji-inset:1.375em;padding-left:var(--review-emoji-inset)!important}
 
 /* Daily density: content rhythm without decorative left rails. */
 body .app #page-records #new-reflect-page .rv-timeline .review-linked-rail,
@@ -5124,14 +5129,9 @@ body .app #page-records #new-reflect-page[data-period=weekly] .weekly-reflection
 }
 /* Reserve an actual icon column: title padding previously reset it to zero. */
 body .app #page-records #new-reflect-page[data-period=weekly] .weekly-record.review-has-emoji .review-emoji-target{
- position:relative!important;padding-left:1.375em!important;min-width:0;overflow-wrap:anywhere;
+ --review-emoji-inset:1.375em;padding-left:var(--review-emoji-inset)!important;min-width:0;overflow-wrap:anywhere;
 }
-body .app #page-records #new-reflect-page[data-period=weekly] .weekly-record .review-note-leading-emoji{
- position:absolute!important;left:0!important;top:0!important;width:1em!important;height:1.5em!important;
- display:inline-flex!important;align-items:center!important;justify-content:center!important;
- margin:0!important;line-height:1.5!important;font-size:1em!important;
-}
-body .app #page-records #new-reflect-page[data-period=weekly] .weekly-record .review-note-leading-emoji .kona-sheep-icon{
+body .app #page-records .review-note-leading-emoji .kona-sheep-icon{
  width:1em!important;height:1em!important;margin:0!important;vertical-align:middle!important;object-fit:contain!important;
 }
 
