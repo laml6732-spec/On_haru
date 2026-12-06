@@ -2679,9 +2679,9 @@ body{background:var(--kona-paper)!important;color:var(--kona-ink)!important}
 #kx-settings[open] .settings-panel-body{border-radius:19px!important;background:#fffefa!important;padding:16px!important;box-shadow:0 10px 30px #18392a1a!important;gap:5px!important;color:var(--kona-ink)!important}
 #kx-settings[open] .kona-settings-heading{font-size:calc((19px) * var(--kona-ui-scale,1))!important;font-weight:780!important;line-height:1.3!important;letter-spacing:-.3px!important;margin:9px 0 7px!important;color:var(--kona-ink)!important}
 #kx-settings[open] .app-settings-back,#kx-settings[open] .settings-close{min-height:44px!important;color:#2c6550!important;font-size:calc((12px) * var(--kona-ui-scale,1))!important;font-weight:700!important}
-#kx-settings[open] #reviewBackupStatus{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;background:transparent!important;border:0!important;border-bottom:1px solid var(--kona-line)!important;padding:10px 0 13px!important;margin:0 0 5px!important}
+#kx-settings[open] :is(#reviewBackupStatus,.settings-backup-actions){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;background:transparent!important;border:0!important;padding:10px 0 0!important;margin:0!important}
 #kx-settings[open] #backupStatusText{grid-column:1/-1!important;font-size:calc((12px) * var(--kona-ui-scale,1))!important;color:var(--kona-muted)!important}
-#kx-settings[open] :is(#backupNow,#restoreNow){min-height:44px!important;border:1px solid #c9d9ce!important;border-radius:12px!important;background:var(--kona-green-wash)!important;color:var(--kona-green-dark)!important;font-size:calc((12px) * var(--kona-ui-scale,1))!important;padding:9px 6px!important}
+#kx-settings[open] :is(#backupNow,#restoreNow,.settings-backup-actions button){width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;font-weight:650!important;min-height:44px!important;border:1px solid #c9d9ce!important;border-radius:12px!important;background:var(--kona-green-wash)!important;color:var(--kona-green-dark)!important;font-size:calc((12px) * var(--kona-ui-scale,1))!important;padding:9px 6px!important}
 #kx-settings[open] .review-reset-link{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;border:0!important;margin:3px 0!important}
 #kx-settings[open] .review-reset-link button{width:100%!important;min-height:44px!important;border:1px solid var(--kona-line)!important;border-radius:12px!important;background:transparent!important;font-size:calc((12px) * var(--kona-ui-scale,1))!important;font-weight:670!important;padding:9px 5px!important;color:var(--kona-green-dark)!important}
 #kx-settings[open] #openAppReset{color:#984e52!important;border-color:#e5c9c9!important}
@@ -3760,7 +3760,6 @@ body .app #kx-settings .kona-settings-row select{box-sizing:border-box;width:var
 body .app #kx-settings .kona-settings-row input[type=checkbox]{width:24px;height:24px;accent-color:#326a51;flex:none;margin:0}
 body .app #kx-settings .kona-settings-row>button{min-height:44px;flex-shrink:0;max-width:48%;white-space:normal}
 body .app #kx-settings :is(.settings-save-status,.settings-help){font-size:calc((11px) * var(--kona-ui-scale,1));line-height:1.5;color:var(--sub)}
-body .app #kx-settings #reviewBackupStatus{display:flex!important;flex-wrap:wrap!important;margin:0!important;background:transparent!important;border:0!important;padding:4px 0!important}
 body .app #page-records #review-reflection-settings{display:none!important}
 :root body .app #page-records :is(#new-reflect-page,#archive-search-results) .review-record .rv-note-preview.review-preview:not(.review-expanded){display:-webkit-box!important;-webkit-line-clamp:var(--review-preview-lines,3)!important;-webkit-box-orient:vertical!important;overflow:hidden!important;max-height:calc(var(--reading-size,13.5px) * 1.55 * var(--review-preview-lines,3) + 4px)!important}
 
@@ -3835,6 +3834,21 @@ body :is(.rv-edit-actions,.review-entry-actions)>button:disabled{opacity:.45;cur
 :root[data-appearance=dark] body .rv-controls>button.review-delete{background:#392a28!important;color:#f0b9ad!important;border-color:#79554c!important}
 :root[data-appearance=dark] body .note-highlight-toggle{background:#393522!important;color:#f0df9a!important;border-color:#776a3e!important}
 :root[data-appearance=dark] body .note-highlight-toggle[aria-pressed=true]{background:#d9bd63!important;color:#302810!important;border-color:#d9bd63!important}
+/* Keep the record delete action aligned with the fields above the action row. */
+body #konaReviewEditor .rv-edit-actions > button {
+  flex: 1 1 0;
+}
+body #konaReviewEditor .rv-edit-actions > button.danger {
+  flex: 0 1 auto;
+  min-width: 68px;
+  background: #edf5ed;
+  border-color: #a2b9aa;
+}
+:root[data-appearance=dark] body #konaReviewEditor .rv-edit-actions > button.danger {
+  color: #f1a9a0 !important;
+  background: #23392d !important;
+  border-color: #5c7b68 !important;
+}
 /* Only the leading title/body receives emoji indentation. */
 body .app #page-records :is(#new-reflect-page,#archive-search-results) .review-has-emoji :is(.rv-user-note-title,.rv-note-preview){padding-left:0!important}
 body .app #page-records :is(#new-reflect-page,#archive-search-results) .review-has-emoji .review-emoji-target{position:relative;padding-left:2em!important}
