@@ -1324,7 +1324,15 @@ function commitTimerSession(markDone=false){
   if(sess.kind==='prayer'&&sess.prayerId){const p=db.prayers.find(p=>p.id===sess.prayerId);if(p)markPrayed(p,d)}
  }
  if(!tutorialPractice&&!save()){db=JSON.parse(before);toast('Could not save. Your timer and note are kept; try again or back up.');return false}
- const kind=sess.kind,fromMorningCheckin=kind==='prayer'&&sess.origin==='morning-checkin';sessKind=kind;sessDurMin=sess.dur/60;timerDraft(kind).note='';rememberTimer();sess=idleSess();storeActiveSession();afterTaskKey=null;if(date!==d)changeDate(d);else render();toast(KonaI18n.t("Session saved"));if(fromMorningCheckin){if(tutorialPractice&&guidedTourActive&&guidedIndex===0){guidedVisited.add(0);offerMorningPrayerCompletion(d,id);refreshGuidedStep()}else if(!tutorialPractice)offerMorningPrayerCompletion(d,id);}return true;
+ const kind=sess.kind,fromMorningCheckin=kind==='prayer'&&sess.origin==='morning-checkin';sessKind=kind;sessDurMin=sess.dur/60;timerDraft(kind).note='';rememberTimer();sess=idleSess();storeActiveSession();afterTaskKey=null;if(date!==d)changeDate(d);else render();if(fromMorningCheckin&&tutorialPractice&&guidedTourActive&&guidedIndex===0){
+  guidedVisited.add(0);
+  refreshGuidedStep();
+  $('tourNext').focus({preventScroll:true});
+ }else{
+  toast(KonaI18n.t("Session saved"));
+  if(fromMorningCheckin&&!tutorialPractice)offerMorningPrayerCompletion(d,id);
+ }
+ return true;
 }
 async function cancelTimer(){if(!sess.started)return;if((elapsed()>0||(sess.note||'').trim())&&!await onHaruConfirm(KonaI18n.t("Discard this session without saving its time or note?")))return;timerDraft(sess.kind).note='';save();sess=idleSess();storeActiveSession();renderFocus()}
 function tick(){if(sess.started&&page==='focus')updateClock();else if(sess.started)expireTimer()}
@@ -2328,7 +2336,8 @@ const guidedSteps=[
   title:tourCopy("눈을 뜨면, 기도부터","Start the morning with prayer"),
   copy:tourCopy("일어나자마자 이것저것 생각이 들기 전에, 잠깐 하나님께 마음을 돌려 보세요. ‘기도로 아침 시작하기’를 누르세요.","Before the day’s thoughts crowd in, take a moment to turn to God. Tap “Begin the day with prayer.”"),
   setupCopy:tourCopy("편한 시간을 고르고 ‘시작’을 누르세요.","Choose a time that feels right and tap “Start prayer.”"),
-  runningCopy:tourCopy("하나님과 함께 머물러 보세요. 기도를 마치면 ‘종료’를 누르세요.","Take a moment with God. When you’re done praying, tap “Finish.”"),useApp:true,done:()=>guidedVisited.has(0),feedback:tourCopy('기도를 마쳤어요.','Prayer complete.'),next:tourCopy("오늘의 한 줄 남기기","Write your one line for today")},
+  runningCopy:tourCopy("하나님과 함께 머물러 보세요. 기도를 마치면 ‘종료’를 누르세요.","Take a moment with God. When you’re done praying, tap “Finish.”"),useApp:true,done:()=>guidedVisited.has(0),doneTitle:tourCopy('아침기도를 마쳤어요','Morning prayer is complete'),
+  doneCopy:tourCopy('기도하며 마음에 남은 말을 한 줄로 이어가 보세요.','Carry a thought from prayer into one line for your day.'),next:tourCopy("오늘의 한 줄 남기기","Write your one line for today")},
  {tab:tourCopy('쓰기','Write'),page:'capture',selector:'#dayHeadline',inlineBefore:'.day-signature',
   title:tourCopy("기도하고 마음에 남은 한 줄","One line to carry into your day"),
   copy:tourCopy("기도하고 마음에 남은 말이나 하나님께 받은 마음을 부담 없이 한 줄로 남겨 보세요. 피곤하면 피곤하다고, 힘이 필요하면 힘을 달라고 있는 그대로 써도 좋아요.","Write one line about what stayed with you after praying or what you felt God put on your heart. If you’re tired, say you’re tired. If you need strength, ask for it."),
@@ -2343,15 +2352,20 @@ const guidedSteps=[
   copy:tourCopy("‘할 일 추가’를 누르세요. 미리 적힌 ‘10분 걷기’를 저장하거나 이 단계를 건너뛸 수 있어요.","Tap “Add task.” Save the suggested ten-minute walk or skip this step."),
   formCopy:tourCopy('산책을 할 일로 저장해 보세요. 반복이나 날짜도 여기서 정할 수 있어요.','Save the walk as a task. You can set a date or make it repeat here.'),
   useApp:true,done:()=>db.tasks.length>0,
-  feedback:tourCopy('할 일에 산책을 추가했어요.','The walk is on your task list.'),next:tourCopy("점심 뒤 장면으로","Go to the after-lunch scene")},
+  doneTitle:tourCopy('산책을 할 일에 담았어요','Your walk is on the list'),
+  doneCopy:tourCopy('점심 뒤에 잠깐 걸으며 마음에 남은 걸 적어 볼게요.','After lunch, take a short walk and save a thought that stays with you.'),next:tourCopy("점심 뒤 장면으로","Go to the after-lunch scene")},
  {tab:tourCopy('점심 메모','Lunch note'),page:'capture',selector:'#qc-v2 [data-tag="meaning_listening"]',captureTime:'12:40',inlineBefore:'#qc-v2',
   title:tourCopy("점심 먹고 잠깐 걸었어요","A short walk after lunch"),
   copy:tourCopy("걷다가 아침 한 줄이 떠올랐어요. 마음에 남은 생각에 🐑 ‘하나님 음성 듣기’ 태그를 붙인 뒤 ‘메모 저장’을 누르세요.","The morning line came back to mind on the walk. Choose the 🐑 “Hearing God’s Voice” tag for what stayed with you, then tap “Save note.”"),
   useApp:true,done:()=>!!practiceLunchNote(),
-  feedback:tourCopy("체험에서 남긴 이 메모는 저녁 돌아보기에서 다시 읽을 수 있어요.","You’ll see this practice note again in the evening review."),next:tourCopy("기도제목 보러 가기","View prayer topics")},
+  doneTitle:tourCopy('점심 메모를 남겼어요','Your lunch note is saved'),
+  doneCopy:tourCopy('저녁 돌아보기에서 이 메모를 다시 읽을 수 있어요.','You’ll see this practice note again in the evening review.'),next:tourCopy("기도제목 보러 가기","View prayer topics")},
  {tab:tourCopy('집중','Focus'),page:'focus',selector:'#focusLibraryOpen',
   title:tourCopy("전에 남긴 기도제목이 있어요","A prayer topic from an earlier day"),
-  copy:tourCopy("예시 기도제목 ‘힘이 필요한 날’을 열어 보세요. 지난 기도와, 다른 날 남긴 응답·감사를 함께 볼 수 있어요.","Open the sample prayer topic “Days when I need strength.” You’ll see an earlier prayer and a note of thanks from another day."),
+  copy:tourCopy('‘기도 제목’을 눌러 지난 기도를 열어 보세요.','Tap “Prayer requests” to open an earlier prayer.'),
+  listCopy:tourCopy('목록에서 ‘힘이 필요한 날’을 눌러 보세요.','In the list, tap “Days when I need strength.”'),
+  doneCopy:tourCopy('지난 기도와 다른 날 남긴 응답·감사를 읽어 보세요. 읽었으면 저녁 기록으로 이어가요.','Read the earlier prayer and the note of thanks from another day. Then continue to the evening review.'),
+  useApp:true,done:()=>tutorialPractice.prayerTopicSeen,
   next:tourCopy("저녁 돌아보기","Evening review")},
  {tab:tourCopy('돌아보기','Review'),page:'records',selector:'.rv-timeline .kona-sheep-icon',fallbackSelector:'.rv-anchor-text',
   title:tourCopy("자기 전에 오늘을 다시 읽어요","Read through your day before bed"),
@@ -2367,7 +2381,9 @@ function guidedText(id,value){if($(id).textContent!==value)$(id).textContent=val
 function visibleGuidedTarget(step){return [step.selector,step.fallbackSelector].filter(Boolean).map(selector=>document.querySelector(selector)).find(n=>n&&n.getClientRects().length)||null}
 function placeGuidedCard(step){
  const card=$('guidedTour');
- const editor=step?.inlineBefore&&page===step.page?document.querySelector(step.inlineBefore):null;
+ const finishedPrayer=card.dataset.prayerComplete==='true'&&page==='focus';
+ const editor=finishedPrayer?document.querySelector('#page-focus .focus-summary'):
+  step?.inlineBefore&&page===step.page?document.querySelector(step.inlineBefore):null;
  if(editor){
   if(card.nextElementSibling!==editor)editor.before(card);
   card.dataset.position='inline';
@@ -2410,26 +2426,67 @@ function practiceReviewCopy(step){
 function refreshGuidedStep(){
  if(!guidedTourActive)return;
  const step=guidedSteps[guidedIndex],inPlace=guideIsOnStep(step);
- const running=guidedIndex===0&&sess.started,formOpen=guidedIndex===3&&!$('taskFormModal').hidden;
- const setup=guidedIndex===0&&inPlace&&page==='focus';
+ const running=guidedIndex===0&&sess.started;
+ const setup=guidedIndex===0&&page==='focus';
+ const formOpen=guidedIndex===3&&!$('taskFormModal').hidden;
+ const selectingLunchTag=!!step.captureTime&&
+   document.querySelector(step.selector)?.getAttribute('aria-pressed')==='true';
+ const topicInStep=guidedIndex===5&&!$('focusLibraryModal').hidden;
+ const topicDetail=topicInStep&&!!$('focusLibraryModal').querySelector('.prayer-detail-title');
+ if(topicDetail)tutorialPractice.prayerTopicSeen=true;
  const done=!!step.done?.();
- const selector=running?step.runningSelector:setup?'#focusStart':formOpen?step.formSelector:step.selector;
- const target=inPlace&&!(done&&step.useApp)?visibleGuidedTarget({selector,fallbackSelector:step.fallbackSelector}):null;
+ const prayerComplete=String(inPlace&&guidedIndex===0&&done);
+ if($('guidedTour').dataset.prayerComplete!==prayerComplete)$('guidedTour').dataset.prayerComplete=prayerComplete;
+ let selector=step.selector;
+ let title=step.title;
+ let copy=step.copy;
+ if(!inPlace){
+  copy=tourCopy('이 단계로 돌아가서 이어서 해 보세요.','Return to this step to continue.');
+ }else if(done&&step.doneCopy){
+  title=step.doneTitle||step.title;
+  copy=step.doneCopy;
+  selector=null;
+ }else if(running){
+  copy=step.runningCopy;
+  selector=step.runningSelector;
+ }else if(setup){
+  title=tourCopy('기도할 시간을 골라요','Choose time for prayer');
+  copy=step.setupCopy;
+  selector='#focusStart';
+ }else if(formOpen){
+  copy=step.formCopy;
+  selector=step.formSelector;
+ }else if(selectingLunchTag){
+  copy=tourCopy('예시를 그대로 두거나 내 말로 바꾼 뒤 ‘메모 저장’을 눌러 보세요.',
+    'Keep the sample or put it in your own words, then tap “Save note.”');
+  selector='#qc-submit';
+ }else if(topicInStep){
+  copy=step.listCopy;
+  selector='#focusLibraryModal .prayer-row-main';
+ }else if(step.captureTime&&!day(date).headline?.trim()){
+  copy=tourCopy('점심에 걷다가 마음에 남은 생각을 적어 볼까요? 🐑 태그를 눌러 보세요.',
+    'Keep a thought from the lunch walk. Choose the 🐑 tag to start.');
+ }
+ const reviewing=inPlace&&guidedIndex===guidedSteps.length-1;
+ if(reviewing)copy=practiceReviewCopy(step);
+ const target=inPlace&&selector?visibleGuidedTarget({selector,fallbackSelector:step.fallbackSelector}):null;
  document.querySelectorAll('.guided-target').forEach(n=>{if(n!==target)n.classList.remove('guided-target')});
  target?.classList.add('guided-target');
  $('tourNext').hidden=inPlace&&!!step.useApp&&!done;
  $('tourNext').disabled=false;
+ $('tourBack').hidden=guidedIndex===0;
+ $('tourSkip').hidden=inPlace&&done;
  guidedText('tourNext',!inPlace?tourCopy('이 화면으로 돌아가기','Return to this screen'):step.next||KonaI18n.t("Continue"));
- const reviewing=inPlace&&guidedIndex===guidedSteps.length-1;
  $('tourExample').hidden=!reviewing;
  const reviewState=String(reviewing);
  if($('guidedTour').dataset.reviewing!==reviewState)$('guidedTour').dataset.reviewing=reviewState;
- guidedText('tourCopy',running?step.runningCopy:setup&&!done?step.setupCopy:formOpen?step.formCopy:reviewing?practiceReviewCopy(step):step.copy);
+ guidedText('tourHeading',title);
+ guidedText('tourCopy',copy);
  const routineHint=reviewing&&day(date).headline?.trim()
   ?tourCopy('내일도 이 기도를 이어가고 싶다면, 쓰기 → 루틴에서 ‘루틴 추가’를 눌러 보세요.',
     'If you’d like to keep praying this tomorrow, go to Write → Routines and tap “Add routine.”')
   :'';
- guidedText('tourFeedback',!inPlace?'':reviewing?routineHint:(done||guidedIndex===1)?step.feedback:'');
+ guidedText('tourFeedback',!inPlace?'':reviewing?routineHint:guidedIndex===1?step.feedback:'');
  $('tourFeedback').hidden=!$('tourFeedback').textContent;
  $('tourFeedback').classList.toggle('is-ready',done);
  placeGuidedCard(inPlace?step:null);
@@ -2519,7 +2576,7 @@ $('tourNext').onclick=()=>{
 document.addEventListener('click',e=>{
  if(!guidedTourActive)return;
  if(e.target.closest('#backupNow,#restoreNow,#exportTxt')||
-    (e.target.closest('#focusStart')&&(guidedIndex!==0||date!==tutorialPractice.storyDate||(!sess.started&&morningCheckinPrayerLaunchDate!==date)))){
+    (e.target.closest('#focusStart')&&(guidedIndex!==0||guidedVisited.has(0)||date!==tutorialPractice.storyDate||(!sess.started&&morningCheckinPrayerLaunchDate!==date)))){
   e.preventDefault();e.stopImmediatePropagation();toast(tourCopy('둘러보기를 마치고 내 하루에서 사용할 수 있어요.','You can use this after the sample day.'));
  }
 },true);
