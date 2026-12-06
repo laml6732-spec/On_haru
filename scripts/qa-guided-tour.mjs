@@ -47,7 +47,16 @@ try {
       await page.goto(destination);
       await page.locator(lang === 'ko' ? '#tutorialChooseKo' : '#tutorialChooseEn').click();
       assert.equal(await page.locator('#startMorningPrayerGuide').count(), 0);
-      await page.locator('#startGuidedTour').click();
+      const start = page.locator('#startGuidedTour');
+      const skip = page.locator('#tourSkip');
+      const exit = page.locator('#tourExit');
+      const practiceLabel = lang === 'ko' ? '연습용 · 실제 기록에 저장되지 않음' : 'Practice only · Not saved to your journal';
+      await start.click();
+      assert.equal(await page.locator('#tourPracticeNotice').innerText(), practiceLabel);
+      assert.equal(await skip.innerText(), lang === 'ko' ? '이 단계 건너뛰기' : 'Skip this step');
+      await exit.click();
+      await page.locator('.onharu-dialog-cancel').click();
+      assert.equal(await page.locator('#guidedTour').isVisible(), true);
       const next = page.locator('#tourNext');
       await page.locator('#morningPrayerPrompt button.guided-target').click();
       await page.locator('#focusDurations [data-time="2"]').click();
@@ -64,11 +73,11 @@ try {
       const anchor = lang === 'ko'
         ? '마음이 급해질 때, 잠깐 멈추고 하나님을 떠올리자.'
         : 'When I feel rushed, I’ll pause and turn my thoughts back to God.';
-      const sampleAnchor = lang === 'ko' ? '일단 씻고 아침부터 먹자.' : 'First, I’ll wash up and get some breakfast.';
+      const sampleAnchor = lang === 'ko' ? '하나님, 오늘 하루 하나님께 나아갈 힘을 주세요.' : 'God, give me the strength to come to You today.';
       assert.equal(await page.locator('#dayHeadline').inputValue(), sampleAnchor);
       if (width < 500) await page.setViewportSize({ width, height: 480 });
       await assertEditorClear(page, '#dayHeadline');
-      if (width !== 320) {
+      if (width === 390) {
         await page.locator('#dayHeadline').fill(anchor);
         assert.equal(await page.evaluate(() => day(date).headline), anchor);
         await page.screenshot({ path: output + '/' + width + '-anchor.png' });
@@ -86,14 +95,15 @@ try {
       await next.click();
       await page.locator('#pinRow .task-overview-actions button:first-child').click();
       assert.equal(await page.locator('#guidedTour').isVisible(), false);
-      assert.equal(await page.locator('#taskTitle').inputValue(), lang === 'ko' ? '10분 걷기' : 'Take a 10-minute walk');
+      assert.equal(await page.locator('#tourTaskNotice').innerText(), practiceLabel);
+      assert.equal(await page.locator('#taskTitle').inputValue(), lang === 'ko' ? '10분 걷기' : 'Take a ten-minute walk');
       await page.screenshot({ path: output + '/' + width + '-plan.png' });
       await page.locator('#taskSave').click();
       assert.equal(await page.evaluate(() => db.tasks.length), 1);
       await next.click();
       await assertEditorClear(page, '#qc-text');
-      assert.match(await page.locator('#qc-text').inputValue(), /점심 먹고 잠깐 걸었다|short walk after lunch/);
-      if (width !== 320) await page.locator('#qc-text').fill('Practice note from the walk');
+      assert.match(await page.locator('#qc-text').inputValue(), /점심 먹고 잠깐 걸었더니|short walk after lunch/);
+      if (width === 390) await page.locator('#qc-text').fill('Practice note from the walk');
       await page.locator('#qc-v2 [data-tag="meaning_listening"]').click();
       await page.locator('#qc-submit').click();
       assert(await page.evaluate(() => day(date).quickCaptureEntries.some(
@@ -107,8 +117,10 @@ try {
       assert(await page.locator('.prayer-record-text').count() >= 2);
       await next.click();
       await page.locator('.rv-timeline img.kona-sheep-icon').first().waitFor();
-      assert.equal(await page.locator('.rv-anchor-text').first().innerText(), width === 320 ? sampleAnchor : anchor);
-      assert.match(await page.locator('#tourCopy').innerText(), /오늘도 힘 주셔서 감사해요|giving me strength today/);
+      assert.equal(await page.locator('.rv-anchor-text').first().innerText(), width === 390 ? anchor : sampleAnchor);
+      assert.match(await page.locator('#tourExampleBody').innerText(), /다시 하나님을 찾을 힘|strength to turn to You again/);
+      if (width === 390) assert((await page.locator('.rv-timeline').innerText()).includes('Practice note from the walk'));
+      assert.equal(await next.innerText(), lang === 'ko' ? '체험 마치기' : 'Finish practice');
       await page.screenshot({ path: output + '/' + width + '-review.png' });
       await next.click();
       await next.click();
@@ -117,6 +129,36 @@ try {
         const value = String(localStorage.getItem(key));
         return value.includes(anchorText) || /tour-appointment|tour-prayer-session|Practice scripture reflection|Practice note from the walk/.test(value);
       }), anchor), false);
+      await page.locator('#revisitWelcome').evaluate(el=>el.click());
+      await start.click();
+      await skip.click(); // Morning prayer.
+      await page.locator('#dayHeadline').fill('');
+      await skip.click(); // Morning line.
+      await skip.click(); // Check-in.
+      await page.locator('#pinRow .task-overview-actions button:first-child').click();
+      await page.locator('#tourTaskSkip').click(); // Plan form.
+      await page.locator('#qc-text').fill('');
+      await skip.click(); // Lunch note.
+      await skip.click(); // Prayer topic.
+      assert.match(await page.locator('#tourCopy').innerText(), /예시 하루의 돌아본 글|Read the reflection from the sample day/);
+      assert.equal(await page.locator('.rv-anchor-text').count(), 0);
+      assert.equal(await page.locator('.rv-timeline img.kona-sheep-icon').count(), 0);
+      assert.equal(await page.locator('#tourExample').isVisible(), true);
+      await skip.click(); // Final step.
+      await next.click();
+      await page.locator('#revisitWelcome').evaluate(el=>el.click());
+      await start.click();
+      await skip.click();
+      await page.locator('#dayHeadline').fill('Practice exit isolation marker');
+      await exit.click();
+      await page.locator('.onharu-dialog-accept').click();
+      assert.equal(await page.locator('#guidedTour').isVisible(), false);
+      assert.equal(await page.evaluate(() => Object.values(localStorage).some(value=>String(value).includes('Practice exit isolation marker'))), false);
+      await page.locator('#revisitWelcome').evaluate(el=>el.click());
+      await start.click();
+      assert.match(await page.locator('#tourCount').innerText(), /^1 \/ 7/);
+      await skip.click();
+      assert.equal(await page.locator('#dayHeadline').inputValue(), sampleAnchor);
       assert.deepEqual(errors, []);
       console.log('PASS', width, lang, colorScheme);
     } finally {
