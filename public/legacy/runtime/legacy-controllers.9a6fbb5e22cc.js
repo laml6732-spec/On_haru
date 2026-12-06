@@ -2211,7 +2211,7 @@ const tutorialSteps=[{"title": KonaI18n.t("Capture a moment"), "body": KonaI18n.
 let tutorialIndex=Math.min(Math.max(Number(db.settings.tutorialIndex)||0,0),tutorialSteps.length-1),tutorialReturnFocus=null;
 const topicSelect=$('tutorialTopics');topicSelect.replaceChildren();$('tutorialProgress').parentElement.setAttribute('aria-valuemax',tutorialSteps.length);tutorialSteps.forEach((step,i)=>{const option=document.createElement('option');option.value=i;option.textContent=(i+1)+'. '+step.title;topicSelect.append(option)});
 function paintTutorial(){$('tutorialModal').querySelector('[role="dialog"]').setAttribute('aria-labelledby','tutorialGuideHeading');const step=tutorialSteps[tutorialIndex];topicSelect.value=tutorialIndex;$('tutorialStepLabel').textContent=(tutorialIndex+1)+' / '+tutorialSteps.length;$('tutorialGuideHeading').textContent=step.title;$('tutorialGuideBody').textContent=step.body;$('tutorialTip').textContent=step.tip;const sheep=$('tutorialCaptureSheep');if(sheep)sheep.hidden=step.page!=='capture';$('tutorialList').replaceChildren(...step.items.map(text=>{const li=document.createElement('li');li.textContent=text;return li}));$('tutorialProgress').style.width=`${(tutorialIndex+1)/tutorialSteps.length*100}%`;$('tutorialProgress').parentElement.setAttribute('aria-valuenow',tutorialIndex+1);$('tutorialBack').disabled=tutorialIndex===0;$('tutorialNext').textContent=tutorialIndex===tutorialSteps.length-1?KonaI18n.t("Finish guide"):KonaI18n.t("Next");db.settings.tutorialIndex=tutorialIndex;save()}
-function openTutorial(){endGuidedTour(false);const settings=$('kx-settings');if(settings)settings.open=false;tutorialReturnFocus=document.activeElement;let chooseLanguage=false;try{chooseLanguage=!window.localStorage.getItem(KonaI18n.key)}catch{}$('tutorialClose').hidden=chooseLanguage;$('tutorialLanguage').hidden=!chooseLanguage;$('tutorialWelcome').hidden=chooseLanguage;$('tutorialGuidePanel').hidden=true;$('tutorialModal').hidden=false;$('tutorialModal').querySelector('[role="dialog"]').setAttribute('aria-labelledby',chooseLanguage?'tutorialLanguageHeading':'tutorialHeading');$(chooseLanguage?'tutorialLanguageHeading':'tutorialHeading').focus()}
+function openTutorial(){endGuidedTour(false);$('tutorialModal').querySelector('[role="dialog"]').setAttribute('aria-describedby','tutorialBody');const settings=$('kx-settings');if(settings)settings.open=false;tutorialReturnFocus=document.activeElement;let chooseLanguage=false;try{chooseLanguage=!window.localStorage.getItem(KonaI18n.key)}catch{}$('tutorialClose').hidden=chooseLanguage;$('tutorialLanguage').hidden=!chooseLanguage;$('tutorialWelcome').hidden=chooseLanguage;$('tutorialGuidePanel').hidden=true;$('tutorialOverview').hidden=true;$('tutorialModal').hidden=false;$('tutorialModal').querySelector('[role="dialog"]').setAttribute('aria-labelledby',chooseLanguage?'tutorialLanguageHeading':'tutorialHeading');$(chooseLanguage?'tutorialLanguageHeading':'tutorialHeading').focus()}
 function chooseTutorialLanguage(language){try{window.localStorage.setItem(KonaI18n.key,language);window.localStorage.setItem('kona.legacy.v1.kona.welcome.pending','1')}catch{}if(language!==KonaI18n.language){window.location.reload();return}$('tutorialClose').hidden=false;$('tutorialLanguage').hidden=true;$('tutorialWelcome').hidden=false;$('tutorialModal').querySelector('[role="dialog"]').setAttribute('aria-labelledby','tutorialHeading');$('tutorialHeading').focus()}
 $('tutorialChooseKo').onclick=()=>chooseTutorialLanguage('ko');$('tutorialChooseEn').onclick=()=>chooseTutorialLanguage('en');
 
@@ -2223,9 +2223,96 @@ $('tutorialBody').textContent=tourCopy("아침에 기도하고, 점심에 마음
 $('tutorialPracticeNotice').textContent=tourCopy("체험 중에 남긴 내용은 실제 기록에 저장되지 않아요.","Anything you add during practice stays out of your journal.");
 $('startGuidedTour').textContent=tourCopy("온하루 따라 해 보기","Try a sample day");
 $('welcomeSkip').textContent=tourCopy("앱 바로 열기","Open the app");
-$('showFeatureGuides').textContent=tourCopy("기능별 도움말","Feature guide");
+$('showFeatureGuides').textContent=tourCopy('기능 한눈에 보기','App at a glance');
 $('welcomeSkip').onclick=closeTutorial;$('welcomeContinue').onclick=()=>{db.settings.guidedTourSeen=true;db.settings.tutorialSeen=true;save();startGuidedTour()};$('openAppHelp').onclick=()=>openSheet('appHelpModal');$('revisitWelcome').onclick=()=>{closeSheet('appHelpModal');openTutorial()};
-$('tutorialClose').onclick=closeTutorial;$('showFeatureGuides').onclick=()=>{$('tutorialWelcome').hidden=true;$('tutorialGuidePanel').hidden=false;paintTutorial();$('tutorialGuideHeading').focus()};$('backToTourWelcome').onclick=()=>{$('tutorialModal').querySelector('[role="dialog"]').setAttribute('aria-labelledby','tutorialHeading');$('tutorialGuidePanel').hidden=true;$('tutorialWelcome').hidden=false;$('tutorialHeading').focus()};$('tutorialBack').onclick=()=>{tutorialIndex=Math.max(0,tutorialIndex-1);paintTutorial()};topicSelect.onchange=()=>{tutorialIndex=Number(topicSelect.value);paintTutorial()};$('tutorialNext').onclick=()=>{if(tutorialIndex<tutorialSteps.length-1){tutorialIndex++;paintTutorial()}else closeTutorial()};
+$('tutorialClose').onclick=closeTutorial;$('showFeatureGuides').onclick=()=>showTutorialOverview(0);$('backToTourWelcome').onclick=()=>{$('tutorialModal').querySelector('[role="dialog"]').setAttribute('aria-labelledby','tutorialHeading');$('tutorialGuidePanel').hidden=true;$('tutorialWelcome').hidden=false;$('tutorialHeading').focus()};$('tutorialBack').onclick=()=>{tutorialIndex=Math.max(0,tutorialIndex-1);paintTutorial()};topicSelect.onchange=()=>{tutorialIndex=Number(topicSelect.value);paintTutorial()};$('tutorialNext').onclick=()=>{if(tutorialIndex<tutorialSteps.length-1){tutorialIndex++;paintTutorial()}else closeTutorial()};
+// Offer a short app map alongside the interactive sample day.
+let tutorialOverviewPage=0;
+const tutorialTabInfo=[
+ ['capture',tourCopy('쓰기','Write'),tourCopy('오늘의 한 줄, 메모, 루틴을 남겨요.','Keep a line for your day, write a note, or add a routine.')],
+ ['checkin',tourCopy('체크인','Check-in'),tourCopy('아침기도로 시작하고 기분과 에너지를 살펴봐요.','Start with morning prayer and check in on your mood and energy.')],
+ ['today',tourCopy('계획','Plan'),tourCopy('일정과 할 일을 한곳에서 봐요.','See your schedule and tasks in one place.')],
+ ['focus',tourCopy('집중','Focus'),tourCopy('기도나 묵상에 시간을 내고 기도제목을 열어요.','Make time for prayer or reflection, and open your prayer topics.')],
+ ['records',tourCopy('돌아보기','Review'),tourCopy('오늘 적은 글을 다시 읽고 지난 기록을 찾아요.','Reread today’s notes and find earlier entries.')],
+];
+const tutorialDailyInfo=[
+ [tourCopy('눈뜨면, 기도로 아침을 시작해요','When you wake up, start with prayer'),
+  tourCopy('다른 생각이 밀려오기 전에, 잠깐 하나님께 마음을 돌려 보세요.','Before the day’s thoughts crowd in, take a moment to turn to God.'),
+  tourCopy('체크인 → 아침 → 기도로 아침 시작하기','Check-in → Morning → Begin the day with prayer')],
+ [tourCopy('기도를 마치면, 한 줄 남겨요','After prayer, write one line'),
+  tourCopy('지금 마음에 있는 말이나 오늘의 말씀에서 마음에 남은 구절을 적어요.','Keep a thought from prayer or a line from today’s Scripture.'),
+  tourCopy('기도 마치기 → 오늘의 한 줄 남기기','Finish prayer → Write your one line for today')],
+ [tourCopy('수업이나 약속에 메모를 연결해요','During an event, write a linked note'),
+  tourCopy('기억하고 싶은 말을 일정에 연결하면, 나중에 함께 볼 수 있어요.','Link a thought or quote to its event so you can see when it came up.'),
+  tourCopy('쓰기 → 메모 → 연결할 일정 선택','Write → Note → Choose an event')],
+ [tourCopy('기도 중 떠오른 말을 적어요','During prayer, keep a thought'),
+  tourCopy('떠오른 사람이나 다시 읽고 싶은 말을 남겨요.','Save the name of someone you thought of or a line you want to read again.'),
+  tourCopy('집중 → 기도 → 기도 메모','Focus → Prayer → Prayer note')],
+ [tourCopy('응답과 감사를 남겨요','Record an answer or a thank-you'),
+  tourCopy('며칠 뒤에 알아차렸다면 같은 기도제목에 덧붙여요.','Add it to the same prayer topic, even if you notice it days later.'),
+  tourCopy('집중 → 기도제목 → 응답·감사','Focus → Prayer topic → Response / gratitude')],
+ [tourCopy('자기 전에 오늘을 다시 읽어요','Before bed, reread your day'),
+  tourCopy('아침 한 줄과 낮의 메모를 다시 읽어요. 하나님이 함께하신 순간을 알아차릴 때가 있어요.','Rereading your morning line and notes, you might notice God was with you in a moment you barely noticed.'),
+  tourCopy('돌아보기 → 매일','Review → Daily')],
+];
+for(const [tab,label,description] of tutorialTabInfo){
+ const item=el('li');
+ const caption=el('strong','tutorial-tab-caption');
+ const icon=document.querySelector('.dock button[data-page="'+tab+'"] .navico');
+ if(icon)caption.append(icon.cloneNode(true));
+ caption.append(label);
+ const detail=el('p');
+ detail.textContent=description;
+ item.append(caption,detail);
+ $('tutorialTabMap').append(item);
+}
+for(const [title,description,path] of tutorialDailyInfo){
+ const item=el('li');
+ const heading=el('strong'),route=el('small'),detail=el('p');
+ heading.textContent=title;
+ route.textContent=path;
+ detail.textContent=description;
+ item.append(heading,route,detail);
+ $('tutorialDailyFlow').append(item);
+}
+function showTutorialOverview(index){
+ tutorialOverviewPage=index;
+ const first=index===0;
+ $('tutorialWelcome').hidden=true;
+ $('tutorialGuidePanel').hidden=true;
+ $('tutorialOverview').hidden=false;
+ $('tutorialTabMap').hidden=!first;
+ $('tutorialDailyFlow').hidden=first;
+ $('tutorialOverviewDetails').hidden=first;
+ $('tutorialOverviewProgress').textContent=(index+1)+' / 2';
+ $('tutorialOverviewHeading').textContent=first
+  ?tourCopy('하단 탭 한눈에 보기','Find your way around the app')
+  :tourCopy('온하루로 하루 보내기','Spend a day with On_HARU');
+ $('tutorialOverviewBack').textContent=first?tourCopy('처음으로','Back to welcome'):tourCopy('이전','Back');
+ $('tutorialOverviewNext').textContent=first?tourCopy('다음','Next'):tourCopy('앱 바로 열기','Open the app');
+ $('tutorialOverviewDetails').textContent=tourCopy('기능별 자세한 도움말','Detailed feature guide');
+ const dialog=$('tutorialOverview').closest('[role="dialog"]');
+ dialog.setAttribute('aria-labelledby','tutorialOverviewHeading');
+ dialog.removeAttribute('aria-describedby');
+ dialog.scrollTop=0;
+ $('tutorialOverviewHeading').focus({preventScroll:true});
+}
+$('tutorialOverviewBack').onclick=()=>{
+ if(tutorialOverviewPage===1){showTutorialOverview(0);return}
+ $('tutorialOverview').hidden=true;
+ $('tutorialWelcome').hidden=false;
+ const dialog=$('tutorialWelcome').closest('[role="dialog"]');
+ dialog.setAttribute('aria-labelledby','tutorialHeading');
+ dialog.setAttribute('aria-describedby','tutorialBody');
+ $('showFeatureGuides').focus();
+};
+$('tutorialOverviewNext').onclick=()=>tutorialOverviewPage===0?showTutorialOverview(1):closeTutorial();
+$('tutorialOverviewDetails').onclick=()=>{
+ $('tutorialOverview').hidden=true;
+ $('tutorialGuidePanel').hidden=false;
+ paintTutorial();
+ $('tutorialGuideHeading').focus();
+};
 // Practice uses the real tabs with an isolated, temporary example day.
 const tourStory={
  anchor:tourCopy("하나님, 오늘 하루 하나님께 나아갈 힘을 주세요.","God, give me the strength to come to You today."),
@@ -2338,7 +2425,11 @@ function refreshGuidedStep(){
  const reviewState=String(reviewing);
  if($('guidedTour').dataset.reviewing!==reviewState)$('guidedTour').dataset.reviewing=reviewState;
  guidedText('tourCopy',running?step.runningCopy:setup&&!done?step.setupCopy:formOpen?step.formCopy:reviewing?practiceReviewCopy(step):step.copy);
- guidedText('tourFeedback',!inPlace?'':(done||guidedIndex===1)?step.feedback:'');
+ const routineHint=reviewing&&day(date).headline?.trim()
+  ?tourCopy('내일도 이 기도를 이어가고 싶다면, 쓰기 → 루틴에서 ‘루틴 추가’를 눌러 보세요.',
+    'If you’d like to keep praying this tomorrow, go to Write → Routines and tap “Add routine.”')
+  :'';
+ guidedText('tourFeedback',!inPlace?'':reviewing?routineHint:(done||guidedIndex===1)?step.feedback:'');
  $('tourFeedback').hidden=!$('tourFeedback').textContent;
  $('tourFeedback').classList.toggle('is-ready',done);
  placeGuidedCard(inPlace?step:null);
