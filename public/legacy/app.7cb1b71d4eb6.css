@@ -3760,7 +3760,6 @@ body .app #kx-settings .kona-settings-row select{box-sizing:border-box;width:var
 body .app #kx-settings .kona-settings-row input[type=checkbox]{width:24px;height:24px;accent-color:#326a51;flex:none;margin:0}
 body .app #kx-settings .kona-settings-row>button{min-height:44px;flex-shrink:0;max-width:48%;white-space:normal}
 body .app #kx-settings :is(.settings-save-status,.settings-help){font-size:calc((11px) * var(--kona-ui-scale,1));line-height:1.5;color:var(--sub)}
-body .app #kx-settings #reviewBackupStatus{display:flex!important;flex-wrap:wrap!important;margin:0!important;background:transparent!important;border:0!important;padding:4px 0!important}
 body .app #page-records #review-reflection-settings{display:none!important}
 :root body .app #page-records :is(#new-reflect-page,#archive-search-results) .review-record .rv-note-preview.review-preview:not(.review-expanded){display:-webkit-box!important;-webkit-line-clamp:var(--review-preview-lines,3)!important;-webkit-box-orient:vertical!important;overflow:hidden!important;max-height:calc(var(--reading-size,13.5px) * 1.55 * var(--review-preview-lines,3) + 4px)!important}
 
