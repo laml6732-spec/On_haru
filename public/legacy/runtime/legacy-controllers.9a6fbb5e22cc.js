@@ -2988,7 +2988,25 @@ function reviewRow(record,{grouped=false,preview=false,thoughtView=false,weeklyV
   const marked=reviewImportant(record),highlight=el('button',marked?KonaI18n.t("Remove highlight"):KonaI18n.t("Highlight · Important"),'note-highlight-toggle');highlight.type='button';highlight.setAttribute('aria-pressed',String(marked));highlight.onclick=()=>{if(!reviewCanEdit())return;const ok=guardedMutation(()=>{const v=day(record.date);v.important??=[];if(marked){v.important=v.important.filter(id=>id!==record.sourceId);if(record.kind==='capture'){const q=v.quickCaptureEntries.find(q=>q.id===record.sourceId);q.important=false;q.tags=(q.tags||[]).filter(t=>t!=='important')}else if(v.eventNoteTags?.[record.sourceId])v.eventNoteTags[record.sourceId]=v.eventNoteTags[record.sourceId].filter(t=>t!=='important')}else v.important.push(record.sourceId)},KonaI18n.t("Highlight was not saved."));if(ok)reviewAfterChange()};controls.append(highlight);
   const remove=el('button',KonaI18n.t("Delete"),'review-delete');remove.type='button';remove.onclick=async()=>{if(!reviewCanEdit()||!await onHaruConfirm(KonaI18n.t("Delete this note?")))return;const ok=guardedMutation(()=>{if(record.kind==='capture')db.days[record.date].quickCaptureEntries=db.days[record.date].quickCaptureEntries.filter(q=>q.id!==record.sourceId);else deleteEventNote(record.date,record.sourceId)},KonaI18n.t("Delete failed. The record was kept."));if(ok)reviewAfterChange()};controls.append(remove);
  }
- const emoji=konaNoteTagEmoji(record.tags?.[0]);if(emoji){const first=body.querySelector('.rv-user-note-title,.rv-note-preview');if(first){row.classList.add('review-has-emoji');first.classList.add('review-emoji-target');const symbol=el('span',emoji,'review-note-leading-emoji');konaApplyNoteTagIcon(symbol,record.tags);symbol.setAttribute('aria-hidden','true');first.prepend(symbol)}}if(record.kind==='session'){const heading=body.querySelector('.rv-user-note-title');if(heading&&meta.parentElement===body)body.insertBefore(heading,meta)}if(thoughtView){
+ const emoji=konaNoteTagEmoji(record.tags?.[0]);
+ const emojiTarget=emoji&&body.querySelector('.rv-user-note-title,.rv-note-preview');
+ if(emojiTarget){
+  row.classList.add('review-has-emoji');
+  emojiTarget.classList.add('review-emoji-target');
+  const symbol=el('span',emoji,'review-note-leading-emoji');
+  konaApplyNoteTagIcon(symbol,record.tags);
+  symbol.setAttribute('aria-hidden','true');
+  if(emojiTarget.classList.contains('rv-user-note-title')){
+   // Position the icon against the text, inside the larger title touch target.
+   const line=el('span',undefined,'review-emoji-title-line');
+   line.append(...emojiTarget.childNodes);
+   line.prepend(symbol);
+   emojiTarget.append(line);
+  }else{
+   emojiTarget.prepend(symbol);
+  }
+ }
+ if(record.kind==='session'){const heading=body.querySelector('.rv-user-note-title');if(heading&&meta.parentElement===body)body.insertBefore(heading,meta)}if(thoughtView){
   row.classList.add('rv-daily-record');
   if(record.kind!=='check'){
    // Actual recorded time, never a schedule start substituted as an occurrence time.
