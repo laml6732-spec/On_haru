@@ -75,7 +75,10 @@ try {
       const skip = page.locator('#tourSkip');
       const exit = page.locator('#tourExit');
       const practiceLabel = lang === 'ko' ? '체험용 · 실제 기록에 저장되지 않음' : 'Sample day · Not saved to your journal';
+      assert.match(await page.locator('#tutorialHeading').innerText(),lang==='ko'?/아침에 기도한 마음/:/morning prayer/);
+      assert.match(await page.locator('#tutorialBody').innerText(),lang==='ko'?/잊기 쉬워요/:/easy to forget/);
       await start.click();
+      assert.match(await page.locator('#tourCopy').innerText(),lang==='ko'?/오늘 할 일부터 생각날/:/plans for the day come to mind/);
       assert.equal(await page.locator('#tourPracticeNotice').innerText(), practiceLabel);
       assert.equal(await skip.innerText(), lang === 'ko' ? '이 단계 건너뛰기' : 'Skip this step');
       await exit.click();
