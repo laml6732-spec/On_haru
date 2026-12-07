@@ -2226,8 +2226,8 @@ $('tutorialChooseKo').onclick=()=>chooseTutorialLanguage('ko');$('tutorialChoose
 function closeTutorial(){try{window.localStorage.removeItem('kona.legacy.v1.kona.welcome.pending')}catch{}db.settings.tutorialSeen=true;db.settings.guidedTourSeen=true;save();$('tutorialModal').hidden=true;const target=tutorialReturnFocus?.isConnected?tutorialReturnFocus:document.querySelector('.dock button.active');target?.focus()}
 const tourKo=KonaI18n.language==='ko';
 const tourCopy=(ko,en)=>tourKo?ko:en;
-$('tutorialHeading').textContent=tourCopy("아침에 기도한 마음, 하루 동안 기억하고 있나요?","Do you remember your morning prayer throughout the day?");
-$('tutorialBody').textContent=tourCopy("바쁘게 지내다 보면 기도할 때의 마음도, 감사했던 순간도 잊기 쉬워요. 온하루에 기록하고 다시 읽으며 하나님과 함께한 하루를 돌아보세요. 예시로 하루를 체험해 볼 수 있어요.","When life gets busy, it’s easy to forget what was on your heart during prayer or the moments you felt grateful. On_HARU helps you keep those moments and revisit your day with God. Try a sample day.");
+$('tutorialHeading').textContent=tourCopy("오늘 하루, 하나님이 함께하신 거 알아챘나요?","Have you noticed God with you today?");
+$('tutorialBody').textContent=tourCopy("바쁘게 지내다 보면 하나님께 마음을 돌리는 것도, 기도할 때의 마음을 기억하는 것도 쉽지 않아요. 온하루와 함께 하나님께 귀 기울이며 하루를 보내 보세요. 예시로 먼저 체험할 수 있어요.","When life gets busy, it can be hard to turn to God or remember what was on your heart during prayer. Spend a day listening to God with On_HARU. Try a sample day first.");
 $('tutorialPracticeNotice').textContent=tourCopy("체험 중에 남긴 내용은 실제 기록에 저장되지 않아요.","Anything you add during practice stays out of your journal.");
 $('startGuidedTour').textContent=tourCopy("온하루 따라 해 보기","Try a sample day");
 $('welcomeSkip').textContent=tourCopy("앱 바로 열기","Open the app");
@@ -2339,13 +2339,14 @@ const guidedSteps=[
   runningCopy:tourCopy("하나님께 지금 마음에 있는 이야기를 해 보세요. 기도를 마치면 ‘종료’를 누르세요.","Tell God what’s on your heart. When you’re done praying, tap “Finish.”"),useApp:true,done:()=>guidedVisited.has(0),doneTitle:tourCopy('아침 기도를 마쳤어요','Morning prayer is complete'),
   doneCopy:tourCopy('기도하면서 마음에 남은 게 있나요? 한 줄로 남겨 보세요.','Did anything stay with you while praying? Write it down in one line.'),next:tourCopy("오늘의 한 줄 남기기","Write your one line for today")},
  {tab:tourCopy('쓰기','Write'),page:'capture',selector:'#dayHeadline',inlineBefore:'.day-signature',
-  title:tourCopy("기도할 때의 마음을 잊지 않도록","Keep a thought from prayer"),
-  copy:tourCopy("기도하면서 떠오른 생각이나 오늘 기억하고 싶은 말을 ‘오늘의 한 줄’에 남겨 보세요. 하루를 보내며 다시 읽을 수 있어요.","Keep a thought from prayer or something you want to remember in your one-line note. You can come back to it throughout the day."),
+  title:tourCopy("기도할 때의 마음을 기억해요","Keep a thought from prayer"),
+  copy:tourCopy("기도하면서 떠오른 생각이나 오늘 마음에 품고 싶은 말을 한 줄로 남겨 보세요.","Write a line about a thought from prayer or something you want to carry with you today."),
+  verse:[tourCopy('쉬지 말고 기도하라','Pray without ceasing.'),tourCopy('데살로니가전서 5:17','1 Thessalonians 5:17 (KJV)')],
   feedback:tourCopy("예시를 그대로 두거나 내 말로 바꿔도 좋아요.","Keep the example as it is or put it in your own words."),
   next:tourCopy("아침 체크인","Morning check-in")},
  {tab:tourCopy('체크인','Check-in'),page:'checkin',selector:'#moodGrid',
-  title:tourCopy("오늘 아침, 어떤가요?","How are you feeling this morning?"),
-  copy:tourCopy("하루 동안 마음이 어떻게 달라지는지 알 수 있도록, 지금의 기분과 에너지를 있는 그대로 선택해 보세요.","Choose your mood and energy as they are right now, so you can look back on how you felt during the day."),
+  title:tourCopy("지금 내 마음은 어떤가요?","How are you feeling right now?"),
+  copy:tourCopy("하루를 보내며 마음이 어떻게 달라지는지 살펴봐요. 지금의 기분과 에너지를 선택해 보세요.","Notice how you feel as the day goes on. Choose your mood and energy now."),
   next:tourCopy("계획 열기","Open Plan")},
  {tab:tourCopy('계획','Plan'),page:'today',selector:'#pinRow .task-overview-actions button:first-child',formSelector:'#taskSave',
   title:tourCopy("이제 평소처럼 하루를 보내요","Carry on with your day"),
@@ -2355,8 +2356,9 @@ const guidedSteps=[
   doneTitle:tourCopy('할 일에 산책을 추가했어요','Your walk is on the list'),
   doneCopy:tourCopy('이제 점심시간으로 가 볼까요?','Let’s move on to lunchtime.'),next:tourCopy("점심시간으로","Go to lunchtime")},
  {tab:tourCopy('점심 메모','Lunch note'),page:'capture',selector:'#qc-v2 [data-tag="meaning_listening"]',captureTime:'12:40',inlineBefore:'#qc-v2',
-  title:tourCopy("하루 중에도 하나님께 마음을 돌려요","Turn to God during the day"),
-  copy:tourCopy("점심을 먹고 걷다가 아침에 했던 기도가 생각났어요. 하나님께 귀 기울이며 마음에 남은 생각을 기록해 보세요. 🐑 ‘하나님 음성 듣기’ 태그를 눌러 보세요.","On a walk after lunch, you remember your morning prayer. Keep a thought that stayed with you as you listened to God. Tap the 🐑 “Hearing God’s Voice” tag."),
+  title:tourCopy("일상 속에서도 하나님과 함께","With God in everyday life"),
+  copy:tourCopy("산책하다가 아침에 했던 기도가 생각났어요. 지금 마음에 남은 생각을 기록해 보세요. 🐑 ‘하나님 음성 듣기’ 태그를 눌러 보세요.","On a walk, you remember your morning prayer. Write down what’s on your heart now. Tap the 🐑 “Hearing God’s Voice” tag."),
+  verse:[tourCopy('너는 범사에 그를 인정하라 그리하면 네 길을 지도하시리라','In all thy ways acknowledge him, and he shall direct thy paths.'),tourCopy('잠언 3:6','Proverbs 3:6 (KJV)')],
   useApp:true,done:()=>!!practiceLunchNote(),
   doneTitle:tourCopy('점심 메모를 남겼어요','Your lunch note is saved'),
   doneCopy:tourCopy('저녁 돌아보기에서 이 메모를 다시 읽을 수 있어요.','You’ll see this practice note again in the evening review.'),next:tourCopy("기도제목 보러 가기","View prayer topics")},
@@ -2368,12 +2370,13 @@ const guidedSteps=[
   useApp:true,done:()=>tutorialPractice.prayerTopicSeen,
   next:tourCopy("저녁 돌아보기","Evening review")},
  {tab:tourCopy('돌아보기','Review'),page:'records',selector:'.rv-timeline .kona-sheep-icon',fallbackSelector:'.rv-anchor-text',
-  title:tourCopy("지나고 나서 보이는 순간들","Notice what you missed"),
-  copy:tourCopy("아침에 남긴 한 줄과 점심 메모를 다시 읽어 보세요. 그때는 몰랐던 감사한 일이나 하나님이 함께하신 순간을 발견할 수도 있어요.","Reread your morning line and lunch note. You might notice something to be grateful for or a moment when God was with you that you didn’t notice at the time."),
+  title:tourCopy("하나님과 함께한 하루를 돌아봐요","Look back on your day with God"),
+  copy:tourCopy("아침 한 줄과 점심 메모를 다시 읽어 보세요. 하나님과 함께했던 순간을 기억하고, 미처 알아차리지 못한 일하심도 발견할 수 있어요.","Reread your morning line and lunch note. Remember moments with God and notice ways He may have been at work that you missed."),
   next:tourCopy("체험 마치기","Finish practice")}
 ];
 let guidedIndex=0,guidedTourActive=false,guidedFinished=false,guidedRefreshTimer;
 const guidedVisited=new Set();
+let guidedVerseDismissed=false;
 const guidedHome=document.createComment('guided tour overlay position');
 $('guidedTour').before(guidedHome);
 function clearGuidedTarget(){document.querySelectorAll('.guided-target').forEach(n=>n.classList.remove('guided-target'))}
@@ -2469,6 +2472,12 @@ function refreshGuidedStep(){
  }
  const reviewing=inPlace&&guidedIndex===guidedSteps.length-1;
  if(reviewing)copy=practiceReviewCopy(step);
+ // Scripture supports the introduction, not the editing or saving controls.
+ if(step.verse&&inPlace&&(document.activeElement?.matches('#dayHeadline,#qc-text')||selectingLunchTag||done))guidedVerseDismissed=true;
+ const showVerse=!!step.verse&&inPlace&&!guidedVerseDismissed&&!done;
+ $('tourVerse').hidden=!showVerse;
+ if(showVerse){guidedText('tourVerseText',step.verse[0]);guidedText('tourVerseRef',step.verse[1])}
+ $('tourFinishArt').hidden=true;
  const target=inPlace&&selector?visibleGuidedTarget({selector,fallbackSelector:step.fallbackSelector}):null;
  document.querySelectorAll('.guided-target').forEach(n=>{if(n!==target)n.classList.remove('guided-target')});
  target?.classList.add('guided-target');
@@ -2488,6 +2497,7 @@ function refreshGuidedStep(){
  placeGuidedCard(inPlace?step:null);
 }
 function showGuidedStep(){
+ guidedVerseDismissed=false;
  clearGuidedTarget();
  const step=guidedSteps[guidedIndex];
  if(date!==tutorialPractice.storyDate)changeDate(tutorialPractice.storyDate);
@@ -2536,8 +2546,8 @@ function completeGuidedTour(){
  clearGuidedTarget();guidedTourActive=false;restorePractice();guidedFinished=true;
  db.settings.guidedTourSeen=true;db.settings.guidedTourComplete=guidedVisited.size===guidedSteps.length;db.settings.guidedTourRevision=6;save();
  guidedText('tourCount',KonaI18n.t("Practice finished"));guidedText('tourHeading',tourCopy("이제 내 하루를 시작해요","Start your own day"));
- guidedText('tourCopy',tourCopy("특별한 하루가 아니어도 좋아요. 하나님께 마음을 돌리고, 일상에서 마음에 남은 순간을 기록하며 하루를 보내 보세요.","It doesn’t have to be a special day. Turn to God, keep the moments that stay with you, and revisit them as you go through your day."));
- $('tourExample').hidden=true;$('tourPracticeNotice').hidden=true;
+ guidedText('tourCopy',tourCopy("특별한 하루가 아니어도 좋아요. 일상에서 하나님께 마음을 돌리고, 함께한 순간을 기억해 보세요.","It doesn’t have to be a special day. Turn to God in everyday life and remember the moments you spend with Him."));
+ $('tourExample').hidden=true;$('tourPracticeNotice').hidden=true;$('tourVerse').hidden=true;$('tourFinishArt').hidden=false;
  $('guidedTour').dataset.reviewing='false';
  $('tourFeedback').hidden=false;
  guidedText('tourFeedback',tourCopy("체험 중에 남긴 내용은 실제 기록에 저장되지 않았어요.","Your practice notes weren’t added to your journal."));
