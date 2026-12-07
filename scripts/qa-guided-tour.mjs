@@ -75,8 +75,8 @@ try {
       const skip = page.locator('#tourSkip');
       const exit = page.locator('#tourExit');
       const practiceLabel = lang === 'ko' ? '체험용 · 실제 기록에 저장되지 않음' : 'Sample day · Not saved to your journal';
-      assert.match(await page.locator('#tutorialHeading').innerText(),lang==='ko'?/아침에 기도한 마음/:/morning prayer/);
-      assert.match(await page.locator('#tutorialBody').innerText(),lang==='ko'?/잊기 쉬워요/:/easy to forget/);
+      assert.match(await page.locator('#tutorialHeading').innerText(),lang==='ko'?/하나님이 함께하신 거/:/noticed God with you/);
+      assert.match(await page.locator('#tutorialBody').innerText(),lang==='ko'?/기억하는 것도 쉽지 않아요/:/hard to turn to God/);
       await start.click();
       assert.match(await page.locator('#tourCopy').innerText(),lang==='ko'?/오늘 할 일부터 생각날/:/plans for the day come to mind/);
       assert.equal(await page.locator('#tourPracticeNotice').innerText(), practiceLabel);
@@ -110,8 +110,13 @@ try {
         : 'When I feel rushed, I’ll pause and turn my thoughts back to God.';
       const sampleAnchor = lang === 'ko' ? '하나님, 오늘은 마음이 좀 평안했으면 좋겠어요.' : 'God, I’d like to feel a little more at peace today.';
       assert.equal(await page.locator('#dayHeadline').inputValue(), sampleAnchor);
+      await page.locator('#tourVerse').waitFor({state:'visible'});
+      assert.match(await page.locator('#tourVerseRef').innerText(),lang==='ko'?/데살로니가전서 5:17/:/1 Thessalonians 5:17/);
+      await page.screenshot({path:output+'/'+width+'-anchor-verse.png'});
       if (width < 500) await page.setViewportSize({ width, height: 480 });
       await assertEditorClear(page, '#dayHeadline');
+      await page.locator('#dayHeadline').focus();
+      await page.locator('#tourVerse').waitFor({state:'hidden'});
       if (width === 390) {
         await page.locator('#dayHeadline').fill(anchor);
         assert.equal(await page.evaluate(() => day(date).headline), anchor);
@@ -138,11 +143,15 @@ try {
       await page.locator('#tourHeading').filter({hasText: /할 일에 산책을 추가했어요|Your walk is on the list/}).waitFor();
       assert.equal(await skip.isVisible(), false);
       await next.click();
+      await page.locator('#tourVerse').waitFor({state:'visible'});
+      assert.match(await page.locator('#tourVerseRef').innerText(),lang==='ko'?/잠언 3:6/:/Proverbs 3:6/);
+      await page.screenshot({path:output+'/'+width+'-lunch-verse.png'});
       await assertEditorClear(page, '#qc-text');
       assert.match(await page.locator('#qc-text').inputValue(), /점심 먹고 잠깐 걸었더니|short walk after lunch/i);
       if (width === 390) await page.locator('#qc-text').fill('Practice note from the walk');
       await page.locator('#qc-v2 [data-tag="meaning_listening"].guided-target').click();
       await page.locator('#qc-submit.guided-target').waitFor();
+      await page.locator('#tourVerse').waitFor({state:'hidden'});
       assert.match(await page.locator('#tourCopy').innerText(), /메모 저장|Save note/);
       await page.locator('#qc-submit').click();
       assert(await page.evaluate(() => day(date).quickCaptureEntries.some(
@@ -167,6 +176,8 @@ try {
       assert.equal(await page.locator('#tourFeedback').isVisible(), false);
       await page.screenshot({ path: output + '/' + width + '-review.png' });
       await next.click();
+      await page.locator('#tourFinishArt').waitFor({state:'visible'});
+      assert.equal(await page.locator('#tourVerse').isVisible(),false);
       await next.click();
       assert.equal(await page.locator('#guidedTour').isVisible(), false);
       assert.equal(await page.evaluate(anchorText => Object.keys(localStorage).some(key => {
