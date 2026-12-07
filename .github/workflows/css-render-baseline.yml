@@ -42,11 +42,9 @@ jobs:
           ONHARU_WIDTH: ${{ matrix.width }}
         run: |
           set -euo pipefail
-          base=49d2467cfd825ff4101c70f769db8d4a39df5918
-          # Alignment is a deliberate visual change: compare against its actual pre-change main.
-          if [ "${{ github.head_ref }}" = "fix/ui-alignment-header-20261201" ]; then
-            base="${{ github.event.pull_request.base.sha }}"
-          fi
+          # Use the actual pre-change base for PR regression; retain the historical base for manual audits.
+          base="${{ github.event.pull_request.base.sha || '49d2467cfd825ff4101c70f769db8d4a39df5918' }}"
+          git cat-file -e "$base^{commit}"
           echo "Comparison baseline: $base"
           # Compare complete, self-consistent asset trees; never mix baseline HTML with candidate scripts.
           baseline_dir=$(mktemp -d)
@@ -100,11 +98,9 @@ jobs:
       - name: Compare strengthened review regression against baseline and candidate
         run: |
           set -euo pipefail
-          base=49d2467cfd825ff4101c70f769db8d4a39df5918
-          # Alignment is a deliberate visual change: compare against its actual pre-change main.
-          if [ "${{ github.head_ref }}" = "fix/ui-alignment-header-20261201" ]; then
-            base="${{ github.event.pull_request.base.sha }}"
-          fi
+          # Use the actual pre-change base for PR regression; retain the historical base for manual audits.
+          base="${{ github.event.pull_request.base.sha || '49d2467cfd825ff4101c70f769db8d4a39df5918' }}"
+          git cat-file -e "$base^{commit}"
           echo "Comparison baseline: $base"
           # Compare complete, self-consistent asset trees; never mix baseline HTML with candidate scripts.
           baseline_dir=$(mktemp -d)
@@ -162,10 +158,9 @@ jobs:
           ONHARU_PARITY_DIR: test-results/css-inplace
         run: |
           set -euo pipefail
-          base=49d2467cfd825ff4101c70f769db8d4a39df5918
-          if [ "${{ github.head_ref }}" = "fix/ui-alignment-header-20261201" ]; then
-            base="${{ github.event.pull_request.base.sha }}"
-          fi
+          # Use the actual pre-change base for PR regression; retain the historical base for manual audits.
+          base="${{ github.event.pull_request.base.sha || '49d2467cfd825ff4101c70f769db8d4a39df5918' }}"
+          git cat-file -e "$base^{commit}"
           git show "$base:public/legacy/app.7cb1b71d4eb6.css" > /tmp/onharu-baseline.css
           node --check scripts/css-render-baseline.mjs
           capture_status=0
