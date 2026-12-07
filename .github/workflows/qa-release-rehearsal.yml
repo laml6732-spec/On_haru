@@ -1,11 +1,7 @@
 name: OnHaru release evidence (schedule v61)
+# This workflow replays the immutable schedule-v61 release, not arbitrary current PRs.
+# Current candidates are checked by qa-current-release.yml and qa-current-main-visual.yml.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'public/legacy/**'
-      - 'scripts/qa-release-rehearsal.mjs'
-      - '.github/workflows/qa-release-rehearsal.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,7 +17,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: git diff --exit-code f83621e76cd8434122920af95cd5e182f8667566 HEAD -- public/legacy
+      - name: Restore and verify the pinned historical candidate assets
+        run: |
+          git restore --source=f83621e76cd8434122920af95cd5e182f8667566 --staged --worktree -- public/legacy
+          git diff --exit-code f83621e76cd8434122920af95cd5e182f8667566 -- public/legacy
       - run: npm install --no-save --no-package-lock playwright-core@1.56.1
       - run: npx playwright-core install --with-deps chromium
       - run: node --check scripts/qa-release-rehearsal.mjs
@@ -56,8 +55,8 @@ jobs:
         run: |
           set -euo pipefail
           base=fdc5d25377196672730ccde6bce21bffffaa6e12
-          test "${{ github.event.pull_request.base.sha || 'fdc5d25377196672730ccde6bce21bffffaa6e12' }}" = "$base"
-          git diff --exit-code f83621e76cd8434122920af95cd5e182f8667566 HEAD -- public/legacy
+          git restore --source=f83621e76cd8434122920af95cd5e182f8667566 --staged --worktree -- public/legacy
+          git diff --exit-code f83621e76cd8434122920af95cd5e182f8667566 -- public/legacy
           baseline=$(mktemp -d)
           git archive "$base" public | tar -xf - -C "$baseline"
           ln -s "$baseline/public" /tmp/onharu-release-public
