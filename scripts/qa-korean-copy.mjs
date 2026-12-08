@@ -36,7 +36,7 @@ try{
    }));
    assert.equal(copy.protection,ko?'브라우저 자동 정리 방지 허용됨':'Persistent storage granted');
    assert.match(copy.unprotected,ko?/백업 권장/:/Export a backup/);
-   assert.match(copy.restore,ko?/기존 기록과 기록 관련 설정은 백업 내용으로 바뀌어요/:/replaces those records and preferences/);
+   assert.match(copy.restore,ko?/기록과 설정이 백업본으로 바뀌어요/:/replaces those records and preferences/);
    assert.equal(copy.remove,ko?'이날부터 삭제':'Delete from this day (inclusive)');
    assert.match(copy.scope,ko?/12\/01부터 삭제해요. 이전 일정은 그대로예요./:/Delete from 12\/01, including that day. Earlier events remain./);
    assert.equal(copy.headline,ko?'오늘의 한 줄이 여기에 표시돼요.':'Your one-line note will appear here');
