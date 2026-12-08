@@ -22,6 +22,22 @@ async function assertEditorClear(page, selector) {
   assert.equal(clear, true, `${selector} is below the tutorial card while focused`);
 }
 
+async function assertGuideContrast(page) {
+  const ratios=await page.evaluate(()=>{
+    const card=document.querySelector('#guidedTour');
+    const luminance=color=>{
+      const channels=color.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+      return .2126*channels[0]+.7152*channels[1]+.0722*channels[2];
+    };
+    const bg=luminance(getComputedStyle(card).backgroundColor);
+    return ['#tourHeading','#tourCopy','#tourPracticeNotice','#tourVerseText','#tourVerseRef'].filter(id=>document.querySelector(id).getClientRects().length).map(id=>{
+      const fg=luminance(getComputedStyle(document.querySelector(id)).color);
+      return {id,ratio:(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)};
+    });
+  });
+  for(const item of ratios) assert(item.ratio>=4.5, item.id+' contrast '+item.ratio.toFixed(2));
+}
+
 try {
   for (const [width, lang, colorScheme] of [
     [320, 'ko', 'light'], [390, 'ko', 'dark'], [1024, 'en', 'light'],
@@ -111,6 +127,7 @@ try {
       const sampleAnchor = lang === 'ko' ? '하나님, 오늘은 마음이 좀 평안했으면 좋겠어요.' : 'God, I’d like to feel a little more at peace today.';
       assert.equal(await page.locator('#dayHeadline').inputValue(), sampleAnchor);
       await page.locator('#tourVerse').waitFor({state:'visible'});
+      if(colorScheme==='dark') await assertGuideContrast(page);
       assert.match(await page.locator('#tourVerseRef').innerText(),lang==='ko'?/데살로니가전서 5:17/:/1 Thessalonians 5:17/);
       await page.screenshot({path:output+'/'+width+'-anchor-verse.png'});
       if (width < 500) await page.setViewportSize({ width, height: 480 });
@@ -144,6 +161,7 @@ try {
       assert.equal(await skip.isVisible(), false);
       await next.click();
       await page.locator('#tourVerse').waitFor({state:'visible'});
+      if(colorScheme==='dark') await assertGuideContrast(page);
       assert.match(await page.locator('#tourVerseRef').innerText(),lang==='ko'?/잠언 3:6/:/Proverbs 3:6/);
       await page.screenshot({path:output+'/'+width+'-lunch-verse.png'});
       await assertEditorClear(page, '#qc-text');
