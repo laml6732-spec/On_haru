@@ -2983,7 +2983,7 @@ function openActivity(preferred){
  if(saving)return;activityDate=date;activityOpened=timeLocal();
  af('Heading').textContent=actTr('지금 하고 있는 일','Current activity');af('ChoiceLabel').textContent=actTr('일정','Event');af('NameLabel').textContent=actTr('이름','Name');af('TimeCaption').textContent=actTr('시간','Time');afName.placeholder=actTr('무엇을 하고 있나요?','What are you doing?');
  afName.setAttribute('aria-label',afName.placeholder);afChoice.setAttribute('aria-label',actTr('기존 일정 선택 또는 새 활동','Choose event or new activity'));af('CategoryLabel').textContent=actTr('분류','Category');afCat.setAttribute('aria-label',actTr('분류 (선택)','Category (optional)'));
- af('Personal').textContent=actTr('일정 연결 없이 쓰기','Write without linking');
+ af('Personal').textContent=actTr('개인 메모','Personal note');af('Personal').setAttribute('aria-label',actTr('일정 연결 없이 개인 메모로 쓰기','Write a personal note without linking'));
  afTime.querySelectorAll('label span')[0].textContent=actTr('시작','Start');afTime.querySelectorAll('label span')[1].textContent=actTr('종료','End');
  afChoice.replaceChildren(new Option(actTr('＋ 새 활동','＋ New activity'),''),...events(date).map(e=>new Option(e.start+' · '+KonaI18n.eventLabel(e),e.id)));
  afChoice.value=typeof preferred==='string'&&events(date).some(e=>e.id===preferred)?preferred:typeof preferred==='string'?'':current();
