@@ -775,7 +775,8 @@ function appendPrayerAction(row,task){
 function routineName(t){return typeof t.routineName==='string'&&t.routineName.trim()?t.routineName.trim():t.title}
 function routineWeekDates(d){const first=monday(d);return Array.from({length:7},(_,i)=>dayAdd(first,i))}
 function routineDayState(t,d,selected,today=nowLocal()){
- const active=(t.repeat!=='weekly'||t.days?.includes(weekday(d)))&&t.since<=d&&(!t.until||t.until>=d)&&!db.skip['task:'+t.id+'|'+d];
+ const rule=(t.routineScheduleHistory||[]).find(r=>d<r.before)||t;
+ const active=isTaskDone(t,d)||((rule.repeat!=='weekly'||rule.days?.includes(weekday(d)))&&rule.since<=d&&(!rule.until||rule.until>=d)&&!db.skip['task:'+t.id+'|'+d]);
  return {active,done:active&&isTaskDone(t,d),future:d>today,selected:d===selected,editable:active&&d===selected&&d<=today};
 }
 function routineWeekHeader(){
@@ -805,7 +806,7 @@ function routineWeekRow(task){
     if(guardedMutation(()=>{if(isTaskDone(live,d))delete db.checks[key];else db.checks[key]={date:d,time:new Date().toISOString()}},KonaI18n.t("Task status was not saved.")))render();
    });cell.setAttribute('role','checkbox');cell.setAttribute('aria-checked',String(state.done));
   }else{cell=el('span',cls);cell.setAttribute('role','img');cell.setAttribute('aria-label',label)}
-  cell.dataset.date=d;cell.title=label;const mark=el('span','routine-day-mark',state.done?'✓':!state.active?'–':'');mark.setAttribute('aria-hidden','true');cell.append(mark);item.append(cell);
+  cell.dataset.date=d;cell.title=label;const mark=el('span','routine-day-mark',state.done?'✓':!state.active?'×':'');mark.setAttribute('aria-hidden','true');cell.append(mark);item.append(cell);
  }
  return item;
 }
@@ -1394,15 +1395,18 @@ function updateRepeatUI(){
   const er=$('eventRepeat').value,tr=$('taskRepeat').value,none=$('taskDueNone').checked;
   $('eventWeekdaysWrap').classList.toggle('hidden',er!=='weekly');$('eventUntilRow').classList.toggle('hidden',er==='none');$('eventUntil').disabled=er==='none';
   $('eventSinceLabel').textContent=er==='none'?KonaI18n.t("날짜"):KonaI18n.t("시작 날짜");
-  $('taskWeekdaysWrap').classList.toggle('hidden',tr!=='weekly');$('taskDueWrap').classList.toggle('hidden',tr!=='none');$('taskUntilWrap').classList.toggle('hidden',tr==='none');
+  $('taskWeekdaysWrap').classList.toggle('hidden',tr!=='weekly'&&$('taskForm').dataset.taskType!=='routine');$('taskDueWrap').classList.toggle('hidden',tr!=='none');$('taskUntilWrap').classList.toggle('hidden',tr==='none');
   $('taskDue').classList.toggle('hidden',none);$('taskDue').disabled=none;$('taskDueNone').closest('.chip').classList.toggle('active',none);
   const routineMode=$('taskForm').dataset.taskType==='routine',routineField=$('taskRoutineNameWrap'),ko=KonaI18n.language==='ko';
   $('taskImportant').closest('label').hidden=routineMode;$('taskRepeatChips').closest('.frow').hidden=false;
+  $('taskRepeatChips').closest('.task-repeat-line').hidden=routineMode;
+  if(routineMode){$('taskWeekdaysWrap').classList.remove('hidden');$('routineWeekdayLabel').hidden=false;$('routineWeekdayText').textContent=ko?'실천할 요일':'Practice days';$('routineSelectAll').textContent=ko?'매일':'Every day';$('routineSelectAll').onclick=()=>{$('taskWeekdays').querySelectorAll('input').forEach(cb=>cb.checked=true)};}else $('routineWeekdayLabel').hidden=true;
   $('taskTitle').placeholder=routineMode?(ko?'루틴 이름':'Routine name'):(ko?'할 일':'Task');
   if(routineField){routineField.hidden=!routineMode;$('taskRoutineName').disabled=!routineMode;$('taskRoutineNameLabel').textContent=ko?'짧은 이름 (선택)':'Short name (optional)';$('taskRoutineName').placeholder=ko?'예: 말씀 읽기':'e.g. Read Bible';$('taskRoutineNameHelp').textContent=ko?'주간 루틴 표에 표시돼요. 비워 두면 원래 이름을 사용해요.':'Shown in the weekly routine grid. Leave blank to use the full name.';}
   renderScheduleCategoryChips();
   chipRow('eventRepeatChips',REPEATS,er,v=>{$('eventRepeat').value=v;updateRepeatUI()});
   chipRow('taskRepeatChips',routineMode?REPEATS.slice(1):REPEATS,tr,v=>{$('taskRepeat').value=v;updateRepeatUI()});
+  routinePeriodSync();
 }
 function konaVisibleSheets(){return [...document.querySelectorAll('.modal-under:not([hidden])')].sort((a,b)=>(parseInt(getComputedStyle(a).zIndex)||0)-(parseInt(getComputedStyle(b).zIndex)||0))}
 function konaRaiseSheet(modal){const top=Math.max(100,...konaVisibleSheets().filter(n=>n!==modal).map(n=>parseInt(getComputedStyle(n).zIndex)||0));modal.style.setProperty('z-index',String(top+1),'important')}
@@ -1492,9 +1496,14 @@ function openTaskDeleteOptions(task,from=date,fromEditor=false){
 }
 $('taskDelete').onclick=()=>{const t=db.tasks.find(item=>item.id===editTask);if(t)openTaskDeleteOptions(t,date,true)};
 let pinNewTask=false;
-function clearTaskForm(){$('taskSnooze').hidden=true;editTask=null;pinNewTask=false;$('taskForm').reset();$('taskForm').dataset.taskType='task';$('taskKind').value='task';$('taskRepeat').value='none';$('taskSince').value=date;$('taskUntil').value='';$('taskDueNone').checked=true;$('taskDue').value='';weekdayMarkup('taskWeekdays','task');$('taskFormHeading').textContent=KonaI18n.t("New task");$('taskDelete').classList.add('hidden');$('taskCancel').classList.add('hidden');updateRepeatUI()}
+$('taskTitle').after($('taskRoutineNameWrap'));
+const routinePeriod=document.createElement('details');routinePeriod.id='routinePeriod';const periodSummary=document.createElement('summary');routinePeriod.append(periodSummary);const taskDates=$('taskForm').querySelector('.task-form-dates');taskDates.before(routinePeriod);const taskActions=$('taskForm').querySelector('.task-form-actions');taskDates.after(taskActions);taskActions.before($('taskSnooze'));
+const routinePeriodSync=()=>{const isRoutine=$('taskForm').dataset.taskType==='routine',ko=KonaI18n.language==='ko';routinePeriod.hidden=!isRoutine;periodSummary.textContent=(ko?'기간 설정 · ':'Period · ')+($('taskSince').value===nowLocal()?(ko?'오늘부터':'From today'):$('taskSince').value)+($('taskUntil').value?' – '+$('taskUntil').value:(ko?' · 종료일 없음':' · No end date'));if(isRoutine){if(taskDates.parentNode!==routinePeriod)routinePeriod.append(taskDates)}else if(taskDates.parentNode===routinePeriod)routinePeriod.after(taskDates)};
+$('taskSince').addEventListener('change',routinePeriodSync);$('taskUntil').addEventListener('change',routinePeriodSync);
+function clearTaskForm(){routinePeriod.open=false;$('taskSnooze').hidden=true;editTask=null;pinNewTask=false;$('taskForm').reset();$('taskForm').dataset.taskType='task';$('taskKind').value='task';$('taskRepeat').value='none';$('taskSince').value=date;$('taskUntil').value='';$('taskDueNone').checked=true;$('taskDue').value='';weekdayMarkup('taskWeekdays','task');$('taskFormHeading').textContent=KonaI18n.t("New task");$('taskDelete').classList.add('hidden');$('taskCancel').classList.add('hidden');updateRepeatUI()}
 function openRoutineForm(){
  clearTaskForm();$('taskForm').dataset.taskType='routine';$('taskRepeat').value='daily';$('taskImportant').checked=true;
+ weekdayMarkup('taskWeekdays','task',[1,2,3,4,5,6,0]);
  $('taskFormHeading').textContent=KonaI18n.language==='ko'?'루틴 추가':'Add routine';
  updateRepeatUI();openSheet('taskFormModal');
 }
@@ -1504,10 +1513,11 @@ function snoozeTask(t,fromEditor=false){
  render();toast(KonaI18n.t("Moved to tomorrow"));
 }
 function beginEditTask(t){
+ routinePeriod.open=false;
  const snooze=$('taskSnooze');
  snooze.hidden=!(page==='capture'&&t.repeat==='none'&&t.due&&t.due<date&&!isTaskDone(t,date));
  snooze.textContent=KonaI18n.t("Move due date to tomorrow");snooze.onclick=()=>snoozeTask(t,true);
- editTask=t.id;pinNewTask=false;$('taskForm').dataset.taskType=isDailyRoutine(t)?'routine':'task';$('taskImportant').checked=isTaskImportant(t);$('taskTitle').value=t.title;$('taskRoutineName').value=typeof t.routineName==='string'?t.routineName:'';$('taskKind').value=t.kind||'task';$('taskSince').value=t.since;$('taskRepeat').value=t.repeat;$('taskDueNone').checked=!t.due;$('taskDue').value=t.due||'';$('taskUntil').value=t.until||'';weekdayMarkup('taskWeekdays','task',t.days||[]);$('taskFormHeading').textContent=isDailyRoutine(t)?(KonaI18n.language==='ko'?'루틴 수정':'Edit routine'):KonaI18n.t("Edit task");$('taskDelete').textContent=KonaI18n.t("Delete");$('taskDelete').classList.remove('hidden');updateRepeatUI();openSheet('taskFormModal')}
+ editTask=t.id;pinNewTask=false;$('taskForm').dataset.taskType=isDailyRoutine(t)?'routine':'task';$('taskImportant').checked=isTaskImportant(t);$('taskTitle').value=t.title;$('taskRoutineName').value=typeof t.routineName==='string'?t.routineName:'';$('taskKind').value=t.kind||'task';$('taskSince').value=t.since;$('taskRepeat').value=t.repeat;$('taskDueNone').checked=!t.due;$('taskDue').value=t.due||'';$('taskUntil').value=t.until||'';weekdayMarkup('taskWeekdays','task',isDailyRoutine(t)&&t.repeat==='daily'?[1,2,3,4,5,6,0]:t.days||[]);$('taskFormHeading').textContent=isDailyRoutine(t)?(KonaI18n.language==='ko'?'루틴 수정':'Edit routine'):KonaI18n.t("Edit task");$('taskDelete').textContent=KonaI18n.t("Delete");$('taskDelete').classList.remove('hidden');updateRepeatUI();openSheet('taskFormModal')}
 function splitEvent(prev,obj,from){
   const oldId=prev.id,newId=uid();
   const moveKey=(map,fromKey,toKey)=>{
@@ -2061,13 +2071,13 @@ $('eventForm').onsubmit=e=>{
   ]);
 };
 $('taskForm').onsubmit=e=>{
-  e.preventDefault();const repeat=$('taskRepeat').value,days=repeat==='weekly'?weekdayValues('taskWeekdays'):[],since=$('taskSince').value,until=repeat==='none'?'':$('taskUntil').value,due=repeat==='none'&&!$('taskDueNone').checked?$('taskDue').value:'';
+  e.preventDefault();const routineMode=$('taskForm').dataset.taskType==='routine',picked=weekdayValues('taskWeekdays'),repeat=routineMode?(picked.length===7?'daily':'weekly'):$('taskRepeat').value,days=repeat==='weekly'?picked:[],since=$('taskSince').value,until=repeat==='none'?'':$('taskUntil').value,due=repeat==='none'&&!$('taskDueNone').checked?$('taskDue').value:'';
   if(repeat==='weekly'&&!days.length){toast(KonaI18n.t("Choose at least one repeat day."));return}
   if(until&&until<since){toast(KonaI18n.t("Check the end date."));return}
   if(due&&due<since){toast(KonaI18n.t("Check the due date."));return}
   if(repeat==='none'&&!$('taskDueNone').checked&&!due){toast(KonaI18n.t("A due date is required."));return}
   const obj={...(editTask?db.tasks.find(t=>t.id===editTask):{}),id:editTask||uid(),title:$('taskTitle').value.trim(),kind:$('taskKind').value,repeat,days,since,until,due,important:$('taskImportant').checked};if(!obj.title)return;
-  obj.routine=$('taskForm').dataset.taskType==='routine';if(obj.routine){obj.routineName=$('taskRoutineName').value.trim().slice(0,12)}
+  obj.routine=$('taskForm').dataset.taskType==='routine';if(obj.routine){obj.routineName=$('taskRoutineName').value.trim().slice(0,12);const prev=db.tasks.find(t=>t.id===editTask);if(prev&&(prev.repeat!==repeat||JSON.stringify(prev.days||[])!==JSON.stringify(days)||prev.since!==since||prev.until!==until)){const before=nowLocal(),history=(prev.routineScheduleHistory||[]).filter(r=>r.before<before);const prior=(prev.routineScheduleHistory||[]).find(r=>r.before===before)||prev;obj.routineScheduleHistory=[...history,{before,repeat:prior.repeat,days:prior.days||[],since:prior.since,until:prior.until||''}]}}
   const snapshot=JSON.stringify(db);
   if(editTask)db.tasks=db.tasks.map(t=>t.id===editTask?obj:t);else db.tasks.push(obj);
   const isNew=!editTask;if(isNew){taskExpanded=true;lastAddedTaskId=obj.id;setTimeout(()=>{if(lastAddedTaskId===obj.id)lastAddedTaskId=''},2000)}
@@ -2777,7 +2787,7 @@ function konaCaptureScheduleAt(events,selectedDate,today,now){
  const minute=value=>{const parts=String(value).split(':').map(Number);return parts[0]*60+parts[1]};
  const active=events.filter(e=>minute(e.start)<=now&&now<minute(e.end)).sort((a,b)=>minute(b.start)-minute(a.start));
  if(active.length)return active[0].id;
- return events.filter(e=>minute(e.end)<=now&&now-minute(e.end)<=15).sort((a,b)=>minute(b.end)-minute(a.end))[0]?.id||'';
+ return '';
 }
 
 (function(){
@@ -2921,20 +2931,94 @@ function paintCaptureLink(){
   text.textContent=label;
   captureScheduleSummary.replaceChildren(icon,text);
   captureScheduleSummary.classList.add('kona-auto-link-chip');
+  captureScheduleSummary.onclick=e=>{e.preventDefault();openActivity(chosen)};
   captureScheduleSummary.setAttribute('aria-label',(KonaI18n.language==='ko'?'메모 연결: ':'Note connection: ')+label+(KonaI18n.language==='ko'?', 변경하기':', change'));
   // Render before the native details toggle event, so first tap is immediately ready.
   renderCaptureScheduleMenu();
+  paintActivity();
 }
+const captureActivity=document.createElement('section');captureActivity.id='captureActivity';
+const activityClock=document.createElement('div');activityClock.className='capture-clock';
+const activityButton=document.createElement('button');activityButton.type='button';activityButton.className='capture-activity-button';
+captureActivity.append(activityClock,activityButton);c.prepend(captureActivity);
+function alignCaptureMarker(){const box=c.getBoundingClientRect(),field=captureTitle.getBoundingClientRect();if(box.height&&field.height)c.style.setProperty('--capture-marker-top',Math.max(0,field.top-box.top+(field.height-captureMarker.getBoundingClientRect().height)/2)+'px')}
+if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(alignCaptureMarker);observer.observe(captureActivity);observer.observe(captureTitle);observer.observe(c)}
+window.addEventListener('resize',alignCaptureMarker);
+const actTr=(ko,en)=>KonaI18n.language==='ko'?ko:en;
+function paintActivity(){
+ const today=date===nowLocal(),event=events(date).find(e=>e.id===current()),now=timeLocal();
+ activityClock.textContent=today?(actTr('지금은 ','Now · ')+displayTime(mins(now))):fmt(date);
+ const copy=document.createElement('span');copy.className='capture-activity-copy';
+ const title=document.createElement('strong'),detail=document.createElement('small'),symbol=document.createElement('span'),arrow=document.createElement('span');
+ symbol.className='capture-activity-symbol';arrow.textContent=event?'⌄':'+';
+ symbol.textContent=event?scheduleCategories.eventMeta(event).emoji||'◷':'';
+ title.textContent=event?KonaI18n.eventLabel(event):actTr('지금 하는 일','Current activity');
+ detail.textContent=event?event.start+' – '+event.end:actTr(today?'활동 추가하기':'일정 선택하기',today?'Add activity':'Choose event');
+ copy.append(title,detail);activityButton.replaceChildren(symbol,copy,arrow);activityButton.setAttribute('aria-label',title.textContent+' · '+detail.textContent);
+}
+const activityModal=document.createElement('div');activityModal.id='captureActivityModal';activityModal.className='modal-under';activityModal.hidden=true;
+activityModal.innerHTML='<div class="sheet form-sheet capture-activity-sheet" role="dialog" aria-modal="true" aria-labelledby="captureActivityHeading"><div class="top"><strong id="captureActivityHeading"></strong><button type="button" class="close" aria-label="Close">×</button></div><form id="captureActivityForm"><select id="captureActivityChoice" class="field"></select><input id="captureActivityName" class="title-input" maxlength="100" required><details id="captureActivityTime"><summary><span id="captureActivityTimeLabel"></span></summary><div class="capture-duration"></div><div class="capture-time-fields"><label><span></span><input id="captureActivityStart" type="time" required></label><label><span></span><input id="captureActivityEnd" type="time" required></label></div></details><label class="frow"><span id="captureActivityCategoryLabel"></span><select id="captureActivityCategory" class="pill-input"></select></label><p id="captureActivityNotice" class="micro" role="status"></p><button class="solid wide" type="submit" id="captureActivitySave"></button><button class="outline wide" type="button" id="captureActivityPersonal"></button></form></div>';
+document.body.append(activityModal);
+const af=id=>activityModal.querySelector('#captureActivity'+id),afForm=af('Form'),afChoice=af('Choice'),afName=af('Name'),afStart=af('Start'),afEnd=af('End'),afCat=af('Category'),afTime=af('Time'),afSave=af('Save'),afNotice=af('Notice');
+let activityDate='',activityOpened='',activitySelected=null,activityBaseline='';
+const hhmm=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+const activitySignature=()=>JSON.stringify([afName.value.trim(),afStart.value,afEnd.value,afCat.value]);
+function activityFormStatus(){
+ af('TimeLabel').textContent=afStart.value+' – '+afEnd.value+(!activitySelected&&mins(afEnd.value)-mins(afStart.value)===10?' · '+actTr('10분','10 min'):'');
+ const changed=activitySelected&&activitySignature()!==activityBaseline;
+ afSave.textContent=activitySelected?(changed?actTr('이날 일정 수정','Edit this day only'):actTr('이 일정에 연결','Link to this event')):actTr('추가하기','Add activity');
+ const valid=!!afName.value.trim()&&afStart.value&&afEnd.value&&mins(afStart.value)<mins(afEnd.value);
+ afSave.disabled=!valid;
+ const overlaps=valid&&events(activityDate).some(e=>e.id!==activitySelected?.id&&mins(e.start)<mins(afEnd.value)&&mins(e.end)>mins(afStart.value));
+ afNotice.textContent=!valid&&afName.value.trim()?actTr('종료 시간을 확인해 주세요.','Check the end time.'):changed?actTr('이날 일정만 수정돼요. 기존 기록은 유지돼요.','Only this day changes. Existing notes stay.') : overlaps?actTr('다른 일정과 시간이 겹쳐요. 기존 일정은 유지돼요.','Overlapping event. Existing events are kept.'):'';
+}
+function loadActivityChoice(id){
+ activitySelected=events(activityDate).find(e=>e.id===id)||null;
+ afName.value=activitySelected?.title||'';afStart.value=activitySelected?.start||activityOpened;afEnd.value=activitySelected?.end||hhmm(Math.min(1439,mins(activityOpened)+10));
+ scheduleCategories.fill(afCat,activitySelected?scheduleCategories.eventId(activitySelected):'none',activitySelected);
+ activityBaseline=activitySignature();afTime.open=false;activityFormStatus();
+}
+function openActivity(preferred){
+ if(saving)return;activityDate=date;activityOpened=timeLocal();
+ af('Heading').textContent=actTr('지금 하고 있는 일','Current activity');afName.placeholder=actTr('무엇을 하고 있나요?','What are you doing?');
+ afName.setAttribute('aria-label',afName.placeholder);afChoice.setAttribute('aria-label',actTr('기존 일정 선택 또는 새 활동','Choose event or new activity'));af('CategoryLabel').textContent=actTr('분류 (선택)','Category (optional)');
+ af('Personal').textContent=actTr('일정 연결 없이 쓰기','Write without linking');
+ afTime.querySelectorAll('label span')[0].textContent=actTr('시작','Start');afTime.querySelectorAll('label span')[1].textContent=actTr('종료','End');
+ afChoice.replaceChildren(new Option(actTr('＋ 새 활동','＋ New activity'),''),...events(date).map(e=>new Option(e.start+' · '+KonaI18n.eventLabel(e),e.id)));
+ afChoice.value=typeof preferred==='string'&&events(date).some(e=>e.id===preferred)?preferred:typeof preferred==='string'?'':current();
+ loadActivityChoice(afChoice.value);
+ const duration=afTime.querySelector('.capture-duration');duration.replaceChildren(...[10,30,60].map(n=>{const b=document.createElement('button');b.type='button';b.className='outline';b.textContent=n===60?actTr('1시간','1 hour'):n+actTr('분',' min');b.onclick=()=>{afEnd.value=hhmm(Math.min(1439,mins(afStart.value||activityOpened)+n));activityFormStatus()};return b}));
+ openSheet(activityModal.id);
+}
+function selectActivity(id){refresh();select.value=id;select.dispatchEvent(new Event('change',{bubbles:true}));closeSheet(activityModal.id);render();}
+activityButton.onclick=()=>openActivity(current());
+activityModal.querySelector('.close').onclick=()=>closeSheet(activityModal.id);activityModal.onclick=e=>{if(e.target===activityModal)closeSheet(activityModal.id)};
+afChoice.onchange=()=>loadActivityChoice(afChoice.value);afForm.addEventListener('input',activityFormStatus);afCat.onchange=activityFormStatus;
+af('Personal').onclick=()=>selectActivity('');
+afForm.onsubmit=e=>{
+ e.preventDefault();if(date!==activityDate||saving)return;
+ if(!afName.value.trim()||mins(afStart.value)>=mins(afEnd.value))return;
+ if(activitySelected&&activitySignature()===activityBaseline){selectActivity(activitySelected.id);return}
+ const id=activitySelected?.id||uid(),title=afName.value.trim(),start=afStart.value,end=afEnd.value;
+ const ok=guardedMutation(()=>{
+  if(activitySelected){
+   const live=events(activityDate).find(x=>x.id===id);if(!live)throw Error('Missing event');
+   const key=id+'|'+activityDate,previous=db.overrides[key]||{};
+   db.overrides[key]={...previous,title,start,end,...scheduleCategories.eventFields(afCat.value,live,previous)};
+  }else db.events.push({id,title,start,end,since:activityDate,until:'',repeat:'none',days:[],base:false,...scheduleCategories.eventFields(afCat.value)});
+ },actTr('일정을 저장하지 못했어요. 다시 시도해 주세요.','Could not save activity. Please retry.'));
+ if(ok)selectActivity(id);
+};
 // This element is created later in the legacy controller boot sequence.
 queueMicrotask(()=>{if(ensureCaptureScheduleMenu())paintCaptureLink()});
 function updateSubmit(){submit.disabled=saving||(!input.value.trim()&&!captureTitle.value.trim()&&!captureTags.length);const label=document.getElementById('qc-submit-label');if(label)label.textContent=saving?KonaI18n.t("Saving…"):KonaI18n.t("Save")}
-function draft(){if(!manual)chosen=current();paintCaptureLink();day(date).qcDraft={title:captureTitle.value,text:input.value,eventId:chosen,manual,tags:[...captureTags],important:captureImportant};const ok=save()||!!tutorialPractice;state.textContent=ok?(input.value.trim()||captureTitle.value.trim()||captureTags.length?KonaI18n.t("Draft saved"):''):KonaI18n.t("Draft not saved · please retry");updateSubmit()}
+function draft(){if(!manual){chosen=current();if(input.value.trim()||captureTitle.value.trim()||captureTags.length)manual=true;}paintCaptureLink();day(date).qcDraft={title:captureTitle.value,text:input.value,eventId:chosen,manual,tags:[...captureTags],important:captureImportant};const ok=save()||!!tutorialPractice;state.textContent=ok?(input.value.trim()||captureTitle.value.trim()||captureTags.length?KonaI18n.t("Draft saved"):''):KonaI18n.t("Draft not saved · please retry");updateSubmit()}
 function refresh(){
 if(page!=='today'&&page!=='capture')return;const es=events(date),sig=es.map(e=>[e.id,e.start,e.end,e.title].join('/')).join('|'),newday=last!==date||lastDatabase!==db;
 if(newday){last=date;lastDatabase=db;const d=db.days[date]?.qcDraft;chosen=d?.eventId||'';manual=d?!!d.manual:false;input.value=d?.text||'';captureTitle.value=d?.title||'';captureTags=Array.isArray(d?.tags)?d.tags.filter(tag=>KONA_NOTE_TAGS.some(([id])=>id===tag)):[];captureImportant=!!d?.important;paintCaptureTags();paintCaptureMarker();signature=''}
-if(newday||signature!==sig){signature=sig;select.replaceChildren(new Option(KonaI18n.language==='ko'?'자동으로 연결 · 일정 종료 후 15분까지':'Auto-link · Event end + 15 min','__auto__'),new Option(KonaI18n.language==='ko'?'연결하지 않음 · 개인 메모':'No schedule · Personal note',''));for(const e of es)select.add(new Option((KonaI18n.language==='ko'?'직접 선택 · ':'Choose · ')+e.start+'–'+e.end+' · '+KonaI18n.eventLabel(e),e.id));
+if(newday||signature!==sig){signature=sig;select.replaceChildren(new Option(KonaI18n.language==='ko'?'자동으로 연결 · 진행 중인 일정':'Auto-link · Current event','__auto__'),new Option(KonaI18n.language==='ko'?'연결하지 않음 · 개인 메모':'No schedule · Personal note',''));for(const e of es)select.add(new Option((KonaI18n.language==='ko'?'직접 선택 · ':'Choose · ')+e.start+'–'+e.end+' · '+KonaI18n.eventLabel(e),e.id));
 if(manual&&chosen&&!es.some(e=>e.id===chosen))chosen=db.days[date]?.qcDraft?.eventId||chosen;
-if(!manual||(chosen&&!es.some(e=>e.id===chosen))){manual=false;chosen=current()}select.value=manual?chosen:'__auto__'}
+if(manual&&chosen&&!es.some(e=>e.id===chosen)){chosen=''}else if(!manual){chosen=current()}select.value=manual?chosen:'__auto__'}
 else if(!manual){chosen=current()}
 paintCaptureLink();updateSubmit();
 }
@@ -2951,7 +3035,7 @@ function appendReview(){} // Capture entries now share the chronological list.
 
 const originalReview=renderDayReview;renderDayReview=function(){const r=originalReview.apply(this,arguments);appendReview();return r};
 const originalRender=render;render=function(){const r=originalRender.apply(this,arguments);refresh();return r};
-refresh();setInterval(()=>{if((page==='today'||page==='capture')&&!manual)refresh()},30000);
+refresh();setInterval(()=>{if(page==='today'||page==='capture')refresh()},30000);
 })();
 (function(){
 if(typeof db==='undefined'||window.__konaReflectControllerReady)return;

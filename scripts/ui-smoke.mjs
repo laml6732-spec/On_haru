@@ -59,9 +59,10 @@ try{
  await page.evaluate(()=>{document.documentElement.dataset.appearance='dark';document.documentElement.style.colorScheme='dark'});
  await page.locator('#qc-text').fill('Dark mode note readability smoke test');
  await page.locator('#qc-submit').click();
- const memo=page.locator('#page-capture .capture-recent-body').first();
+ await tap(page,'records');await page.locator('#rev-reflect').click();
+ const memo=page.locator('#new-reflect-page .review-record').filter({hasText:'Dark mode note readability smoke test'}).first();
  await memo.waitFor({state:'visible',timeout:6000});
- const contrastCheck=await memo.evaluate(el=>{const ink=getComputedStyle(el).color;const card=getComputedStyle(el.closest('.capture-recent-note')).backgroundColor;return {ink,card}});
+ const contrastCheck=await memo.evaluate(el=>{const ink=getComputedStyle(el.querySelector('.rv-note-preview')||el).color;let node=el;let card=getComputedStyle(node).backgroundColor;while((card==='rgba(0, 0, 0, 0)'||card==='transparent')&&node.parentElement){node=node.parentElement;card=getComputedStyle(node).backgroundColor;}return {ink,card}});
  const ratio=contrast(contrastCheck.ink,contrastCheck.card);
  record('Dark capture note contrast ≥ 4.5:1',ratio>=4.5,ratio.toFixed(2)+':1');
  await png(page,'04-dark-capture-with-note');
