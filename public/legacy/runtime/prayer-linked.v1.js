@@ -83,7 +83,7 @@
   // Replace only the task submit handler. Task and optional prayer link are saved atomically.
   taskForm.onsubmit=function(e){
     e.preventDefault();
-    const repeat=$('taskRepeat').value,days=repeat==='weekly'?weekdayValues('taskWeekdays'):[],
+    const routineMode=taskForm.dataset.taskType==='routine',picked=weekdayValues('taskWeekdays'),repeat=routineMode?(picked.length===7?'daily':'weekly'):$('taskRepeat').value,days=repeat==='weekly'?picked:[],
       since=$('taskSince').value,until=repeat==='none'?'':$('taskUntil').value,
       due=repeat==='none'&&!$('taskDueNone').checked?$('taskDue').value:'';
     if(repeat==='weekly'&&!days.length){toast(KonaI18n.t('Choose at least one repeat day.'));return}
@@ -94,7 +94,7 @@
     const prior=editTask?db.tasks.find(t=>t.id===editTask):null;
     const obj={...(prior||{}),id:editTask||uid(),title,kind:prior?.kind||'task',
       repeat,days,since,until,due,important:$('taskImportant').checked};
-    obj.routine=$('taskForm').dataset.taskType==='routine';if(obj.routine){obj.routineName=$('taskRoutineName').value.trim().slice(0,12)}
+    obj.routine=$('taskForm').dataset.taskType==='routine';if(obj.routine){obj.routineName=$('taskRoutineName').value.trim().slice(0,12);if(prior&&(prior.repeat!==repeat||JSON.stringify(prior.days||[])!==JSON.stringify(days)||prior.since!==since||prior.until!==until)){const before=nowLocal(),history=(prior.routineScheduleHistory||[]).filter(r=>r.before<before);const old=(prior.routineScheduleHistory||[]).find(r=>r.before===before)||prior;obj.routineScheduleHistory=[...history,{before,repeat:old.repeat,days:old.days||[],since:old.since,until:old.until||''}]}}
     const linked=linkCheck.checked?linkTarget.value:'';
     if(linkCheck.checked&&linked!=='new'&&!db.prayers.some(p=>p.id===linked)){
       toast(local('연결할 기도제목을 다시 선택해 주세요.','Choose an existing prayer request.'));return;
