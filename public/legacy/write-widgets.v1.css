@@ -1,0 +1,27 @@
+body .app #page-capture.active {display:flex!important;flex-direction:column}
+body .app #page-capture.active :is(#konaPriorityTask,#konaCarryToday,#writeBibleWidget).widget-off,
+body .app #page-capture:not(.widget-practice) #capture-home,
+body .app #page-capture #sm-write-cue,
+body .app #page-focus #sm-focus-entry,
+body .app .evening-anchor[hidden],
+body .app #page-today:not([data-widget-view="routine"]) .plan-routines,
+body .app #page-today[data-widget-view="schedule"] :is(#pageheadExtra,#todayTaskCard),
+body .app #page-today[data-widget-view="tasks"] :is(.tl-card,#weekLecture,#hero),
+body .app #page-today[data-widget-view="routine"] > :not(.widget-tabs,.plan-routines),
+body .app #page-today[data-widget-view="practice"] .widget-tabs,
+body.focus-immersive #page-focus .widget-tabs {display:none!important}
+.widget-tabs {display:flex;gap:4px;margin:4px 0 10px}
+.widget-tabs button {flex:1}
+.widget-tabs button,.widget-editor button,.widget-editor summary {min-height:40px}
+.widget-tabs [aria-pressed="true"],.widget-editor [aria-pressed="true"] {font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.widget-editor {order:20;align-self:stretch}
+.widget-editor summary {cursor:pointer;width:fit-content;margin-inline-start:auto;padding:8px}
+.widget-editor fieldset {border:0;border-top:1px solid var(--line,#bbb);padding:5px 0;margin:4px 0;display:flex;gap:4px;flex-wrap:wrap}
+.widget-editor legend {font-weight:600}
+#writeBibleWidget {text-align:start;min-height:44px}
+.evening-anchor p {white-space:pre-wrap;overflow-wrap:anywhere}
+
+body #dock .tabs [data-page="records"] {display:none!important}
+body #dock .tabs {grid-template-columns:repeat(4,minmax(0,1fr))!important}
+body .app #page-capture #konaPriorityTask [data-routine-id].widget-off {display:none!important}
+body .app #page-capture .write-review {align-self:flex-end;order:-2!important;min-height:40px}
