@@ -32,60 +32,58 @@
     const b = node('button', label, 'mini-btn');
     b.type = 'button'; b.onclick = action; return b;
   }
-  const reviewLink = button(tr('돌아보기','Review')+' ›',()=>nav('records'));
-  reviewLink.classList.add('write-review');
-  $('page-capture').prepend(reviewLink);
-  const edit = node('details', '', 'widget-editor');
-  edit.append(node('summary', tr('위젯 편집','Edit widgets')));
-  const options = node('div');
-  edit.append(options);
+  const widgetIcons={capture:'✎',anchor:'☀',routine:'☑',bible:'▤'};
+  const widgetDescriptions={anchor:tr('하루 동안 품고 살아갈 마음','A thought to carry today'),routine:tr('기도와 습관을 매일 실천하기','Daily prayer and habits'),bible:tr('오늘의 말씀 읽기','Read today’s Scripture')};
+  const edit=button('',()=>{drawOptions();openSheet('writeWidgetModal')});
+  edit.className='widget-add-entry';
   $('page-capture').append(edit);
-  function change(updater, focusKey) {
-    const prefs = preferences();
-    updater(prefs);
-    try { localStorage.setItem(key, JSON.stringify(prefs)); }
-    catch { toast(tr('위젯 설정을 저장하지 못했어요.','Could not save widget settings.')); }
-    drawOptions();
-    layout();
-    Array.from(options.querySelectorAll('[data-control]')).find(b=>b.dataset.control===focusKey)?.focus();
+  const modal=node('div','','modal-under');modal.id='writeWidgetModal';modal.hidden=true;
+  const sheet=node('div','','sheet widget-edit-sheet');sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby','writeWidgetHeading');
+  const top=node('div','','top'),heading=node('strong',tr('쓰기 화면 꾸미기','Customize Write'));heading.id='writeWidgetHeading';
+  const close=button(tr('완료','Done'),()=>closeSheet(modal.id));top.append(heading,close);
+  const options=node('div','','widget-options');sheet.append(top,options);modal.append(sheet);document.body.append(modal);modal.onclick=e=>{if(e.target===modal)closeSheet(modal.id)};
+  let expanded='',dragged='';
+  function change(updater,focusKey) {
+    const prefs=preferences();updater(prefs);
+    try {localStorage.setItem(key,JSON.stringify(prefs));}
+    catch {toast(tr('위젯 설정을 저장하지 못했어요.','Could not save widget settings.'));return;}
+    drawOptions();layout();Array.from(options.querySelectorAll('[data-control]')).find(b=>b.dataset.control===focusKey)?.focus();
   }
-  function drawOptions() {
-    const {order,masks,excluded} = preferences();
-    options.replaceChildren();
-    for (const [i,id] of order.entries()) {
-      const row = node('fieldset');
-      row.append(node('legend',titles[id]));
-      function control(label, name, action, pressed) {
-        const b = button(label, () => change(action,id+name));
-        b.dataset.control = id+name;
-        if (pressed !== undefined) b.setAttribute('aria-pressed',String(pressed));
-        row.append(b); return b;
+  function drawOptions(){
+    const {order,masks,excluded}=preferences(),active=order.filter(id=>masks[id]),available=order.filter(id=>!masks[id]);
+    edit.textContent=active.length===1?tr('＋ 위젯 추가','＋ Add widget'):tr('위젯 편집','Edit widgets');
+    options.replaceChildren(node('h3',tr('내 화면','My screen')));
+    const list=node('div','','widget-active-list');options.append(list);
+    for(const [i,id] of active.entries()){
+      const wrap=node('div','','widget-option-wrap'),row=node('div','','widget-option-row');
+      const handle=node('span','⠿','widget-grip');handle.draggable=true;handle.setAttribute('aria-hidden','true');
+      handle.ondragstart=e=>{dragged=id;e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='move'};
+      row.ondragover=e=>e.preventDefault();row.ondrop=e=>{e.preventDefault();if(!active.includes(dragged)||dragged===id)return;change(p=>{p.order=p.order.filter(x=>x!==dragged);p.order.splice(p.order.indexOf(id),0,dragged)});dragged=''};
+      const copy=node('div','','widget-option-copy');copy.append(node('strong',titles[id]),node('small',id==='capture'?tr('항상 표시','Always shown'):masks[id]===7?tr('하루 종일','All day'):slots.filter((_,n)=>masks[id]&(1<<n)).join(' · ')));
+      const icon=node('span',widgetIcons[id],'widget-option-icon');row.append(handle,icon,copy);
+      function control(label,name,action,aria){const b=button(label,action);b.dataset.control=id+name;b.setAttribute('aria-label',aria);row.append(b);return b}
+      for(const [delta,label] of [[-1,'↑'],[1,'↓']]){const b=control(label,'move'+delta,()=>change(p=>{const other=active[i+delta];if(!other)return;const a=p.order.indexOf(id),b=p.order.indexOf(other);[p.order[a],p.order[b]]=[p.order[b],p.order[a]]},id+'move'+delta),titles[id]+' '+(delta<0?tr('위로','Move up'):tr('아래로','Move down')));b.disabled=!active[i+delta]}
+      if(id!=='capture'){
+        control('⋯','settings',()=>{expanded=expanded===id?'':id;drawOptions()},titles[id]+' '+tr('설정','Settings'));
+        control('−','remove',()=>{expanded='';change(p=>{p.masks[id]=0})},titles[id]+' '+tr('숨기기','Hide'));
       }
-      for (const [dir,label] of [[-1,'↑'],[1,'↓']]) {
-        const b = control(label,String(dir),p => {
-          const j = p.order.indexOf(id), k = j+dir;
-          if (k >= 0 && k < p.order.length) [p.order[j],p.order[k]] = [p.order[k],p.order[j]];
-        });
-        b.disabled = !order[i+dir];
-        b.setAttribute('aria-label',titles[id]+' '+(dir<0?tr('위로','up'):tr('아래로','down')));
+      wrap.append(row);
+      if(expanded===id&&id!=='capture'){
+        const detail=node('div','','widget-option-detail');detail.append(node('small',tr('표시할 시간','Show at')));
+        const chips=node('div','','widget-slot-chips');
+        for(const [n,label] of slots.entries()){const b=button(label,()=>change(p=>{const next=p.masks[id]^(1<<n);if(next)p.masks[id]=next;else toast(tr('하나 이상의 시간을 선택해 주세요.','Choose at least one time.'))},id+'slot'+n));b.dataset.control=id+'slot'+n;b.setAttribute('aria-pressed',String(!!(masks[id]&(1<<n))));chips.append(b)}detail.append(chips);
+        if(id==='routine'){detail.append(node('small',tr('표시할 루틴','Show routines')));for(const task of db.tasks.filter(isDailyRoutine)){const label=node('label','','widget-routine-option'),cb=node('input');cb.type='checkbox';cb.checked=!excluded.includes(task.id);cb.onchange=()=>change(p=>{p.excluded=cb.checked?p.excluded.filter(x=>x!==task.id):[...p.excluded,task.id]});label.append(cb,node('span',routineName(task)));detail.append(label)}}
+        wrap.append(detail)
       }
-      if (id !== 'capture') {
-        control(tr('표시','Show'),'on',p=>{p.masks[id]=p.masks[id]?0:7;},!!masks[id]);
-        if (masks[id]) {
-          for (const [s,label] of slots.entries()) control(label,'s'+s,p=>{p.masks[id]^=1<<s;},!!(masks[id]&(1<<s)));
-        }
-      }
-      if (id==='routine' && masks.routine) {
-        for (const task of db.tasks.filter(isDailyRoutine)) {
-          control(routineName(task),'item'+task.id,p=>{
-            p.excluded=p.excluded.includes(task.id)?p.excluded.filter(v=>v!==task.id):[...p.excluded,task.id];
-          },!excluded.includes(task.id));
-        }
-      }
-      options.append(row);
+      list.append(wrap);
     }
+    options.append(node('h3',tr('추가할 수 있는 위젯','Available widgets')));
+    for(const id of available){
+      const row=node('div','','widget-option-row'),icon=node('span',widgetIcons[id],'widget-option-icon'),copy=node('div','','widget-option-copy');copy.append(node('strong',titles[id]),node('small',widgetDescriptions[id]||''));const add=button('+',()=>change(p=>{p.masks[id]=7}));add.setAttribute('aria-label',titles[id]+' '+tr('추가','Add'));row.append(icon,copy,add);options.append(row);
+    }
+    if(!available.length)options.append(node('p',tr('모든 위젯을 추가했어요.','All widgets added.'),'micro'));
   }
-  edit.ontoggle = () => { if (edit.open) drawOptions(); };
+  drawOptions();
   function openBible() {
     if (page !== 'focus') nav('focus');
     readMorningScripture(date);
@@ -148,7 +146,7 @@
   const previous=render;
   render=function(){const result=previous.apply(this,arguments);layout();return result;};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)layout();});
-  window.addEventListener('storage',e=>{if(e.key===key||e.key===null){layout();if(edit.open)drawOptions();}});
+  window.addEventListener('storage',e=>{if(e.key===key||e.key===null){layout();if(!modal.hidden)drawOptions();}});
   document.addEventListener('focusout',e=>{if($('page-capture').contains(e.target))setTimeout(layout,0);});
   setInterval(()=>{if(page==='capture'&&!document.hidden)layout();},60000);
   layout();
