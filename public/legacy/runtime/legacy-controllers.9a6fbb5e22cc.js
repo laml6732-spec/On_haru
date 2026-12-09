@@ -2931,7 +2931,7 @@ function paintCaptureLink(){
   text.textContent=label;
   captureScheduleSummary.replaceChildren(icon,text);
   captureScheduleSummary.classList.add('kona-auto-link-chip');
-  captureScheduleSummary.onclick=e=>{e.preventDefault();openActivity()};
+  captureScheduleSummary.onclick=e=>{e.preventDefault();openActivity(chosen)};
   captureScheduleSummary.setAttribute('aria-label',(KonaI18n.language==='ko'?'메모 연결: ':'Note connection: ')+label+(KonaI18n.language==='ko'?', 변경하기':', change'));
   // Render before the native details toggle event, so first tap is immediately ready.
   renderCaptureScheduleMenu();
@@ -2941,7 +2941,7 @@ const captureActivity=document.createElement('section');captureActivity.id='capt
 const activityClock=document.createElement('div');activityClock.className='capture-clock';
 const activityButton=document.createElement('button');activityButton.type='button';activityButton.className='capture-activity-button';
 captureActivity.append(activityClock,activityButton);c.prepend(captureActivity);
-function alignCaptureMarker(){const box=c.getBoundingClientRect(),field=captureTitle.getBoundingClientRect();if(box.height&&field.height)c.style.setProperty('--capture-marker-top',Math.max(0,field.top-box.top+(field.height-36)/2)+'px')}
+function alignCaptureMarker(){const box=c.getBoundingClientRect(),field=captureTitle.getBoundingClientRect();if(box.height&&field.height)c.style.setProperty('--capture-marker-top',Math.max(0,field.top-box.top+(field.height-captureMarker.getBoundingClientRect().height)/2)+'px')}
 if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(alignCaptureMarker);observer.observe(captureActivity);observer.observe(captureTitle);observer.observe(c)}
 window.addEventListener('resize',alignCaptureMarker);
 const actTr=(ko,en)=>KonaI18n.language==='ko'?ko:en;
@@ -2978,20 +2978,20 @@ function loadActivityChoice(id){
  scheduleCategories.fill(afCat,activitySelected?scheduleCategories.eventId(activitySelected):'none',activitySelected);
  activityBaseline=activitySignature();afTime.open=false;activityFormStatus();
 }
-function openActivity(){
+function openActivity(preferred){
  if(saving)return;activityDate=date;activityOpened=timeLocal();
  af('Heading').textContent=actTr('지금 하고 있는 일','Current activity');afName.placeholder=actTr('무엇을 하고 있나요?','What are you doing?');
  afName.setAttribute('aria-label',afName.placeholder);afChoice.setAttribute('aria-label',actTr('기존 일정 선택 또는 새 활동','Choose event or new activity'));af('CategoryLabel').textContent=actTr('분류 (선택)','Category (optional)');
  af('Personal').textContent=actTr('일정 연결 없이 쓰기','Write without linking');
  afTime.querySelectorAll('label span')[0].textContent=actTr('시작','Start');afTime.querySelectorAll('label span')[1].textContent=actTr('종료','End');
  afChoice.replaceChildren(new Option(actTr('＋ 새 활동','＋ New activity'),''),...events(date).map(e=>new Option(e.start+' · '+KonaI18n.eventLabel(e),e.id)));
- afChoice.value=chosen&&events(date).some(e=>e.id===chosen)?chosen:current();
+ afChoice.value=typeof preferred==='string'&&events(date).some(e=>e.id===preferred)?preferred:typeof preferred==='string'?'':current();
  loadActivityChoice(afChoice.value);
  const duration=afTime.querySelector('.capture-duration');duration.replaceChildren(...[10,30,60].map(n=>{const b=document.createElement('button');b.type='button';b.className='outline';b.textContent=n===60?actTr('1시간','1 hour'):n+actTr('분',' min');b.onclick=()=>{afEnd.value=hhmm(Math.min(1439,mins(afStart.value||activityOpened)+n));activityFormStatus()};return b}));
  openSheet(activityModal.id);
 }
 function selectActivity(id){refresh();select.value=id;select.dispatchEvent(new Event('change',{bubbles:true}));closeSheet(activityModal.id);render();}
-activityButton.onclick=openActivity;
+activityButton.onclick=()=>openActivity(current());
 activityModal.querySelector('.close').onclick=()=>closeSheet(activityModal.id);activityModal.onclick=e=>{if(e.target===activityModal)closeSheet(activityModal.id)};
 afChoice.onchange=()=>loadActivityChoice(afChoice.value);afForm.addEventListener('input',activityFormStatus);afCat.onchange=activityFormStatus;
 af('Personal').onclick=()=>selectActivity('');
@@ -3018,7 +3018,7 @@ if(page!=='today'&&page!=='capture')return;const es=events(date),sig=es.map(e=>[
 if(newday){last=date;lastDatabase=db;const d=db.days[date]?.qcDraft;chosen=d?.eventId||'';manual=d?!!d.manual:false;input.value=d?.text||'';captureTitle.value=d?.title||'';captureTags=Array.isArray(d?.tags)?d.tags.filter(tag=>KONA_NOTE_TAGS.some(([id])=>id===tag)):[];captureImportant=!!d?.important;paintCaptureTags();paintCaptureMarker();signature=''}
 if(newday||signature!==sig){signature=sig;select.replaceChildren(new Option(KonaI18n.language==='ko'?'자동으로 연결 · 진행 중인 일정':'Auto-link · Current event','__auto__'),new Option(KonaI18n.language==='ko'?'연결하지 않음 · 개인 메모':'No schedule · Personal note',''));for(const e of es)select.add(new Option((KonaI18n.language==='ko'?'직접 선택 · ':'Choose · ')+e.start+'–'+e.end+' · '+KonaI18n.eventLabel(e),e.id));
 if(manual&&chosen&&!es.some(e=>e.id===chosen))chosen=db.days[date]?.qcDraft?.eventId||chosen;
-if(!manual||(chosen&&!es.some(e=>e.id===chosen))){manual=false;chosen=current()}select.value=manual?chosen:'__auto__'}
+if(manual&&chosen&&!es.some(e=>e.id===chosen)){chosen=''}else if(!manual){chosen=current()}select.value=manual?chosen:'__auto__'}
 else if(!manual){chosen=current()}
 paintCaptureLink();updateSubmit();
 }
@@ -3035,7 +3035,7 @@ function appendReview(){} // Capture entries now share the chronological list.
 
 const originalReview=renderDayReview;renderDayReview=function(){const r=originalReview.apply(this,arguments);appendReview();return r};
 const originalRender=render;render=function(){const r=originalRender.apply(this,arguments);refresh();return r};
-refresh();setInterval(()=>{if((page==='today'||page==='capture')&&!manual)refresh()},30000);
+refresh();setInterval(()=>{if(page==='today'||page==='capture')refresh()},30000);
 })();
 (function(){
 if(typeof db==='undefined'||window.__konaReflectControllerReady)return;
