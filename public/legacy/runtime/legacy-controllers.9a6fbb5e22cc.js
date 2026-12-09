@@ -786,6 +786,7 @@ function routineWeekHeader(){
 }
 function routineWeekRow(task){
  const ko=KonaI18n.language==='ko',item=el('div','pinned-item routine-week-row'),nameGroup=el('div','routine-name-group'),name=routineName(task),done=isTaskDone(task,date);
+ item.dataset.routineId=task.id;
  const prayer=task.linkedPrayerId&&db.prayers.find(p=>p.id===task.linkedPrayerId);
  if(prayer){const action=btn('routine-prayer-action','🙏',(ko?'기도 화면 열기: ':'Open prayer: ')+prayer.title,()=>nav('focus',{kind:'prayer',prayerId:prayer.id}));nameGroup.append(action)}
  const title=btn('pinned-title important-open important'+(done?' done':''),'<span class="task-name"><span class="task-highlight-ink">'+escapeHTML(name)+'</span></span>',KonaI18n.t("Edit ")+task.title,()=>beginEditTask(task));
@@ -2501,7 +2502,7 @@ function refreshGuidedStep(){
   selector=linked?'#taskSave':$('taskAlsoPrayer').checked?'#taskLinkedPrayerTarget':'#taskAlsoPrayer';
  }else if(routine){
   copy=tourCopy('오늘도 엄마를 위해 기도했다면 오늘 날짜의 칸을 체크해 보세요.','If you prayed for Mom today, check off today’s square.');
-  selector='.routine-week-row [data-date="'+date+'"].task-check';
+  selector='.routine-week-row[data-routine-id="'+CSS.escape(routine.id)+'"] [data-date="'+date+'"].task-check';
  }else if(selectingLunchTag){
   copy=tourCopy('예시를 그대로 두거나 내 말로 바꾼 뒤 ‘메모 저장’을 눌러 보세요.',
     'Keep the sample or put it in your own words, then tap “Save note.”');
