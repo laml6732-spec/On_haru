@@ -21,7 +21,5 @@ body.focus-immersive #page-focus .widget-tabs {display:none!important}
 #writeBibleWidget {text-align:start;min-height:44px}
 .evening-anchor p {white-space:pre-wrap;overflow-wrap:anywhere}
 
-body #dock .tabs [data-page="records"] {display:none!important}
-body #dock .tabs {grid-template-columns:repeat(4,minmax(0,1fr))!important}
 body .app #page-capture #konaPriorityTask [data-routine-id].widget-off {display:none!important}
 body .app #page-capture .write-review {align-self:flex-end;order:-2!important;min-height:40px}
