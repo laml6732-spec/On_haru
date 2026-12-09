@@ -1,10 +1,10 @@
 {
-  "runId": "48378783145",
-  "sourceCommit": "2ff26781302e66159fff25cab8c70dd98d5b7def",
+  "runId": "48388949478",
+  "sourceCommit": "6a8f4eb6039d609f0e70a15e4130e09a8b3a36a2",
   "url": "https://on-haru.laml6732.workers.dev/",
   "static": {
     "url": "https://on-haru.laml6732.workers.dev/",
-    "release": "writewidgets20261209b",
+    "release": "plantasks20261209a",
     "verifier": "hash-content-v2",
     "cases": [
       {
@@ -12,15 +12,15 @@
         "ok": true,
         "status": 200,
         "finalURL": "https://on-haru.laml6732.workers.dev/",
-        "expectedSha256": "294b410ec2903ed09a30335bcf9349c39df41a35b0c7c46e05ce843018c8e962",
-        "sourceSha256": "264b68dd2596c9990309373ef682c61be116a9c90b523fcc6a0e3a4940dca4ba",
-        "actualSha256": "294b410ec2903ed09a30335bcf9349c39df41a35b0c7c46e05ce843018c8e962",
+        "expectedSha256": "736ba9ced17c049ccd2da327e5d55ccee6736f91ec163a324f2bb2377319788c",
+        "sourceSha256": "90972c11d7f0677399b84fe34aa1ff97180a3fc42739b6a07163f8797005ee24",
+        "actualSha256": "736ba9ced17c049ccd2da327e5d55ccee6736f91ec163a324f2bb2377319788c",
         "hashMatch": true,
         "sourceHashMatch": false,
         "contentVariant": "worker-startup-20261109",
         "urlMatch": true,
         "bodyReleaseMatch": true,
-        "workerRelease": "writewidgets20261209b",
+        "workerRelease": "plantasks20261209a",
         "releaseHeaderPresent": true,
         "releaseEvidence": "sha256 of exact source or versioned production startup rewrite + same-origin path + HTML/SW embedded release; header optional but checked when present"
       },
@@ -28,7 +28,7 @@
         "path": "app.7cb1b71d4eb6.css",
         "ok": true,
         "status": 200,
-        "finalURL": "https://on-haru.laml6732.workers.dev/app.7cb1b71d4eb6.css?rev=writewidgets20261209b",
+        "finalURL": "https://on-haru.laml6732.workers.dev/app.7cb1b71d4eb6.css?rev=plantasks20261209a",
         "expectedSha256": "720c2c25be5991704ce3a80a01834fd249dfec7956bfb2d36a75ba0f4eb3fc5a",
         "sourceSha256": "720c2c25be5991704ce3a80a01834fd249dfec7956bfb2d36a75ba0f4eb3fc5a",
         "actualSha256": "720c2c25be5991704ce3a80a01834fd249dfec7956bfb2d36a75ba0f4eb3fc5a",
@@ -37,7 +37,7 @@
         "contentVariant": "source",
         "urlMatch": true,
         "bodyReleaseMatch": true,
-        "workerRelease": "writewidgets20261209b",
+        "workerRelease": "plantasks20261209a",
         "releaseHeaderPresent": true,
         "releaseEvidence": "sha256 of exact source or versioned production startup rewrite + same-origin path + HTML/SW embedded release; header optional but checked when present"
       },
@@ -45,16 +45,16 @@
         "path": "runtime/legacy-controllers.9a6fbb5e22cc.js",
         "ok": true,
         "status": 200,
-        "finalURL": "https://on-haru.laml6732.workers.dev/runtime/legacy-controllers.9a6fbb5e22cc.js?rev=writewidgets20261209b",
-        "expectedSha256": "e896deffc953d9a08905e70a07a8397112f27bd71071e5cfbd9561ab3fd3adab",
-        "sourceSha256": "e896deffc953d9a08905e70a07a8397112f27bd71071e5cfbd9561ab3fd3adab",
-        "actualSha256": "e896deffc953d9a08905e70a07a8397112f27bd71071e5cfbd9561ab3fd3adab",
+        "finalURL": "https://on-haru.laml6732.workers.dev/runtime/legacy-controllers.9a6fbb5e22cc.js?rev=plantasks20261209a",
+        "expectedSha256": "00bdbd0564877ae45410646b88d985e8d6e9cbb1041c94b68a0546f8825579ba",
+        "sourceSha256": "00bdbd0564877ae45410646b88d985e8d6e9cbb1041c94b68a0546f8825579ba",
+        "actualSha256": "00bdbd0564877ae45410646b88d985e8d6e9cbb1041c94b68a0546f8825579ba",
         "hashMatch": true,
         "sourceHashMatch": true,
         "contentVariant": "source",
         "urlMatch": true,
         "bodyReleaseMatch": true,
-        "workerRelease": "writewidgets20261209b",
+        "workerRelease": "plantasks20261209a",
         "releaseHeaderPresent": true,
         "releaseEvidence": "sha256 of exact source or versioned production startup rewrite + same-origin path + HTML/SW embedded release; header optional but checked when present"
       },
@@ -62,7 +62,7 @@
         "path": "runtime/settings.58b48f87b05a.js",
         "ok": true,
         "status": 200,
-        "finalURL": "https://on-haru.laml6732.workers.dev/runtime/settings.58b48f87b05a.js?rev=writewidgets20261209b",
+        "finalURL": "https://on-haru.laml6732.workers.dev/runtime/settings.58b48f87b05a.js?rev=plantasks20261209a",
         "expectedSha256": "5dfb68594da6fd0ab66d0a8970e65f891a58aeb6bd15056c85c19a58cf51696d",
         "sourceSha256": "5dfb68594da6fd0ab66d0a8970e65f891a58aeb6bd15056c85c19a58cf51696d",
         "actualSha256": "5dfb68594da6fd0ab66d0a8970e65f891a58aeb6bd15056c85c19a58cf51696d",
@@ -71,7 +71,7 @@
         "contentVariant": "source",
         "urlMatch": true,
         "bodyReleaseMatch": true,
-        "workerRelease": "writewidgets20261209b",
+        "workerRelease": "plantasks20261209a",
         "releaseHeaderPresent": true,
         "releaseEvidence": "sha256 of exact source or versioned production startup rewrite + same-origin path + HTML/SW embedded release; header optional but checked when present"
       },
@@ -79,16 +79,16 @@
         "path": "sw.js",
         "ok": true,
         "status": 200,
-        "finalURL": "https://on-haru.laml6732.workers.dev/sw.js?rev=writewidgets20261209b",
-        "expectedSha256": "9c95fc122663e0ed4d87cb00ee158e184bf33569215c3d75119183df633293dc",
-        "sourceSha256": "ae08616c79439ead270cc854a90db9cd6baeef351b7d4a4bbfa3989b13138351",
-        "actualSha256": "9c95fc122663e0ed4d87cb00ee158e184bf33569215c3d75119183df633293dc",
+        "finalURL": "https://on-haru.laml6732.workers.dev/sw.js?rev=plantasks20261209a",
+        "expectedSha256": "3e2fa817183449cc57f337a16abcb9b1cdcc37cb345a2accc262387da2e66d15",
+        "sourceSha256": "d0a369b73ee5a1831b85f78d065ee9b01699d8aa7de1d014340d46d9a4beb98a",
+        "actualSha256": "3e2fa817183449cc57f337a16abcb9b1cdcc37cb345a2accc262387da2e66d15",
         "hashMatch": true,
         "sourceHashMatch": false,
         "contentVariant": "worker-startup-20261109",
         "urlMatch": true,
         "bodyReleaseMatch": true,
-        "workerRelease": "writewidgets20261209b",
+        "workerRelease": "plantasks20261209a",
         "releaseHeaderPresent": true,
         "releaseEvidence": "sha256 of exact source or versioned production startup rewrite + same-origin path + HTML/SW embedded release; header optional but checked when present"
       }
@@ -557,71 +557,159 @@
   "pwa": {
     "checks": [
       {
-        "name": "PWA flow",
-        "ok": false,
-        "details": "TimeoutError: locator.waitFor: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('.capture-recent-body').first() to be visible\n    21 × locator resolved to hidden <span class=\"capture-recent-body\">QA offline persistence</span>\n"
+        "name": "PWA manifest and icons",
+        "ok": true
+      },
+      {
+        "name": "PWA icons have transparent or nonblack opaque corners",
+        "ok": true
+      },
+      {
+        "name": "Current release cache",
+        "ok": true
+      },
+      {
+        "name": "Offline shell and saved memo",
+        "ok": true
+      },
+      {
+        "name": "Offline header brand mark",
+        "ok": true
+      },
+      {
+        "name": "No local asset 404",
+        "ok": true
       }
     ],
     "errors": [],
-    "missing": []
+    "missing": [],
+    "iconCorners": [
+      {
+        "src": "./icons/onharu-face-wave-192.png",
+        "width": 192,
+        "height": 192,
+        "corners": [
+          [
+            168,
+            222,
+            255,
+            255
+          ],
+          [
+            203,
+            237,
+            252,
+            255
+          ],
+          [
+            170,
+            224,
+            255,
+            255
+          ],
+          [
+            167,
+            215,
+            252,
+            255
+          ]
+        ],
+        "cornerMode": "opaque-nonblack",
+        "ok": true
+      },
+      {
+        "src": "./icons/onharu-face-wave-512.png",
+        "width": 512,
+        "height": 512,
+        "corners": [
+          [
+            167,
+            221,
+            255,
+            255
+          ],
+          [
+            216,
+            244,
+            255,
+            255
+          ],
+          [
+            181,
+            232,
+            255,
+            255
+          ],
+          [
+            168,
+            216,
+            252,
+            255
+          ]
+        ],
+        "cornerMode": "opaque-nonblack",
+        "ok": true
+      }
+    ],
+    "release": "plantasks20261209a"
   },
   "runs": [
     {
-      "id": 48378783234,
-      "sha": "2ff26781302e66159fff25cab8c70dd98d5b7def",
-      "name": "QA On_HARU time-of-day appearance",
-      "status": "completed",
-      "conclusion": "failure"
+      "id": 48388949797,
+      "sha": "6a8f4eb6039d609f0e70a15e4130e09a8b3a36a2",
+      "name": "On_HARU Check-in and Archive Mood touch regression",
+      "status": "queued",
+      "conclusion": null
     },
     {
-      "id": 48378783182,
-      "sha": "2ff26781302e66159fff25cab8c70dd98d5b7def",
-      "name": "On_HARU Check-in and Archive Mood touch regression",
+      "id": 48388949506,
+      "sha": "6a8f4eb6039d609f0e70a15e4130e09a8b3a36a2",
+      "name": "On_HARU storage safety regression",
       "status": "in_progress",
       "conclusion": null
     },
     {
-      "id": 48378783161,
-      "sha": "2ff26781302e66159fff25cab8c70dd98d5b7def",
-      "name": "On_HARU Review schedule tags in Daily Weekly Archive",
-      "status": "completed",
-      "conclusion": "success"
-    },
-    {
-      "id": 48378783145,
-      "sha": "2ff26781302e66159fff25cab8c70dd98d5b7def",
+      "id": 48388949478,
+      "sha": "6a8f4eb6039d609f0e70a15e4130e09a8b3a36a2",
       "name": "OnHaru Workers production verification",
       "status": "in_progress",
       "conclusion": null
     },
     {
-      "id": 48378783138,
-      "sha": "2ff26781302e66159fff25cab8c70dd98d5b7def",
-      "name": "On_HARU Capture emoji grid visual regression",
-      "status": "in_progress",
+      "id": 48388949454,
+      "sha": "6a8f4eb6039d609f0e70a15e4130e09a8b3a36a2",
+      "name": "OnHaru static UI checks",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 48388949432,
+      "sha": "6a8f4eb6039d609f0e70a15e4130e09a8b3a36a2",
+      "name": "QA On_HARU time-of-day appearance",
+      "status": "queued",
       "conclusion": null
     },
     {
-      "id": 48378783131,
-      "sha": "2ff26781302e66159fff25cab8c70dd98d5b7def",
+      "id": 48388949325,
+      "sha": "6a8f4eb6039d609f0e70a15e4130e09a8b3a36a2",
       "name": "OnHaru metrics privacy and regression checks",
       "status": "completed",
       "conclusion": "success"
     },
     {
-      "id": 48378783124,
-      "sha": "2ff26781302e66159fff25cab8c70dd98d5b7def",
+      "id": 48388949301,
+      "sha": "6a8f4eb6039d609f0e70a15e4130e09a8b3a36a2",
       "name": "On_HARU Archive Mood tooltip QA",
-      "status": "in_progress",
-      "conclusion": null
-    },
-    {
-      "id": 48378783091,
-      "sha": "2ff26781302e66159fff25cab8c70dd98d5b7def",
-      "name": "On_HARU Review Weekly Archive hierarchy QA",
       "status": "completed",
       "conclusion": "success"
+    },
+    {
+      "id": 48388949281,
+      "sha": "6a8f4eb6039d609f0e70a15e4130e09a8b3a36a2",
+      "name": "On_HARU Capture emoji grid visual regression",
+      "status": "in_progress",
+      "conclusion": null
     }
   ],
-  "allPassed": false
+  "allPassed": true
 }
