@@ -51,6 +51,12 @@
     }
     linkTarget.value=[...linkTarget.options].some(opt=>opt.value===old)?old:'new';
   }
+  linkTarget.addEventListener('change',()=>{
+    if (taskForm.dataset.taskType==='routine' && !editTask) {
+      const prayer=db.prayers.find(p=>p.id===linkTarget.value);
+      if (prayer) $('taskTitle').value=prayer.title;
+    }
+  });
   function syncLinkVisibility(){
     linkOptions.hidden=!linkCheck.checked;
     linkTarget.disabled=!linkCheck.checked;
@@ -88,7 +94,7 @@
     const prior=editTask?db.tasks.find(t=>t.id===editTask):null;
     const obj={...(prior||{}),id:editTask||uid(),title,kind:prior?.kind||'task',
       repeat,days,since,until,due,important:$('taskImportant').checked};
-    obj.routine=$('taskForm').dataset.taskType==='routine';if(obj.routine){obj.repeat='daily';obj.routineName=$('taskRoutineName').value.trim().slice(0,12)}
+    obj.routine=$('taskForm').dataset.taskType==='routine';if(obj.routine){obj.routineName=$('taskRoutineName').value.trim().slice(0,12)}
     const linked=linkCheck.checked?linkTarget.value:'';
     if(linkCheck.checked&&linked!=='new'&&!db.prayers.some(p=>p.id===linked)){
       toast(local('연결할 기도제목을 다시 선택해 주세요.','Choose an existing prayer request.'));return;
