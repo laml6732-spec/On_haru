@@ -18,6 +18,7 @@ async function state(field){
 }
 for(const width of [320,390,1024]) for(const theme of ['light','dark']){
  const context=await browser.newContext({viewport:{width,height:840},isMobile:width<600,hasTouch:width<600,locale:'ko-KR',timezoneId:'Pacific/Honolulu',serviceWorkers:'block',reducedMotion:'reduce'});
+ await context.addInitScript(()=>localStorage.setItem('onharu.writeWidgets.v1',JSON.stringify({masks:{capture:7,anchor:7}})));
  const page=await context.newPage();
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
