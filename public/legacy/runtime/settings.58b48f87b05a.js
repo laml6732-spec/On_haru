@@ -52,10 +52,10 @@ try{;/* Settings: existing tools plus persisted Review preferences. */
  function row(parent,label,field,help){const r=node('label',null,'kona-settings-row'),words=node('span',label);if(help)words.append(node('small',help));field.setAttribute('aria-label',label);r.append(words,field);parent.append(r)}
  const schedule=section(KonaI18n.t("Schedule")),journal=section(KonaI18n.t("Journal & Review")),data=section(KonaI18n.t("Data & privacy"));
  const manage=node('button',KonaI18n.t("Manage"),'mini-btn');manage.type='button';manage.onclick=()=>window.konaNavigateFromSettings('schedule',{sub:'events'});row(schedule,KonaI18n.t("Daily routines"),manage,KonaI18n.language==='ko'?'계획에서 반복 일정과 적용 범위를 설정할 수 있어요.':'Edit recurring events and their scope in Plan.');
- const zone=node('select');for(const z of ZONES)zone.append(new Option(z.label+' · '+z.utc,z.id));zone.value=zoneInfo().id;row(schedule,KonaI18n.t("Time zone"),zone,KonaI18n.t("Applies to the clock and new timestamps. Existing records keep their date and time."));
+ const zone=node('select');for(const z of ZONES)zone.append(new Option(z.label+(z.utc?' · '+z.utc:''),z.id));zone.value=db.settings.zone;row(schedule,KonaI18n.t("Time zone"),zone,KonaI18n.t("Applies to the clock and new timestamps. Existing records keep their date and time."));
  function apply(){const prefs=konaReviewPreferences();document.documentElement.style.setProperty('--review-preview-lines',String(prefs.previewLines||3))}
  function commit(key,value,field,previous){if(tutorialPractice){field.type==='checkbox'?field.checked=previous:field.value=String(previous);status.textContent=KonaI18n.t("Exit practice to change settings.");return}const had=Object.prototype.hasOwnProperty.call(db.settings,key),old=db.settings[key];db.settings[key]=value;if(!save()){if(had)db.settings[key]=old;else delete db.settings[key];if(field.type==='checkbox')field.checked=previous;else field.value=String(previous);status.textContent=KonaI18n.t("Not saved · retry.");return}apply();render();status.textContent=KonaI18n.t("Saved on this device")}
- zone.dataset.konaSetting='zone';zone.onchange=()=>commit('zone',zone.value,zone,zoneInfo().id);
+ zone.dataset.konaSetting='zone';zone.onchange=()=>commit('zone',zone.value,zone,db.settings.zone);
  const prefs=konaReviewPreferences();
  for(const [key,label,checked,help] of [['reviewShowTimes',KonaI18n.t("Show schedule times in Review"),prefs.showTimes,KonaI18n.t("Show the event’s start and end times.")],['reviewShowEmpty',KonaI18n.t("Show events without notes"),prefs.showEmpty,KonaI18n.t("Off: Review shows recorded events and independent notes.")]]){const f=node('input');f.type='checkbox';f.dataset.reviewSetting=key;f.dataset.konaSetting=key;f.checked=checked;f.onchange=()=>commit(key,f.checked,f,!f.checked);row(journal,label,f,help)}
  const preview=node('select');for(const [v,label] of [[2,KonaI18n.t("2 lines")],[3,KonaI18n.t("3 lines")],[5,KonaI18n.t("5 lines")],[0,KonaI18n.t("Full text")]])preview.append(new Option(label,String(v)));preview.dataset.konaSetting='reviewPreviewLines';preview.value=String(prefs.previewLines);preview.onchange=()=>commit('reviewPreviewLines',Number(preview.value),preview,konaReviewPreferences().previewLines);row(journal,KonaI18n.t("Record preview"),preview,KonaI18n.t("Read more expands an individual note without changing this setting."));
@@ -66,7 +66,7 @@ try{;/* Settings: existing tools plus persisted Review preferences. */
  body.append(schedule,journal,data,status);if(actions)body.append(actions);
  // One Reflection settings entry in Settings, rather than a duplicate beside Review.
  const shortcut=document.getElementById('review-reflection-settings');if(shortcut){shortcut.hidden=true;shortcut.setAttribute('aria-hidden','true')}
- panel.addEventListener('toggle',()=>{if(panel.open){zone.value=zoneInfo().id;const p=konaReviewPreferences();preview.value=String(p.previewLines);journal.querySelector('[data-review-setting="reviewShowTimes"]').checked=p.showTimes;journal.querySelector('[data-review-setting="reviewShowEmpty"]').checked=p.showEmpty}});
+ panel.addEventListener('toggle',()=>{if(panel.open){zone.value=db.settings.zone;const p=konaReviewPreferences();preview.value=String(p.previewLines);journal.querySelector('[data-review-setting="reviewShowTimes"]').checked=p.showTimes;journal.querySelector('[data-review-setting="reviewShowEmpty"]').checked=p.showEmpty}});
  apply();
 })();
 
@@ -156,7 +156,7 @@ function konaCommitSettingsStorage({store,recordKey,expectedRecord,preferences,c
     store:window.localStorage,recordKey:'kona.legacy.v1.dayframe',expectedRecord:lastKnownSavedRaw,
     preferences:[[KonaDisplay.key,JSON.stringify(KonaDisplay.normalize(selected))],[KonaI18n.key,selected.language]],
     commitRecords(){
-     db.settings={...oldSettings,scheduleCategories:categorySettings,zone:selected.zone,reviewShowTimes:selected.reviewShowTimes,reviewShowEmpty:selected.reviewShowEmpty,reviewPreviewLines:Number(selected.reviewPreviewLines)};
+     db.settings={...oldSettings,scheduleCategories:categorySettings,zone:selected.zone,zoneExplicit:selected.zone!=='system',reviewShowTimes:selected.reviewShowTimes,reviewShowEmpty:selected.reviewShowEmpty,reviewPreviewLines:Number(selected.reviewPreviewLines)};
      return save();
     }
    });
