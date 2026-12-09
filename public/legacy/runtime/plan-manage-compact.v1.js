@@ -9,7 +9,7 @@
     const panel=document.getElementById('page-schedule');
     if(!panel)return;
     const taskItems=[...panel.querySelectorAll('#taskManageList > .record-item')];
-    const sorted=db.tasks.slice().sort((a,b)=>a.title.localeCompare(b.title,'ko'));
+    const sorted=db.tasks.filter(t=>!isDailyRoutine(t)).sort((a,b)=>a.title.localeCompare(b.title,'ko'));
     taskItems.forEach((item,i)=>{
       const t=sorted[i];if(!t)return;
       item.classList.add('pm-task-row');
@@ -56,7 +56,7 @@
       // Original row click and keyboard events still open edit/delete options.
     });
     const taskTitle=panel.querySelector('#editorTasksArea .sectionhead h2');
-    if(taskTitle)taskTitle.textContent=label('전체 할 일 · ','All tasks · ')+db.tasks.length;
+    if(taskTitle)taskTitle.textContent=label('전체 할 일 · ','All tasks · ')+sorted.length;
     const eventTitle=panel.querySelector('#editorEventsArea .sectionhead h2');
     if(eventTitle)eventTitle.textContent=label('일정 · ','Schedule · ')+events.length;
     const count=document.getElementById('eventCount');if(count)count.hidden=true;
