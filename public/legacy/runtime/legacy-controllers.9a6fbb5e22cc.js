@@ -786,6 +786,7 @@ function routineWeekHeader(){
 }
 function routineWeekRow(task){
  const ko=KonaI18n.language==='ko',item=el('div','pinned-item routine-week-row'),nameGroup=el('div','routine-name-group'),name=routineName(task),done=isTaskDone(task,date);
+ item.dataset.routineId=task.id;
  const prayer=task.linkedPrayerId&&db.prayers.find(p=>p.id===task.linkedPrayerId);
  if(prayer){const action=btn('routine-prayer-action','🙏',(ko?'기도 화면 열기: ':'Open prayer: ')+prayer.title,()=>nav('focus',{kind:'prayer',prayerId:prayer.id}));nameGroup.append(action)}
  const title=btn('pinned-title important-open important'+(done?' done':''),'<span class="task-name"><span class="task-highlight-ink">'+escapeHTML(name)+'</span></span>',KonaI18n.t("Edit ")+task.title,()=>beginEditTask(task));
@@ -2233,9 +2234,26 @@ function translateUI(){}
 render();initPersist();window.finishLaunchScreen();
 const tutorialSteps=[{"title": KonaI18n.t("Capture a moment"), "body": KonaI18n.t("Write first, then choose a tag."), "items": [KonaI18n.t("Add a title if needed, write your note, and tap Save note."), KonaI18n.t("Open More to find all tags. The sheep tag means Hearing God’s Voice: use it when recording thoughts or impressions while listening for God’s voice."), KonaI18n.t("Tap a saved record to edit its text or tags.")], "tip": KonaI18n.t("Today’s anchor stays at the top of Review, regardless of when you wrote it."), "page": "capture"}, {"title": KonaI18n.t("Check in"), "body": KonaI18n.t("Choose a period and record how you feel."), "items": [(KonaI18n.language==='ko'?'아침·수업 돌아보기·돌아보기은 각각 저장돼요.':'Morning, class review and Reflection are saved separately.'), KonaI18n.t("Write a note and adjust the feeling controls. Changes save automatically.")], "tip": (KonaI18n.language==='ko'?'돌아보기은 기존 저녁 기록을 그대로 사용해요.':'Reflection keeps your existing Evening records.'), "page": "checkin"}, {"title": KonaI18n.t("Check your mood & energy"), "body": KonaI18n.t("Mood and Energy are two separate 1–5 choices."), "items": [(KonaI18n.language==='ko'?'체크인에서 아침 또는 돌아보기을 선택하고 에너지와 기분을 각각 기록하세요.':'In Check-in, choose Morning or Reflection, then record Energy and Mood.'), KonaI18n.t("Both choices save automatically. You can change or clear them at any time."), KonaI18n.t("In Review, open Mood to see how your feelings change over time.")], "tip": KonaI18n.t("Practice mood entries are temporary. Real check-ins stay on this device."), "page": "checkin"}, {"title": KonaI18n.t("Plan your day"), "body": KonaI18n.t("Keep events and tasks together in Plan."), "items": [KonaI18n.t("Add an event to reserve time. Add a task for an action you want to finish."), KonaI18n.t("Tap an existing item to edit it. Check the repeat scope before saving.")], "tip": KonaI18n.t("A note linked to an event also appears with that event in Review."), "page": "today"}, {"title": KonaI18n.t("Use the focus timer"), "body": KonaI18n.t("Choose Focus, Devotion or Prayer and a duration."), "items": [KonaI18n.t("Start the timer, pause when needed, and end the session when you finish."), KonaI18n.t("Use Leave a thought to record something during the session.")], "tip": KonaI18n.t("The timer is available after you leave practice."), "page": "focus"}, {"title": KonaI18n.t("Return to your records"), "body": KonaI18n.t("Read your notes in Daily, Weekly or All notes."), "items": [KonaI18n.t("Tap a record to edit it. Use search or tags to find a note."), KonaI18n.t("Open Write reflection when you want to reflect on the day.")], "tip": KonaI18n.t("Saved for later gathers records you pinned or highlighted."), "page": "records"}, {"title": KonaI18n.t("Settings and backup"), "body": KonaI18n.t("Open the gear at the top of the app."), "items": [KonaI18n.t("Choose English or Korean, and adjust UI text size."), KonaI18n.t("Export a records backup before moving to another device. Device settings have a separate backup.")], "tip": KonaI18n.t("Records stay in this browser and do not sync between devices."), "page": "settings"}];
 
+tutorialSteps.push({
+ title:KonaI18n.language==='ko'?'루틴과 기도제목':'Routines and prayer requests',
+ body:KonaI18n.language==='ko'?'매일 이어가고 싶은 습관이나 기도를 등록해요.':'Make daily habits and prayers part of your routine.',
+ items:KonaI18n.language==='ko'?[
+  '쓰기 → 루틴 추가에서 말씀 읽기, 운동, 감사 기록 등 매일 할 일을 등록해요. 짧은 이름은 선택 사항이에요.',
+  '기도제목에도 추가를 체크하면 새 기도제목을 만들거나 기존 기도제목에 연결할 수 있어요.',
+  '실천한 날의 칸을 체크해요. 🙏 아이콘을 누르면 연결된 기도 화면이 열려요.',
+  '집중 → 기도제목에서 기도 메모와 응답·감사를 함께 돌아봐요.'
+ ]:[
+  'In Write → Add routine, add a daily habit such as Scripture reading, exercise or gratitude. A short name is optional.',
+  'Check Add to prayer requests to create a new request or link an existing one.',
+  'Check the day when you complete a routine. Tap 🙏 to open the linked prayer screen.',
+  'In Focus → Prayer requests, revisit prayer notes and record responses or gratitude.'
+ ],
+ tip:KonaI18n.language==='ko'?'루틴 체크와 기도 기록은 별개예요.':'Routine checkmarks and prayer records are separate.',
+ page:'capture',routineGuide:true
+});
 let tutorialIndex=Math.min(Math.max(Number(db.settings.tutorialIndex)||0,0),tutorialSteps.length-1),tutorialReturnFocus=null;
 const topicSelect=$('tutorialTopics');topicSelect.replaceChildren();$('tutorialProgress').parentElement.setAttribute('aria-valuemax',tutorialSteps.length);tutorialSteps.forEach((step,i)=>{const option=document.createElement('option');option.value=i;option.textContent=(i+1)+'. '+step.title;topicSelect.append(option)});
-function paintTutorial(){$('tutorialModal').querySelector('[role="dialog"]').setAttribute('aria-labelledby','tutorialGuideHeading');const step=tutorialSteps[tutorialIndex];topicSelect.value=tutorialIndex;$('tutorialStepLabel').textContent=(tutorialIndex+1)+' / '+tutorialSteps.length;$('tutorialGuideHeading').textContent=step.title;$('tutorialGuideBody').textContent=step.body;$('tutorialTip').textContent=step.tip;const sheep=$('tutorialCaptureSheep');if(sheep)sheep.hidden=step.page!=='capture';$('tutorialList').replaceChildren(...step.items.map(text=>{const li=document.createElement('li');li.textContent=text;return li}));$('tutorialProgress').style.width=`${(tutorialIndex+1)/tutorialSteps.length*100}%`;$('tutorialProgress').parentElement.setAttribute('aria-valuenow',tutorialIndex+1);$('tutorialBack').disabled=tutorialIndex===0;$('tutorialNext').textContent=tutorialIndex===tutorialSteps.length-1?KonaI18n.t("Finish guide"):KonaI18n.t("Next");db.settings.tutorialIndex=tutorialIndex;save()}
+function paintTutorial(){$('tutorialModal').querySelector('[role="dialog"]').setAttribute('aria-labelledby','tutorialGuideHeading');const step=tutorialSteps[tutorialIndex];topicSelect.value=tutorialIndex;$('tutorialStepLabel').textContent=(tutorialIndex+1)+' / '+tutorialSteps.length;$('tutorialGuideHeading').textContent=step.title;$('tutorialGuideBody').textContent=step.body;$('tutorialTip').textContent=step.tip;const sheep=$('tutorialCaptureSheep');if(sheep)sheep.hidden=step.page!=='capture'||!!step.routineGuide;$('tutorialList').replaceChildren(...step.items.map(text=>{const li=document.createElement('li');li.textContent=text;return li}));$('tutorialProgress').style.width=`${(tutorialIndex+1)/tutorialSteps.length*100}%`;$('tutorialProgress').parentElement.setAttribute('aria-valuenow',tutorialIndex+1);$('tutorialBack').disabled=tutorialIndex===0;$('tutorialNext').textContent=tutorialIndex===tutorialSteps.length-1?KonaI18n.t("Finish guide"):KonaI18n.t("Next");db.settings.tutorialIndex=tutorialIndex;save()}
 function openTutorial(){endGuidedTour(false);$('tutorialModal').querySelector('[role="dialog"]').setAttribute('aria-describedby','tutorialBody');const settings=$('kx-settings');if(settings)settings.open=false;tutorialReturnFocus=document.activeElement;let chooseLanguage=false;try{chooseLanguage=!window.localStorage.getItem(KonaI18n.key)}catch{}$('tutorialClose').hidden=chooseLanguage;$('tutorialLanguage').hidden=!chooseLanguage;$('tutorialWelcome').hidden=chooseLanguage;$('tutorialGuidePanel').hidden=true;$('tutorialOverview').hidden=true;$('tutorialModal').hidden=false;$('tutorialModal').querySelector('[role="dialog"]').setAttribute('aria-labelledby',chooseLanguage?'tutorialLanguageHeading':'tutorialHeading');$(chooseLanguage?'tutorialLanguageHeading':'tutorialHeading').focus()}
 function chooseTutorialLanguage(language){try{window.localStorage.setItem(KonaI18n.key,language);window.localStorage.setItem('kona.legacy.v1.kona.welcome.pending','1')}catch{}if(language!==KonaI18n.language){window.location.reload();return}$('tutorialClose').hidden=false;$('tutorialLanguage').hidden=true;$('tutorialWelcome').hidden=false;$('tutorialModal').querySelector('[role="dialog"]').setAttribute('aria-labelledby','tutorialHeading');$('tutorialHeading').focus()}
 $('tutorialChooseKo').onclick=()=>chooseTutorialLanguage('ko');$('tutorialChooseEn').onclick=()=>chooseTutorialLanguage('en');
@@ -2254,7 +2272,7 @@ $('tutorialClose').onclick=closeTutorial;$('showFeatureGuides').onclick=()=>show
 // Offer a short app map alongside the interactive sample day.
 let tutorialOverviewPage=0;
 const tutorialTabInfo=[
- ['capture',tourCopy('쓰기','Write'),tourCopy('오늘의 한 줄과 메모를 남겨요. 매일 이어가고 싶은 기도나 습관은 ‘루틴 추가’로 등록해요.','Keep a line for your day or write a note. Use “Add routine” for prayers or habits you want to keep up daily.')],
+ ['capture',tourCopy('쓰기','Write'),tourCopy('오늘의 한 줄과 메모를 남겨요. ‘루틴 추가’로 매일 할 습관을 등록하고 기도제목에도 연결할 수 있어요.','Keep a line for your day or write a note. Use “Add routine” for daily habits and link them to prayer requests.')],
  ['checkin',tourCopy('체크인','Check-in'),tourCopy('아침 기도로 시작하고 기분과 에너지를 살펴봐요.','Start with morning prayer and check in on your mood and energy.')],
  ['today',tourCopy('계획','Plan'),tourCopy('일정과 할 일을 한곳에서 봐요.','See your schedule and tasks in one place.')],
  ['focus',tourCopy('집중','Focus'),tourCopy('기도나 묵상에 시간을 내고 기도제목을 열어요.','Make time for prayer or reflection, and open your prayer topics.')],
@@ -2267,6 +2285,9 @@ const tutorialDailyInfo=[
  [tourCopy('기도를 마치면, 한 줄 남겨요','After prayer, write one line'),
   tourCopy('지금 마음에 있는 말이나 오늘의 말씀에서 마음에 남은 구절을 적어요.','Keep a thought from prayer or a line from today’s Scripture.'),
   tourCopy('기도 마치기 → 오늘의 한 줄 남기기','Finish prayer → Write your one line for today')],
+ [tourCopy('매일 기억하고 싶은 기도를 루틴에 담아요','Make prayer part of your routine'),
+  tourCopy('말씀 읽기나 운동처럼 매일 할 일을 등록하고, 기도는 기도제목에도 연결해요. 실천한 날에 체크해 보세요.','Add daily habits such as Scripture reading or exercise, and link prayers to your prayer requests. Check off the day when you finish.'),
+  tourCopy('쓰기 → 루틴 추가 → 기도제목에도 추가','Write → Add routine → Add to prayer requests')],
  [tourCopy('수업이나 약속에 메모를 연결해요','During an event, write a linked note'),
   tourCopy('기억하고 싶은 말을 일정에 연결하면, 나중에 함께 볼 수 있어요.','Link a thought or quote to its event so you can see when it came up.'),
   tourCopy('쓰기 → 메모 → 연결할 일정 선택','Write → Note → Choose an event')],
@@ -2341,11 +2362,11 @@ $('tutorialOverviewDetails').onclick=()=>{
 // Practice uses the real tabs with an isolated, temporary example day.
 const tourStory={
  anchor:tourCopy("하나님, 오늘은 마음이 좀 평안했으면 좋겠어요.","God, I’d like to feel a little more at peace today."),
- walk:tourCopy("10분 걷기","Take a ten-minute walk"),
+ routineName:tourCopy("엄마의 건강","Mom’s health"),
  listening:tourCopy("점심 먹고 잠깐 걸었더니 좀 살 것 같다. 아침엔 마음이 복잡했는데 지금은 좀 편안하네. 아침에 평안을 달라고 기도했었는데! 잠깐 쉬어도 괜찮겠다는 생각이 들었다.","A short walk after lunch helped. I felt overwhelmed this morning, but now I feel a little more at peace. I remember asking God for peace this morning! I felt it was okay to take a break."),
- topic:tourCopy("힘이 필요한 날","Days when I need strength"),
- prayer:tourCopy("하나님, 미뤄 둔 일 하나라도 시작할 힘을 주세요.","God, give me the strength to start one thing I’ve been putting off."),
- gratitude:tourCopy("드디어 미뤄 둔 연락 하나 했다!! 하나님 감사해요.","I finally sent that message I’d been putting off! Thank You, God."),
+ topic:tourCopy("엄마의 건강","Mom’s health"),
+ prayer:tourCopy("하나님, 엄마가 아픈 곳 없이 건강하게 지낼 수 있게 지켜 주세요.","God, please watch over Mom and help her stay healthy and free from pain."),
+ gratitude:tourCopy("어제 엄마랑 통화했는데 목소리가 밝아서 좋았다. 하나님, 감사해요.","I called Mom yesterday, and it was lovely to hear her sounding cheerful. Thank You, God."),
  evening:tourCopy("아침엔 마음이 복잡했는데, 돌아보니 마음이 편안했던 순간들이 있었네. 하나님 감사해요.","I felt overwhelmed this morning, but looking back, there were moments of peace. Thank You, God."),
 };
 const guidedSteps=[
@@ -2360,18 +2381,18 @@ const guidedSteps=[
   copy:tourCopy("기도하면서 떠오른 생각이나 오늘 마음에 품고 싶은 말을 한 줄로 남겨 보세요.","Write a line about a thought from prayer or something you want to carry with you today."),
   verse:[tourCopy('쉬지 말고 기도하라','Pray without ceasing.'),tourCopy('데살로니가전서 5:17','1 Thessalonians 5:17 (KJV)')],
   feedback:tourCopy("예시를 그대로 두거나 내 말로 바꿔도 좋아요.","Keep the example as it is or put it in your own words."),
-  next:tourCopy("아침 체크인","Morning check-in")},
+  next:tourCopy("루틴 추가하기","Add a routine")},
+ {tab:tourCopy('루틴','Routine'),page:'capture',selector:'.routine-add',routine:true,
+  title:tourCopy('매일 기억하고 싶은 기도가 있나요?','Is there a prayer you want to remember every day?'),
+  copy:tourCopy('마음에 늘 품고 있지만, 막상 기도하는 건 잊을 때가 있죠. 매일 기도하고 싶은 제목을 루틴에 추가해 보세요.','Some things are always on our hearts, yet we sometimes forget to pray about them. Add the things you want to pray for every day to your routine.'),
+  useApp:true,done:()=>{const task=practiceRoutine();return !!task&&isTaskDone(task,date)},
+  doneTitle:tourCopy('하루하루 이어가요','Keep going, day by day'),
+  doneCopy:tourCopy('이번 주에 실천한 날을 한눈에 볼 수 있어요. 🙏 아이콘을 누르면 연결된 기도 화면이 열려요.','See the days you completed at a glance. Tap 🙏 to open the linked prayer screen.'),
+  next:tourCopy('아침 체크인','Morning check-in')},
  {tab:tourCopy('체크인','Check-in'),page:'checkin',selector:'#moodGrid',
   title:tourCopy("지금 내 마음은 어떤가요?","How are you feeling right now?"),
   copy:tourCopy("하루를 보내며 마음이 어떻게 달라지는지 살펴봐요. 지금의 기분과 에너지를 선택해 보세요.","Notice how you feel as the day goes on. Choose your mood and energy now."),
-  next:tourCopy("계획 열기","Open Plan")},
- {tab:tourCopy('계획','Plan'),page:'today',selector:'#pinRow .task-overview-actions button:first-child',formSelector:'#taskSave',
-  title:tourCopy("이제 평소처럼 하루를 보내요","Carry on with your day"),
-  copy:tourCopy("점심을 먹고 잠깐 산책하기로 해 볼까요? ‘할 일 추가’를 눌러 보세요.","Let’s plan a short walk after lunch. Tap “Add task.”"),
-  formCopy:tourCopy("미리 적힌 ‘10분 걷기’를 저장해 보세요.","Save the suggested ten-minute walk."),
-  useApp:true,done:()=>db.tasks.length>0,
-  doneTitle:tourCopy('할 일에 산책을 추가했어요','Your walk is on the list'),
-  doneCopy:tourCopy('이제 점심시간으로 가 볼까요?','Let’s move on to lunchtime.'),next:tourCopy("점심시간으로","Go to lunchtime")},
+  next:tourCopy("점심시간으로","Go to lunchtime")},
  {tab:tourCopy('점심 메모','Lunch note'),page:'capture',selector:'#qc-v2 [data-tag="meaning_listening"]',captureTime:'12:40',inlineBefore:'#qc-v2',
   title:tourCopy("일상 속에서도 하나님과 함께","With God in everyday life"),
   copy:tourCopy("산책하다가 아침에 했던 기도가 생각났어요. 지금 마음에 남은 생각을 기록해 보세요. 🐑 ‘하나님 음성 듣기’ 태그를 눌러 보세요.","On a walk, you remember your morning prayer. Write down what’s on your heart now. Tap the 🐑 “Hearing God’s Voice” tag."),
@@ -2381,9 +2402,9 @@ const guidedSteps=[
   doneCopy:tourCopy('저녁 돌아보기에서 이 메모를 다시 읽을 수 있어요.','You’ll see this practice note again in the evening review.'),next:tourCopy("기도제목 보러 가기","View prayer topics")},
  {tab:tourCopy('집중','Focus'),page:'focus',selector:'#focusLibraryOpen',
   title:tourCopy("전에 했던 기도, 기억하고 있나요?","Do you remember your earlier prayers?"),
-  copy:tourCopy("시간이 지나면 무엇을 위해 기도했는지 잊기 쉬워요. 기도제목을 남기면 나중에 응답이나 감사한 일도 함께 기록할 수 있어요. ‘기도 제목’을 눌러 보세요.","Over time, it’s easy to forget what you prayed for. Keep prayer requests and add answers or things you’re grateful for later. Tap “Prayer requests.”"),
-  listCopy:tourCopy('목록에서 ‘힘이 필요한 날’을 눌러 보세요.','In the list, tap “Days when I need strength.”'),
-  doneCopy:tourCopy('전에 어떤 기도를 했고, 그 뒤에 어떤 일이 있었는지 읽어 보세요.','Read the earlier prayer and what happened afterward.'),
+  copy:tourCopy("엄마를 위해 어떤 기도를 해 왔는지 다시 볼까요? 기도한 뒤 감사한 일이 생기면 같은 기도제목에 남길 수 있어요. ‘기도제목’을 눌러 보세요.","Look back at your prayers for Mom. When something leaves you grateful, you can add it to the same prayer request. Tap “Prayer requests.”"),
+  listCopy:tourCopy('목록에서 ‘엄마의 건강’을 눌러 보세요.','In the list, tap “Mom’s health.”'),
+  doneCopy:tourCopy('전에 어떤 기도를 했고, 그 뒤에 어떤 일이 있었는지 읽어 보세요. 마음에 남은 감사는 ‘＋ 응답·감사’로 기록할 수 있어요.','Read the earlier prayer and what happened afterward. Use “＋ Response” to keep a moment of gratitude.'),
   useApp:true,done:()=>tutorialPractice.prayerTopicSeen,
   next:tourCopy("저녁 돌아보기","Evening review")},
  {tab:tourCopy('돌아보기','Review'),page:'records',selector:'.rv-timeline .kona-sheep-icon',fallbackSelector:'.rv-anchor-text',
@@ -2432,6 +2453,7 @@ $('tourExit').title=exitPracticeLabel;
 guidedText('tourExampleTitle',tourCopy("예시 하루의 돌아본 글","A reflection from the sample day"));
 guidedText('tourExampleBody',tourStory.evening);
 
+function practiceRoutine(){return db.tasks.find(t=>t.routine&&t.linkedPrayerId==='tour-prayer')}
 function practiceLunchNote(){
  return day(date).quickCaptureEntries?.find(entry=>entry.time==='12:40'&&entry.tags?.includes('meaning_listening'));
 }
@@ -2448,12 +2470,13 @@ function refreshGuidedStep(){
  const step=guidedSteps[guidedIndex],inPlace=guideIsOnStep(step);
  const running=guidedIndex===0&&sess.started;
  const setup=guidedIndex===0&&page==='focus';
- const formOpen=guidedIndex===3&&!$('taskFormModal').hidden;
+ const formOpen=!!step.routine&&!$('taskFormModal').hidden;
+ const routine=step.routine?practiceRoutine():null;
  const selectingLunchTag=!!step.captureTime&&
    document.querySelector(step.selector)?.getAttribute('aria-pressed')==='true';
  const topicInStep=guidedIndex===5&&!$('focusLibraryModal').hidden;
  const topicDetail=topicInStep&&!!$('focusLibraryModal').querySelector('.prayer-detail-title');
- if(topicDetail)tutorialPractice.prayerTopicSeen=true;
+ if(topicDetail&&$('prayerDetailHeading')?.textContent===tourStory.topic)tutorialPractice.prayerTopicSeen=true;
  const done=!!step.done?.();
  const prayerComplete=String(inPlace&&guidedIndex===0&&done);
  if($('guidedTour').dataset.prayerComplete!==prayerComplete)$('guidedTour').dataset.prayerComplete=prayerComplete;
@@ -2474,8 +2497,12 @@ function refreshGuidedStep(){
   copy=step.setupCopy;
   selector='#focusStart';
  }else if(formOpen){
-  copy=step.formCopy;
-  selector=step.formSelector;
+  const linked=$('taskAlsoPrayer').checked&&$('taskLinkedPrayerTarget').value==='tour-prayer';
+  copy=linked?tourCopy('‘엄마의 건강’을 선택했어요. 이제 저장해 보세요.','Mom’s health is selected. Save the routine.'):tourCopy('‘기도제목에도 추가’를 체크하고 기존 기도제목 ‘엄마의 건강’을 선택해 보세요. 새 기도제목도 만들 수 있어요.','Check “Add to prayer requests” and select the existing “Mom’s health” request. You can also create a new request.');
+  selector=linked?'#taskSave':$('taskAlsoPrayer').checked?'#taskLinkedPrayerTarget':'#taskAlsoPrayer';
+ }else if(routine){
+  copy=tourCopy('오늘도 엄마를 위해 기도했다면 오늘 날짜의 칸을 체크해 보세요.','If you prayed for Mom today, check off today’s square.');
+  selector='.routine-week-row[data-routine-id="'+CSS.escape(routine.id)+'"] [data-date="'+date+'"].task-check';
  }else if(selectingLunchTag){
   copy=tourCopy('예시를 그대로 두거나 내 말로 바꾼 뒤 ‘메모 저장’을 눌러 보세요.',
     'Keep the sample or put it in your own words, then tap “Save note.”');
@@ -2508,6 +2535,9 @@ function refreshGuidedStep(){
  if($('guidedTour').dataset.reviewing!==reviewState)$('guidedTour').dataset.reviewing=reviewState;
  guidedText('tourHeading',title);
  guidedText('tourCopy',copy);
+ guidedText('tourTaskNotice',practiceNotice);
+ guidedText('tourRoutineFormCopy',formOpen?copy:'');
+ $('tourRoutineFormCopy').hidden=!formOpen;
  guidedText('tourFeedback',!inPlace?'':guidedIndex===1?step.feedback:'');
  $('tourFeedback').hidden=!$('tourFeedback').textContent;
  $('tourFeedback').classList.toggle('is-ready',done);
@@ -2561,7 +2591,7 @@ function startGuidedTour(){
 }
 function completeGuidedTour(){
  clearGuidedTarget();guidedTourActive=false;restorePractice();guidedFinished=true;
- db.settings.guidedTourSeen=true;db.settings.guidedTourComplete=guidedVisited.size===guidedSteps.length;db.settings.guidedTourRevision=6;save();
+ db.settings.guidedTourSeen=true;db.settings.guidedTourComplete=guidedVisited.size===guidedSteps.length;db.settings.guidedTourRevision=7;save();
  guidedText('tourCount',KonaI18n.t("Practice finished"));guidedText('tourHeading',tourCopy("이제 내 하루를 시작해요","Start your own day"));
  guidedText('tourCopy',tourCopy("특별한 하루가 아니어도 좋아요. 일상에서 하나님께 마음을 돌리고, 함께한 순간을 기억해 보세요.","It doesn’t have to be a special day. Turn to God in everyday life and remember the moments you spend with Him."));
  $('tourExample').hidden=true;$('tourPracticeNotice').hidden=true;$('tourVerse').hidden=true;$('tourFinishArt').hidden=false;
@@ -2604,8 +2634,9 @@ document.addEventListener('click',e=>{
  }
 },true);
 document.addEventListener('click',e=>{
- if(guidedTourActive&&guidedIndex===3&&page==='today'&&!$('taskFormModal').hidden&&e.target.closest('#pinRow .task-overview-actions button:first-child')){
-  $('taskTitle').value=tourStory.walk;
+ if(guidedTourActive&&guidedSteps[guidedIndex]?.routine&&page==='capture'&&!$('taskFormModal').hidden&&e.target.closest('.routine-add')){
+  $('taskTitle').value=tourStory.topic;
+  $('taskRoutineName').value=tourStory.routineName;
  }
  if(guidedTourActive)refreshGuidedStep();
 });
