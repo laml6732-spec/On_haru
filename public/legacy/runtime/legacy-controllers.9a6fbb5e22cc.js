@@ -2384,7 +2384,7 @@ const guidedSteps=[
   next:tourCopy("루틴 추가하기","Add a routine")},
  {tab:tourCopy('루틴','Routine'),page:'capture',selector:'.routine-add',routine:true,
   title:tourCopy('매일 기억하고 싶은 기도가 있나요?','Is there a prayer you want to remember every day?'),
-  copy:tourCopy('엄마가 오래오래 건강하셨으면 좋겠다는 마음, 매일 하나님께 전해 보는 건 어떨까요? ‘루틴 추가’를 눌러 보세요.','You hope Mom stays healthy for many years. What if you brought that hope to God every day? Tap “Add routine.”'),
+  copy:tourCopy('마음에 늘 품고 있지만, 막상 기도하는 건 잊을 때가 있죠. 매일 기도하고 싶은 제목을 루틴에 추가해 보세요.','Some things are always on our hearts, yet we sometimes forget to pray about them. Add the things you want to pray for every day to your routine.'),
   useApp:true,done:()=>{const task=practiceRoutine();return !!task&&isTaskDone(task,date)},
   doneTitle:tourCopy('하루하루 이어가요','Keep going, day by day'),
   doneCopy:tourCopy('이번 주에 실천한 날을 한눈에 볼 수 있어요. 🙏 아이콘을 누르면 연결된 기도 화면이 열려요.','See the days you completed at a glance. Tap 🙏 to open the linked prayer screen.'),
