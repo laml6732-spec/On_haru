@@ -34,7 +34,6 @@
   }
   const widgetIcons={capture:'<path d="m13.5 6.5 4 4M4 20l4.4-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z"/>',anchor:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',routine:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>',bible:'<path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/>'};
   function widgetIcon(id){const icon=node('span','','widget-option-icon');icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+widgetIcons[id]+'</svg>';return icon}
-  const widgetDescriptions={anchor:tr('하루 동안 품을 마음','A thought to carry today'),routine:tr('기도와 습관 체크','Prayer and habits'),bible:tr('오늘의 말씀 읽기','Read today’s Scripture')};
   const edit=button('',()=>{drawOptions();openSheet('writeWidgetModal')});
   edit.className='widget-add-entry';
   $('page-capture').append(edit);
@@ -60,7 +59,7 @@
       const handle=node('span','⠿','widget-grip');handle.draggable=true;handle.setAttribute('aria-hidden','true');
       handle.ondragstart=e=>{dragged=id;e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='move'};
       row.ondragover=e=>e.preventDefault();row.ondrop=e=>{e.preventDefault();if(!active.includes(dragged)||dragged===id)return;change(p=>{p.order=p.order.filter(x=>x!==dragged);p.order.splice(p.order.indexOf(id),0,dragged)});dragged=''};
-      const copy=node('div','','widget-option-copy');copy.append(node('strong',titles[id]),node('small',id==='capture'?tr('항상 표시','Always shown'):masks[id]===7?tr('하루 종일','All day'):slots.filter((_,n)=>masks[id]&(1<<n)).join(' · ')));
+      const copy=node('div','','widget-option-copy');copy.append(node('strong',titles[id]));if(id!=='capture'&&masks[id]!==7)copy.append(node('small',slots.filter((_,n)=>masks[id]&(1<<n)).join(' · ')));
       const icon=widgetIcon(id);row.append(icon,copy);if(active.length>1){handle.title=tr('순서 변경','Reorder');row.append(handle)}
       function control(label,name,action,aria){const b=button(label,action);b.dataset.control=id+name;b.setAttribute('aria-label',aria);row.append(b);return b}
       if(active.length>1)for(const [delta,label] of [[-1,'↑'],[1,'↓']]){const b=control(label,'move'+delta,()=>change(p=>{const other=active[i+delta];if(!other)return;const a=p.order.indexOf(id),b=p.order.indexOf(other);[p.order[a],p.order[b]]=[p.order[b],p.order[a]]},id+'move'+delta),titles[id]+' '+(delta<0?tr('위로','Move up'):tr('아래로','Move down')));b.disabled=!active[i+delta]}
@@ -78,11 +77,10 @@
       }
       list.append(wrap);
     }
-    options.append(node('h3',tr('추가할 수 있는 위젯','Available widgets')));const availableList=node('div','','widget-available-list');options.append(availableList);
+    if(available.length)options.append(node('h3',tr('위젯 추가','Add widgets')));const availableList=node('div','','widget-available-list');options.append(availableList);
     for(const id of available){
-      const row=node('div','','widget-option-row'),icon=widgetIcon(id),copy=node('div','','widget-option-copy');copy.append(node('strong',titles[id]),node('small',widgetDescriptions[id]||''));const add=button('+',()=>change(p=>{p.masks[id]=7}));add.setAttribute('aria-label',titles[id]+' '+tr('추가','Add'));add.dataset.widgetAdd=id;row.append(icon,copy,add);availableList.append(row);
+      const row=node('div','','widget-option-row'),icon=widgetIcon(id),copy=node('div','','widget-option-copy');copy.append(node('strong',titles[id]));const add=button('+',()=>change(p=>{p.masks[id]=7}));add.setAttribute('aria-label',titles[id]+' '+tr('추가','Add'));add.dataset.widgetAdd=id;row.append(icon,copy,add);availableList.append(row);
     }
-    if(!available.length)options.append(node('p',tr('모든 위젯을 추가했어요.','All widgets added.'),'micro'));
   }
   drawOptions();
   function openBible() {
