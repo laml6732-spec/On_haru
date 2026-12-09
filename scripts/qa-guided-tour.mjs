@@ -72,7 +72,8 @@ try {
       assert.match(await overview.locator('#tutorialTabMap').innerText(), /루틴 추가|Add routine/);
       await overviewNext.click();
       assert.equal(await overview.locator('#tutorialOverviewProgress').innerText(), '2 / 2');
-      assert.equal(await overview.locator('#tutorialDailyFlow li').count(), 6);
+      assert.equal(await overview.locator('#tutorialDailyFlow li').count(), 7);
+      assert.match(await overview.locator('#tutorialDailyFlow').innerText(), /기도제목에도 추가|Add to prayer requests/);
       assert.match(await overview.locator('#tutorialDailyFlow').innerText(), /응답·감사|Response \/ gratitude/);
       await page.screenshot({ path: output + '/' + width + '-feature-guide.png' });
       await overview.locator('#tutorialOverviewBack').click();
@@ -80,6 +81,8 @@ try {
       await overviewNext.click();
       await overview.locator('#tutorialOverviewDetails').click();
       assert.equal(await page.locator('#tutorialGuidePanel').isVisible(), true);
+      await page.locator('#tutorialTopics').selectOption({label:lang==='ko'?'8. 루틴과 기도제목':'8. Routines and prayer requests'});
+      assert.match(await page.locator('#tutorialList').innerText(), /기도제목에도 추가|Add to prayer requests/);
       await page.locator('#backToTourWelcome').click();
       await featureGuide.click();
       await overviewNext.click();
@@ -148,17 +151,28 @@ try {
       if (width < 500) await page.setViewportSize({ width, height: 844 });
       assert.equal(await page.evaluate(() => localStorage.getItem('kona.scripture-memory.v1')), null);
       await next.click();
-      await page.getByRole('slider', { name: lang === 'ko' ? '기분' : 'Mood', exact: true }).press('ArrowRight');
-      await next.click();
-      await page.locator('#pinRow .task-overview-actions button:first-child').click();
+      await page.locator('.routine-add.guided-target').click();
       assert.equal(await page.locator('#guidedTour').isVisible(), false);
       assert.equal(await page.locator('#tourTaskNotice').innerText(), practiceLabel);
-      assert.equal(await page.locator('#taskTitle').inputValue(), lang === 'ko' ? '10분 걷기' : 'Take a ten-minute walk');
-      await page.screenshot({ path: output + '/' + width + '-plan.png' });
+      const prayerName=lang==='ko'?'엄마의 건강':'Mom’s health';
+      assert.equal(await page.locator('#taskTitle').inputValue(),prayerName);
+      assert.equal(await page.locator('#taskRepeat').inputValue(),'daily');
+      await page.locator('#taskAlsoPrayer').check();
+      await page.locator('#taskLinkedPrayerTarget').selectOption('tour-prayer');
+      await page.locator('#taskSave.guided-target').waitFor();
+      await page.screenshot({path:output+'/'+width+'-routine-form.png'});
       await page.locator('#taskSave').click();
-      assert.equal(await page.evaluate(() => db.tasks.length), 1);
-      await page.locator('#tourHeading').filter({hasText: /할 일에 산책을 추가했어요|Your walk is on the list/}).waitFor();
-      assert.equal(await skip.isVisible(), false);
+      assert.equal(await page.evaluate(()=>db.tasks.length),1);
+      assert.equal(await page.evaluate(()=>db.tasks[0].linkedPrayerId),'tour-prayer');
+      assert.equal(await page.evaluate(()=>db.prayers.length),1);
+      await page.locator('.routine-day-cell.guided-target.task-check').click();
+      assert.equal(await page.evaluate(()=>isTaskDone(db.tasks[0],date)),true);
+      await page.locator('#tourHeading').filter({hasText:/하루하루 이어가요|Keep going, day by day/}).waitFor();
+      assert.equal(await page.locator('.routine-prayer-action').count(),1);
+      assert.equal(await skip.isVisible(),false);
+      await page.screenshot({path:output+'/'+width+'-routine-complete.png'});
+      await next.click();
+      await page.getByRole('slider',{name:lang==='ko'?'기분':'Mood',exact:true}).press('ArrowRight');
       await next.click();
       await page.locator('#tourVerse').waitFor({state:'visible'});
       if(colorScheme==='dark') await assertGuideContrast(page);
@@ -179,7 +193,6 @@ try {
       await next.click();
       assert.equal(await next.isVisible(), false);
       await page.locator('#focusLibraryOpen.guided-target').click();
-      const prayerName = lang === 'ko' ? '힘이 필요한 날' : 'Days when I need strength';
       assert.ok((await page.locator('#tourCopy').innerText()).includes(prayerName));
       await page.locator('.prayer-row-main.guided-target').filter({hasText: prayerName}).click();
       assert(await page.locator('.prayer-record-text').count() >= 2);
@@ -200,16 +213,16 @@ try {
       assert.equal(await page.locator('#guidedTour').isVisible(), false);
       assert.equal(await page.evaluate(anchorText => Object.keys(localStorage).some(key => {
         const value = String(localStorage.getItem(key));
-        return value.includes(anchorText) || /tour-appointment|tour-prayer-session|Practice scripture reflection|Practice note from the walk/.test(value);
+        return value.includes(anchorText) || /tour-appointment|tour-prayer-session|엄마의 건강|Mom’s health|Practice scripture reflection|Practice note from the walk/.test(value);
       }), anchor), false);
       await page.locator('#revisitWelcome').evaluate(el=>el.click());
       await start.click();
       await skip.click(); // Morning prayer.
       await page.locator('#dayHeadline').fill('');
       await skip.click(); // Morning line.
+      await page.locator('.routine-add.guided-target').click();
+      await page.locator('#tourTaskSkip').click(); // Routine form.
       await skip.click(); // Check-in.
-      await page.locator('#pinRow .task-overview-actions button:first-child').click();
-      await page.locator('#tourTaskSkip').click(); // Plan form.
       await page.locator('#qc-text').fill('');
       await skip.click(); // Lunch note.
       await skip.click(); // Prayer topic.
