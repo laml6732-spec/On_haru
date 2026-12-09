@@ -79,3 +79,12 @@ body .app :is(#page-capture,#page-today) .routine-day-cell.is-inactive .routine-
 #routinePeriod {border-top:1px solid var(--line,#d4ddd0)}
 #routinePeriod[hidden],#routineWeekdayLabel[hidden] {display:none!important}
 @media(max-width:360px){.widget-option-row{gap:3px}.widget-option-row button{min-width:28px}.widget-option-icon{font-size:16px}}
+
+/* Refine the rendered composer after mobile inspection. */
+body .app #page-capture:not(.widget-practice) #qc-v2 > .qc-important-highlighter {top:var(--capture-marker-top,126px)!important;right:14px!important}
+body .app #page-capture #captureActivity .capture-activity-button {background:var(--skin-tint,#eaf0e7)!important;border-color:var(--skin-line,#b9c9b6)!important}
+html[data-appearance="dark"] body .app #page-capture #captureActivity .capture-activity-button {background:var(--skin-tint,#304638)!important;border-color:var(--skin-line,#536956)!important}
+body .app #page-capture #qc-v2 #konaCaptureTagTray button.kona-tag-chip .kona-tag-symbol {border-color:transparent!important;background:transparent!important;box-shadow:none!important;border-radius:8px!important}
+body .app #page-capture #qc-v2 #konaCaptureTagTray button.kona-tag-chip[aria-pressed=true] .kona-tag-symbol {border-color:transparent!important;background:transparent!important;box-shadow:none!important}
+body .app #page-capture #qc-v2 .kona-tag-tray-toggle {background:transparent!important;box-shadow:none!important}
+body .app #page-capture:not(.widget-practice) #qc-v2 #qc-note-title {padding-inline-end:44px!important}
