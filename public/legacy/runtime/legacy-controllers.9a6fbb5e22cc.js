@@ -753,7 +753,7 @@ function priorityTaskStaysVisible(t,d){
  return isTaskImportant(t)&&(!isTaskDone(t,d)||t.repeat==='daily');
 }
 function isDailyRoutine(task){
- return task.repeat==='daily'&&(typeof task.routine==='boolean'?task.routine:isTaskImportant(task));
+ return (task.repeat==='daily'||(task.repeat==='weekly'&&task.routine===true))&&(typeof task.routine==='boolean'?task.routine:isTaskImportant(task));
 }
 function appendPrayerAction(row,task){
  const prayer=task.linkedPrayerId&&db.prayers.find(item=>item.id===task.linkedPrayerId);
@@ -775,7 +775,7 @@ function appendPrayerAction(row,task){
 function routineName(t){return typeof t.routineName==='string'&&t.routineName.trim()?t.routineName.trim():t.title}
 function routineWeekDates(d){const first=monday(d);return Array.from({length:7},(_,i)=>dayAdd(first,i))}
 function routineDayState(t,d,selected,today=nowLocal()){
- const active=t.since<=d&&(!t.until||t.until>=d)&&!db.skip['task:'+t.id+'|'+d];
+ const active=(t.repeat!=='weekly'||t.days?.includes(weekday(d)))&&t.since<=d&&(!t.until||t.until>=d)&&!db.skip['task:'+t.id+'|'+d];
  return {active,done:active&&isTaskDone(t,d),future:d>today,selected:d===selected,editable:active&&d===selected&&d<=today};
 }
 function routineWeekHeader(){
@@ -786,9 +786,11 @@ function routineWeekHeader(){
 }
 function routineWeekRow(task){
  const ko=KonaI18n.language==='ko',item=el('div','pinned-item routine-week-row'),nameGroup=el('div','routine-name-group'),name=routineName(task),done=isTaskDone(task,date);
+ item.dataset.routineId=task.id;
  const prayer=task.linkedPrayerId&&db.prayers.find(p=>p.id===task.linkedPrayerId);
  if(prayer){const action=btn('routine-prayer-action','🙏',(ko?'기도 화면 열기: ':'Open prayer: ')+prayer.title,()=>nav('focus',{kind:'prayer',prayerId:prayer.id}));nameGroup.append(action)}
  const title=btn('pinned-title important-open important'+(done?' done':''),'<span class="task-name"><span class="task-highlight-ink">'+escapeHTML(name)+'</span></span>',KonaI18n.t("Edit ")+task.title,()=>beginEditTask(task));
+ if(prayer&&page==='capture'){title.onclick=()=>nav('focus',{kind:'prayer',prayerId:prayer.id});title.setAttribute('aria-label',(ko?'기도하기: ':'Pray: ')+prayer.title)}
  title.title=task.title;nameGroup.append(title);item.append(nameGroup);
  for(const d of routineWeekDates(date)){
   const state=routineDayState(task,d,date);
@@ -1320,10 +1322,11 @@ function offerMorningPrayerCompletion(d,id){
    if(original)openSessionNote(d,original);
   }
  });
+ choices.push({label:ko?'건너뛰기':'Skip',fn:()=>nav('checkin',{phase:'morning'})});
  openChoices(ko?'아침기도를 마쳤어요':'Morning prayer is complete',choices);
  const list=$('choiceList');
  list.firstElementChild.classList.add('morning-prayer-primary');
- if(choices.length===3)list.lastElementChild.classList.add('morning-prayer-note-link');
+ if(record?.note?.trim())list.children[2].classList.add('morning-prayer-note-link');
 }
 function commitTimerSession(markDone=false){
  if(!sess.started)return;const seconds=Math.floor(elapsed()/1000);if(seconds<1){toast(KonaI18n.t("Record at least one second before saving."));return}
@@ -1394,12 +1397,12 @@ function updateRepeatUI(){
   $('taskWeekdaysWrap').classList.toggle('hidden',tr!=='weekly');$('taskDueWrap').classList.toggle('hidden',tr!=='none');$('taskUntilWrap').classList.toggle('hidden',tr==='none');
   $('taskDue').classList.toggle('hidden',none);$('taskDue').disabled=none;$('taskDueNone').closest('.chip').classList.toggle('active',none);
   const routineMode=$('taskForm').dataset.taskType==='routine',routineField=$('taskRoutineNameWrap'),ko=KonaI18n.language==='ko';
-  $('taskImportant').closest('label').hidden=routineMode;$('taskRepeatChips').closest('.frow').hidden=routineMode;
+  $('taskImportant').closest('label').hidden=routineMode;$('taskRepeatChips').closest('.frow').hidden=false;
   $('taskTitle').placeholder=routineMode?(ko?'루틴 이름':'Routine name'):(ko?'할 일':'Task');
   if(routineField){routineField.hidden=!routineMode;$('taskRoutineName').disabled=!routineMode;$('taskRoutineNameLabel').textContent=ko?'짧은 이름 (선택)':'Short name (optional)';$('taskRoutineName').placeholder=ko?'예: 말씀 읽기':'e.g. Read Bible';$('taskRoutineNameHelp').textContent=ko?'주간 루틴 표에 표시돼요. 비워 두면 원래 이름을 사용해요.':'Shown in the weekly routine grid. Leave blank to use the full name.';}
   renderScheduleCategoryChips();
   chipRow('eventRepeatChips',REPEATS,er,v=>{$('eventRepeat').value=v;updateRepeatUI()});
-  chipRow('taskRepeatChips',REPEATS,tr,v=>{$('taskRepeat').value=v;updateRepeatUI()});
+  chipRow('taskRepeatChips',routineMode?REPEATS.slice(1):REPEATS,tr,v=>{$('taskRepeat').value=v;updateRepeatUI()});
 }
 function konaVisibleSheets(){return [...document.querySelectorAll('.modal-under:not([hidden])')].sort((a,b)=>(parseInt(getComputedStyle(a).zIndex)||0)-(parseInt(getComputedStyle(b).zIndex)||0))}
 function konaRaiseSheet(modal){const top=Math.max(100,...konaVisibleSheets().filter(n=>n!==modal).map(n=>parseInt(getComputedStyle(n).zIndex)||0));modal.style.setProperty('z-index',String(top+1),'important')}
@@ -2063,7 +2066,7 @@ $('taskForm').onsubmit=e=>{
   if(due&&due<since){toast(KonaI18n.t("Check the due date."));return}
   if(repeat==='none'&&!$('taskDueNone').checked&&!due){toast(KonaI18n.t("A due date is required."));return}
   const obj={...(editTask?db.tasks.find(t=>t.id===editTask):{}),id:editTask||uid(),title:$('taskTitle').value.trim(),kind:$('taskKind').value,repeat,days,since,until,due,important:$('taskImportant').checked};if(!obj.title)return;
-  obj.routine=$('taskForm').dataset.taskType==='routine';if(obj.routine){obj.repeat='daily';obj.routineName=$('taskRoutineName').value.trim().slice(0,12)}
+  obj.routine=$('taskForm').dataset.taskType==='routine';if(obj.routine){obj.routineName=$('taskRoutineName').value.trim().slice(0,12)}
   const snapshot=JSON.stringify(db);
   if(editTask)db.tasks=db.tasks.map(t=>t.id===editTask?obj:t);else db.tasks.push(obj);
   const isNew=!editTask;if(isNew){taskExpanded=true;lastAddedTaskId=obj.id;setTimeout(()=>{if(lastAddedTaskId===obj.id)lastAddedTaskId=''},2000)}
