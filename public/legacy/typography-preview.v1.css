@@ -590,51 +590,51 @@ body .app #page-capture :is(#konaPriorityTask,.capture-tasks .capture-task-row) 
 /* Write weekly routines: aligned seven-day marks, selected date is the only control.
    Preserve the existing task model and all Plan/Review layouts. */
  #taskForm :is(#taskRoutineNameWrap,.task-important-control,.frow)[hidden]{display:none!important}
-body .app #page-capture #konaPriorityTask .routine-section-head{display:flex;align-items:center;justify-content:space-between;min-height:30px;gap:8px}
-body .app #page-capture #konaPriorityTask .routine-empty{margin:2px 0 4px;color:var(--sub);font-size:calc(12px * var(--kona-ui-scale,1))}
-body .app #page-capture #konaPriorityTask{
+body .app :is(#page-capture #konaPriorityTask,#page-today .plan-routines) .routine-section-head{display:flex;align-items:center;justify-content:space-between;min-height:30px;gap:8px}
+body .app :is(#page-capture #konaPriorityTask,#page-today .plan-routines) .routine-empty{margin:2px 0 4px;color:var(--sub);font-size:calc(12px * var(--kona-ui-scale,1))}
+body .app :is(#page-capture #konaPriorityTask,#page-today .plan-routines){
  padding:0!important;margin:0 0 8px!important;overflow:visible!important;
  --routine-day-width:clamp(24px,6.7vw,32px);
 }
-body .app #page-capture #konaPriorityTask :is(.routine-week-header,.routine-week-row){
+body .app :is(#page-capture #konaPriorityTask,#page-today .plan-routines) :is(.routine-week-header,.routine-week-row){
  display:grid!important;grid-template-columns:minmax(0,1fr) repeat(7,var(--routine-day-width))!important;
  width:100%!important;align-items:center!important;gap:0!important;
  padding:0!important;margin:0!important;min-width:0!important;
 }
-body .app #page-capture #konaPriorityTask .routine-week-header{min-height:22px}
-body .app #page-capture #konaPriorityTask .routine-week-day{
+body .app :is(#page-capture #konaPriorityTask,#page-today .plan-routines) .routine-week-header{min-height:22px}
+body .app :is(#page-capture #konaPriorityTask,#page-today .plan-routines) .routine-week-day{
  text-align:center;font-size:calc(10px * var(--kona-ui-scale,1));color:var(--sub);line-height:1.4;
 }
-body .app #page-capture #konaPriorityTask .routine-week-day.is-today{font-weight:700;color:var(--ink)}
-body .app #page-capture #konaPriorityTask .routine-week-row{min-height:34px!important}
-body .app #page-capture #konaPriorityTask .routine-name-group{
+body .app :is(#page-capture #konaPriorityTask,#page-today .plan-routines) .routine-week-day.is-today{font-weight:700;color:var(--ink)}
+body .app :is(#page-capture #konaPriorityTask,#page-today .plan-routines) .routine-week-row{min-height:34px!important}
+body .app :is(#page-capture #konaPriorityTask,#page-today .plan-routines) .routine-name-group{
  display:flex;align-items:center;min-width:0;padding-right:3px;gap:2px;
 }
-body .app #page-capture #konaPriorityTask .routine-name-group .pinned-title{
+body .app :is(#page-capture #konaPriorityTask,#page-today .plan-routines) .routine-name-group .pinned-title{
  flex:1 1 auto!important;min-width:0!important;max-width:100%;min-height:34px!important;
  padding:0!important;margin:0!important;text-align:left!important;
 }
-body .app #page-capture #konaPriorityTask .routine-prayer-action{
+body .app :is(#page-capture #konaPriorityTask,#page-today .plan-routines) .routine-prayer-action{
  display:grid;place-items:center;flex:0 0 26px;width:26px;height:34px;min-width:26px;min-height:34px;
  background:transparent!important;border:0!important;box-shadow:none!important;padding:0;margin:0;font-size:14px;line-height:1;
 }
-body .app #page-capture #konaPriorityTask .routine-day-cell{
+body .app :is(#page-capture #konaPriorityTask,#page-today .plan-routines) .routine-day-cell{
  position:relative;display:grid!important;place-items:center!important;
  box-sizing:border-box!important;width:100%!important;min-width:0!important;height:34px!important;min-height:34px!important;
  padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;
 }
-body .app #page-capture #konaPriorityTask .routine-day-cell.task-check::before{content:none!important}
-body .app #page-capture #konaPriorityTask .routine-day-mark{
+body .app :is(#page-capture #konaPriorityTask,#page-today .plan-routines) .routine-day-cell.task-check::before{content:none!important}
+body .app :is(#page-capture #konaPriorityTask,#page-today .plan-routines) .routine-day-mark{
  display:grid;place-items:center;width:18px;height:18px;box-sizing:border-box;
  border-radius:4px;background:var(--line);color:var(--sub);font:700 11px/1 sans-serif;
 }
-body .app #page-capture #konaPriorityTask .routine-day-cell.is-future:not(.is-done) .routine-day-mark{opacity:.43}
-body .app #page-capture #konaPriorityTask .routine-day-cell.is-inactive .routine-day-mark{background:transparent;opacity:.55}
-body .app #page-capture #konaPriorityTask .routine-day-cell.is-selected:not(.is-inactive) .routine-day-mark{outline:1px solid #417B60;outline-offset:1px}
-body .app #page-capture #konaPriorityTask .routine-day-cell.is-done .routine-day-mark{background:#417B60;color:white}
-html[data-appearance=dark] body .app #page-capture #konaPriorityTask .routine-day-cell.is-done .routine-day-mark{background:#9BC5AC;color:#163D2A}
-html[data-appearance=dark] body .app #page-capture #konaPriorityTask .routine-day-cell.is-selected:not(.is-inactive) .routine-day-mark{outline-color:#9BC5AC}
-body .app #page-capture #konaPriorityTask :is(.routine-day-cell,.routine-prayer-action):focus-visible{outline:2px solid #417B60!important;outline-offset:-2px!important}
+body .app :is(#page-capture #konaPriorityTask,#page-today .plan-routines) .routine-day-cell.is-future:not(.is-done) .routine-day-mark{opacity:.43}
+body .app :is(#page-capture #konaPriorityTask,#page-today .plan-routines) .routine-day-cell.is-inactive .routine-day-mark{background:transparent;opacity:.55}
+body .app :is(#page-capture #konaPriorityTask,#page-today .plan-routines) .routine-day-cell.is-selected:not(.is-inactive) .routine-day-mark{outline:1px solid #417B60;outline-offset:1px}
+body .app :is(#page-capture #konaPriorityTask,#page-today .plan-routines) .routine-day-cell.is-done .routine-day-mark{background:#417B60;color:white}
+html[data-appearance=dark] body .app :is(#page-capture #konaPriorityTask,#page-today .plan-routines) .routine-day-cell.is-done .routine-day-mark{background:#9BC5AC;color:#163D2A}
+html[data-appearance=dark] body .app :is(#page-capture #konaPriorityTask,#page-today .plan-routines) .routine-day-cell.is-selected:not(.is-inactive) .routine-day-mark{outline-color:#9BC5AC}
+body .app :is(#page-capture #konaPriorityTask,#page-today .plan-routines) :is(.routine-day-cell,.routine-prayer-action):focus-visible{outline:2px solid #417B60!important;outline-offset:-2px!important}
 body .app #page-capture .capture-tasks{
  padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;
 }
