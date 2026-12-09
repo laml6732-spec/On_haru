@@ -410,6 +410,15 @@
         taskExpanded=true;
         changeDate(target);
         nav('today');
+        if(isDailyRoutine(task)){
+          document.querySelector('#page-today .widget-tabs [data-view="routine"]')?.click();
+          requestAnimationFrame(()=>{
+            const row=[...document.querySelectorAll('#page-today .plan-routines [data-routine-id]')].find(el=>el.dataset.routineId===task.id);
+            row?.scrollIntoView({block:'center',behavior:'smooth'});
+          });
+          return;
+        }
+        document.querySelector('#page-today .widget-tabs [data-view="tasks"]')?.click();
         requestAnimationFrame(()=>{
           const row=[...document.querySelectorAll('#todayTaskList [data-task-id]')]
             .find(el=>el.dataset.taskId===task.id);

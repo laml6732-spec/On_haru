@@ -679,7 +679,7 @@ function renderToday(){
   $('todayTasksHeading').textContent=date===nowLocal()?KonaI18n.t("Today's tasks"):KonaI18n.t("Selected day's tasks");
   $('todayScheduleHeading').textContent=date===nowLocal()?KonaI18n.t("Today's schedule"):KonaI18n.t("Selected day's schedule");
   renderHero();renderActiveSessionBanner();renderPins();renderWeekLecture();$('todayTaskCard').hidden=!taskExpanded;
-  const tl=$('todayTaskList');tl.replaceChildren();const tasks=itemsDue(date);
+  const tl=$('todayTaskList');tl.replaceChildren();const tasks=itemsDue(date).filter(t=>!isDailyRoutine(t));
   const pinnedDaily=t=>t.repeat==='daily'&&isTaskImportant(t);
   // A checked Important + Daily task stays above Done. Other checked tasks do not.
   tasks.filter(t=>!isTaskDone(t,date)||pinnedDaily(t)).sort((a,b)=>Number(isTaskImportant(b))-Number(isTaskImportant(a))).forEach(t=>tl.append(taskRow(t,date,{focusButton:true})));
@@ -810,7 +810,7 @@ function routineWeekRow(task){
  return item;
 }
 function renderPins(){
- const due=itemsDue(date);
+ const due=page==='today'?itemsDue(date).filter(t=>!isDailyRoutine(t)):itemsDue(date);
  const pinned=due.filter(isTaskImportant);let row=$('pinRow');if(!row){row=document.createElement('div');row.id='pinRow';($('pageheadExtra')||$('page-today'))?.prepend(row)}row.replaceChildren();row.className='pinned-summary';let priority=$('konaPriorityTask');if(!priority){priority=document.createElement('section');priority.id='konaPriorityTask';priority.setAttribute('aria-label',KonaI18n.t("Important task",true));$('page-today').prepend(priority)}priority.replaceChildren();priority.hidden=true;
  const heading=el('div','important-head');heading.append(el('strong','pinned-label',KonaI18n.format("Important · ⟪0⟫",[pinned.length],false)));
  heading.append(btn('important-add','＋',KonaI18n.t("Add an important task"),()=>{clearTaskForm();pinNewTask=true;$('taskImportant').checked=true;openSheet('taskFormModal')}));if(pinned.length)row.append(heading);
@@ -1433,14 +1433,15 @@ function renderSchedule(){
   }
   if(!es.length)root.append(el('div','dash','–'));
   const taskRoot=$('taskManageList');taskRoot.replaceChildren();
-  db.tasks.slice().sort((a,b)=>a.title.localeCompare(b.title,'ko')).forEach(t=>{
+  const managedTasks=db.tasks.filter(t=>!isDailyRoutine(t));
+  managedTasks.sort((a,b)=>a.title.localeCompare(b.title,'ko')).forEach(t=>{
     const rep=t.repeat==='none'?(t.due?short(t.due):'–'):repeatText(t);
     const type=TASK_KIND[t.kind]||TASK_KIND.task;const item=el('div','record-item tap',KonaI18n.format("<span class=\"grow ellip\" style=\"font-weight:700\">⟪0⟫ ⟪1⟫</span><span class=\"meta-r\">⟪2⟫⟪3⟫</span>",[type.icon,escapeHTML(t.title),t.repeat==='none'?'':'🔁 ',rep],false)),b=el('div','buttons');
     b.append(btn('iconbtn','×',KonaI18n.t("Delete"),ev=>{ev.stopPropagation();openTaskDeleteOptions(t,date)}));
     item.setAttribute('role','button');item.tabIndex=0;item.setAttribute('aria-label',KonaI18n.format("Edit task: ⟪0⟫",[t.title],true));item.onkeydown=ev=>{if(ev.target===item&&(ev.key==="Enter"||ev.key===' ')){ev.preventDefault();beginEditTask(t)}};item.onclick=()=>beginEditTask(t);
     item.append(b);taskRoot.append(item);
   });
-  if(!db.tasks.length)taskRoot.append(el('div','dash','–'));
+  if(!managedTasks.length)taskRoot.append(el('div','dash','–'));
 }
 function openDeleteSheet(e){
   const base=db.events.find(x=>x.id===e.id);if(!base)return;
