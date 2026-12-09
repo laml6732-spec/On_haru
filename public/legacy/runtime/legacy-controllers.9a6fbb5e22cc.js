@@ -184,6 +184,7 @@ const BRAND='On_HARU';
 const KEY='dayframe', OLD_KEYS=['dayframe-mobile-v5-fresh'], VERSION=61, MAX_FREE_MIN=180;
 // 시간대: 새 시간대는 이 배열에 한 줄 추가
 const ZONES=[
+  {id:'system',label:KonaI18n.language==='ko'?'기기 시간대 (자동)':'Device time zone (automatic)',utc:''},
   {id:'Pacific/Honolulu',label:KonaI18n.t("Hawaii, USA"),utc:'UTC−10'},
   {id:'America/Los_Angeles',label:KonaI18n.t("Los Angeles, USA"),utc:KonaI18n.t("US Pacific")},
   {id:'America/New_York',label:KonaI18n.t("New York, USA"),utc:KonaI18n.t("US Eastern")},
@@ -341,7 +342,7 @@ function migrate(d){
     t.kind=['task','prayer','devotion'].includes(t.kind)?t.kind:'task';
     if(typeof t.important!=='boolean')t.important=legacyImportantIds.has(t.id);
   }
-  if(!ZONES.some(z=>z.id===d.settings.zone))d.settings.zone=ZONES[0].id;
+  d.settings.zone=normalizeZonePreference(d.settings);
   for(const v of Object.values(d.days)){
     normDay(v);
     for(const c of Object.values(v.checkins)){
@@ -433,7 +434,17 @@ window.addEventListener('storage',event=>{
 });
 
 /* ===== 시간대 ===== */
-const zoneInfo=()=>ZONES.find(z=>z.id===db.settings.zone)||ZONES[0];
+function normalizeZonePreference(settings){
+ // The former default was Honolulu; older data cannot distinguish it from a manual choice.
+ if(settings.zone==='Pacific/Honolulu'&&settings.zoneExplicit!==true)return 'system';
+ return ZONES.some(z=>z.id===settings.zone)?settings.zone:'system';
+}
+function resolveZone(option){
+ if(option.id!=='system')return option;
+ // An omitted Intl timeZone follows the browser's current system zone, not a stored snapshot.
+ return {...option,id:undefined,utc:Intl.DateTimeFormat().resolvedOptions().timeZone||''};
+}
+const zoneInfo=()=>resolveZone(ZONES.find(z=>z.id===db.settings.zone)||ZONES[0]);
 const nowLocal=()=>new Intl.DateTimeFormat('en-CA',{timeZone:zoneInfo().id,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const timeLocal=()=>new Intl.DateTimeFormat('en-GB',{timeZone:zoneInfo().id,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
 
@@ -1926,7 +1937,13 @@ $$('[data-go]').forEach(b=>b.onclick=()=>nav(b.dataset.go,{sub:b.dataset.sub||un
 $('prevDay').onclick=()=>changeDate(dayAdd(date,-1));$('nextDay').onclick=()=>changeDate(dayAdd(date,1));
 $('datePicker').onchange=e=>changeDate(e.target.value);$('todayChip').onclick=()=>changeDate(nowLocal());
 function openZoneChooser(){
-  openChoices(KonaI18n.t("국가 · 시간대"),ZONES.map(z=>({label:z.label,sub:`${z.utc} · ${new Intl.DateTimeFormat(KonaI18n.dateLocale,{timeZone:z.id,hour:'numeric',minute:'2-digit',hour12:true}).format(new Date())}`,active:z.id===zoneInfo().id,fn:()=>{db.settings.zone=z.id;save();changeDate(nowLocal());toast(KonaI18n.format("⟪0⟫ 시간으로 변경했어요",[z.label],false))}})));
+  openChoices(KonaI18n.t("국가 · 시간대"),ZONES.map(option=>{
+    const z=resolveZone(option);
+    return {label:z.label,sub:`${z.utc} · ${new Intl.DateTimeFormat(KonaI18n.dateLocale,{timeZone:z.id,hour:'numeric',minute:'2-digit',hour12:true}).format(new Date())}`,active:option.id===db.settings.zone,fn:()=>{
+      if(!guardedMutation(()=>{db.settings.zone=option.id;db.settings.zoneExplicit=option.id!=='system'}))return;
+      changeDate(nowLocal());toast(KonaI18n.format("⟪0⟫ 시간으로 변경했어요",[z.label],false));
+    }};
+  }));
 }
 $('zoneChip').addEventListener('dblclick',openZoneChooser);
 let lastZoneTouch=0;
