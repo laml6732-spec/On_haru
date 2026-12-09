@@ -23,3 +23,59 @@ body.focus-immersive #page-focus .widget-tabs {display:none!important}
 
 body .app #page-capture #konaPriorityTask [data-routine-id].widget-off {display:none!important}
 body .app #page-capture .write-review {align-self:flex-end;order:-2!important;min-height:40px}
+
+/* Write: current context, one composer, optional widgets. Use existing skin tokens. */
+body .app #page-capture #qc-v2 {padding:14px!important;gap:8px!important;box-sizing:border-box}
+#captureActivity {display:grid;gap:6px;margin-bottom:12px}
+#captureActivity .capture-clock {font-size:13px;color:var(--sub,#536b5b);font-variant-numeric:tabular-nums}
+body .app #captureActivity .capture-activity-button {width:100%;display:flex;align-items:center;gap:10px;min-height:62px;text-align:start;border:1px solid var(--line,#b9c9b6);border-radius:10px;padding:10px 12px;background:color-mix(in srgb,var(--surface,#fff) 86%,var(--ink,#385a43) 14%);color:var(--ink,#354f3b);box-shadow:none}
+.capture-activity-copy {flex:1;min-width:0;display:grid;gap:3px}
+.capture-activity-copy strong {font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+.capture-activity-copy small {font-size:12px;color:var(--sub,#52685a);font-variant-numeric:tabular-nums}
+.capture-activity-symbol {font-size:22px}
+.capture-activity-symbol:empty {display:none}
+body .app #page-capture:not(.widget-practice) :is(#captureComposerHeading,#captureComposerDescription,#captureMicHelp) {display:none!important}
+body .app #page-capture.widget-practice #captureActivity {display:none!important}
+body .app #page-capture #qc-v2 #qc-text {min-height:116px!important}
+body .app #page-capture #qc-v2 #konaCaptureTagTray button.kona-tag-chip {border-color:transparent!important;background:transparent!important;box-shadow:none!important;border-radius:8px!important;max-width:none!important;height:40px!important;min-height:40px!important}
+body .app #page-capture #qc-v2 #konaCaptureTagTray button.kona-tag-chip[aria-pressed="true"] {background:color-mix(in srgb,var(--surface,#fff) 75%,var(--ink,#385a43) 25%)!important;border-color:var(--sub,#58775f)!important}
+body .app #page-capture #qc-v2 .kona-tag-tray-toggle {border-color:transparent!important}
+body .app #page-capture #qc-v2 #konaCaptureTagTray {max-width:none!important}
+body .app #page-capture #qc-v2 .kona-capture-tag-row {max-width:none!important}
+body .app #page-capture .widget-add-entry {order:20!important;width:100%;min-height:44px;border:1px dashed var(--line,#adbaaa)!important;border-radius:10px;background:transparent!important;color:var(--sub,#546d5b)!important;margin:4px 0 12px}
+.capture-activity-sheet form {display:grid;gap:12px}
+.capture-activity-sheet :is(input,select) {min-height:44px;width:100%;box-sizing:border-box}
+.capture-activity-sheet .frow {display:flex;gap:8px;align-items:center}
+.capture-activity-sheet .frow select {width:auto;max-width:65%}
+.capture-activity-sheet summary,#routinePeriod summary {cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-size:14px;list-style:none}
+.capture-activity-sheet summary::after,#routinePeriod summary::after {content:'⌄';margin-inline-start:auto}
+.capture-duration {display:flex;gap:6px;margin-bottom:8px}
+.capture-duration button {flex:1;min-height:40px}
+.capture-time-fields {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.capture-time-fields label {min-width:0;display:grid;gap:4px;font-size:12px}
+#captureActivityNotice:empty {display:none}
+.widget-edit-sheet .widget-options {display:grid;gap:10px}
+.widget-edit-sheet h3 {font-size:13px;color:var(--sub,#546d5b);margin:8px 0 0}
+.widget-option-row {display:flex;align-items:center;gap:6px;padding:8px 0;min-height:48px}
+.widget-option-copy {flex:1;min-width:0;display:grid;gap:4px}
+.widget-option-copy strong {font-size:14px;overflow-wrap:anywhere}
+.widget-option-copy small {font-size:12px;color:var(--sub,#546d5b)}
+.widget-option-icon {font-size:20px;color:var(--ink,#354f3b)}
+.widget-grip {cursor:grab;color:var(--sub,#546d5b)}
+.widget-option-row button {min-width:32px;min-height:40px;padding:4px!important}
+.widget-option-wrap {border-bottom:1px solid var(--line,#d4ddd0)}
+.widget-option-detail {display:grid;gap:8px;padding:10px;border:1px solid var(--line,#d4ddd0);border-radius:8px;margin-bottom:8px}
+.widget-slot-chips {display:flex;gap:6px}
+.widget-slot-chips button {flex:1;min-height:40px}
+.widget-slot-chips button[aria-pressed=true] {background:var(--ink,#354f3b)!important;color:var(--surface,#fff)!important}
+.widget-routine-option {display:flex;gap:8px;align-items:center;min-height:36px}
+body .app :is(#page-capture,#page-today) .routine-day-cell.is-inactive {background:color-mix(in srgb,var(--surface,#fff) 94%,var(--ink,#354f3b) 6%)!important;border:1px solid color-mix(in srgb,var(--line,#ccd4c8) 70%,var(--surface,#fff) 30%)!important;color:var(--sub,#81907f)!important;cursor:default}
+body .app :is(#page-capture,#page-today) .routine-day-cell.is-inactive .routine-day-mark {opacity:.65;font-size:12px;color:inherit!important}
+#taskForm[data-task-type="routine"] .task-repeat-line {display:none!important}
+#taskForm #routineWeekdayLabel:not([hidden]) {display:flex;align-items:center;justify-content:space-between;margin:6px 0}
+#taskForm[data-task-type="routine"] #taskWeekdays {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#taskForm[data-task-type="routine"] #taskWeekdays label {min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 2px;min-height:44px;border:1px solid var(--line,#cbd3c8);border-radius:8px}
+#taskForm[data-task-type="routine"] #taskWeekdays label:has(input:checked) {background:color-mix(in srgb,var(--surface,#fff) 78%,var(--ink,#385a43) 22%)}
+#routinePeriod {border-top:1px solid var(--line,#d4ddd0)}
+#routinePeriod[hidden],#routineWeekdayLabel[hidden] {display:none!important}
+@media(max-width:360px){.widget-option-row{gap:3px}.widget-option-row button{min-width:28px}.widget-option-icon{font-size:16px}}
