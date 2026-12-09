@@ -1400,12 +1400,13 @@ function updateRepeatUI(){
   const routineMode=$('taskForm').dataset.taskType==='routine',routineField=$('taskRoutineNameWrap'),ko=KonaI18n.language==='ko';
   $('taskImportant').closest('label').hidden=routineMode;$('taskRepeatChips').closest('.frow').hidden=false;
   $('taskRepeatChips').closest('.task-repeat-line').hidden=routineMode;
-  if(routineMode){$('taskWeekdaysWrap').classList.remove('hidden');$('routineWeekdayLabel').hidden=false;}else $('routineWeekdayLabel').hidden=true;
+  if(routineMode){$('taskWeekdaysWrap').classList.remove('hidden');$('routineWeekdayLabel').hidden=false;$('routineWeekdayText').textContent=ko?'실천할 요일':'Practice days';$('routineSelectAll').textContent=ko?'매일':'Every day';$('routineSelectAll').onclick=()=>{$('taskWeekdays').querySelectorAll('input').forEach(cb=>cb.checked=true)};}else $('routineWeekdayLabel').hidden=true;
   $('taskTitle').placeholder=routineMode?(ko?'루틴 이름':'Routine name'):(ko?'할 일':'Task');
   if(routineField){routineField.hidden=!routineMode;$('taskRoutineName').disabled=!routineMode;$('taskRoutineNameLabel').textContent=ko?'짧은 이름 (선택)':'Short name (optional)';$('taskRoutineName').placeholder=ko?'예: 말씀 읽기':'e.g. Read Bible';$('taskRoutineNameHelp').textContent=ko?'주간 루틴 표에 표시돼요. 비워 두면 원래 이름을 사용해요.':'Shown in the weekly routine grid. Leave blank to use the full name.';}
   renderScheduleCategoryChips();
   chipRow('eventRepeatChips',REPEATS,er,v=>{$('eventRepeat').value=v;updateRepeatUI()});
   chipRow('taskRepeatChips',routineMode?REPEATS.slice(1):REPEATS,tr,v=>{$('taskRepeat').value=v;updateRepeatUI()});
+  routinePeriodSync();
 }
 function konaVisibleSheets(){return [...document.querySelectorAll('.modal-under:not([hidden])')].sort((a,b)=>(parseInt(getComputedStyle(a).zIndex)||0)-(parseInt(getComputedStyle(b).zIndex)||0))}
 function konaRaiseSheet(modal){const top=Math.max(100,...konaVisibleSheets().filter(n=>n!==modal).map(n=>parseInt(getComputedStyle(n).zIndex)||0));modal.style.setProperty('z-index',String(top+1),'important')}
@@ -1495,7 +1496,11 @@ function openTaskDeleteOptions(task,from=date,fromEditor=false){
 }
 $('taskDelete').onclick=()=>{const t=db.tasks.find(item=>item.id===editTask);if(t)openTaskDeleteOptions(t,date,true)};
 let pinNewTask=false;
-function clearTaskForm(){$('taskSnooze').hidden=true;editTask=null;pinNewTask=false;$('taskForm').reset();$('taskForm').dataset.taskType='task';$('taskKind').value='task';$('taskRepeat').value='none';$('taskSince').value=date;$('taskUntil').value='';$('taskDueNone').checked=true;$('taskDue').value='';weekdayMarkup('taskWeekdays','task');$('taskFormHeading').textContent=KonaI18n.t("New task");$('taskDelete').classList.add('hidden');$('taskCancel').classList.add('hidden');updateRepeatUI()}
+$('taskTitle').after($('taskRoutineNameWrap'));
+const routinePeriod=document.createElement('details');routinePeriod.id='routinePeriod';const periodSummary=document.createElement('summary');routinePeriod.append(periodSummary);const taskDates=$('taskForm').querySelector('.task-form-dates');taskDates.before(routinePeriod);const taskActions=$('taskForm').querySelector('.task-form-actions');taskDates.after(taskActions);taskActions.before($('taskSnooze'));
+const routinePeriodSync=()=>{const isRoutine=$('taskForm').dataset.taskType==='routine',ko=KonaI18n.language==='ko';routinePeriod.hidden=!isRoutine;periodSummary.textContent=(ko?'기간 설정 · ':'Period · ')+($('taskSince').value===nowLocal()?(ko?'오늘부터':'From today'):$('taskSince').value)+($('taskUntil').value?' – '+$('taskUntil').value:(ko?' · 종료일 없음':' · No end date'));if(isRoutine){if(taskDates.parentNode!==routinePeriod)routinePeriod.append(taskDates)}else if(taskDates.parentNode===routinePeriod)routinePeriod.after(taskDates)};
+$('taskSince').addEventListener('change',routinePeriodSync);$('taskUntil').addEventListener('change',routinePeriodSync);
+function clearTaskForm(){routinePeriod.open=false;$('taskSnooze').hidden=true;editTask=null;pinNewTask=false;$('taskForm').reset();$('taskForm').dataset.taskType='task';$('taskKind').value='task';$('taskRepeat').value='none';$('taskSince').value=date;$('taskUntil').value='';$('taskDueNone').checked=true;$('taskDue').value='';weekdayMarkup('taskWeekdays','task');$('taskFormHeading').textContent=KonaI18n.t("New task");$('taskDelete').classList.add('hidden');$('taskCancel').classList.add('hidden');updateRepeatUI()}
 function openRoutineForm(){
  clearTaskForm();$('taskForm').dataset.taskType='routine';$('taskRepeat').value='daily';$('taskImportant').checked=true;
  weekdayMarkup('taskWeekdays','task',[1,2,3,4,5,6,0]);
@@ -1508,6 +1513,7 @@ function snoozeTask(t,fromEditor=false){
  render();toast(KonaI18n.t("Moved to tomorrow"));
 }
 function beginEditTask(t){
+ routinePeriod.open=false;
  const snooze=$('taskSnooze');
  snooze.hidden=!(page==='capture'&&t.repeat==='none'&&t.due&&t.due<date&&!isTaskDone(t,date));
  snooze.textContent=KonaI18n.t("Move due date to tomorrow");snooze.onclick=()=>snoozeTask(t,true);
