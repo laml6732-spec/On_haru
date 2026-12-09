@@ -74,7 +74,8 @@ body :is(#captureActivityModal,#writeWidgetModal) .sheet .top strong {font-size:
 #writeWidgetModal .widget-option-icon svg {width:19px;height:19px;display:block}
 #writeWidgetModal .widget-grip {flex:0 0 12px;cursor:grab;color:var(--sub);font-size:12px}
 #writeWidgetModal .widget-option-row button {flex:none;box-sizing:border-box;min-width:32px;min-height:44px;height:44px;margin:0;padding:0 5px!important;font-size:calc(13px * var(--kona-ui-scale,1));box-shadow:none}
-#writeWidgetModal .widget-option-row button[data-control$="remove"],#writeWidgetModal .widget-option-row button[data-widget-add] {border:1px solid var(--skin-line,var(--line));border-radius:7px;min-height:32px;height:32px;background:transparent}
+#writeWidgetModal .widget-option-row button[data-control$="remove"],#writeWidgetModal .widget-option-row button[data-widget-add] {position:relative;min-height:44px;height:44px;background:transparent;border:0;isolation:isolate}
+#writeWidgetModal .widget-option-row button[data-control$="remove"]::before,#writeWidgetModal .widget-option-row button[data-widget-add]::before {content:'';position:absolute;inset:6px 0;border:1px solid var(--skin-line,var(--line));border-radius:7px;pointer-events:none;z-index:-1}
 #writeWidgetModal .widget-option-wrap {border-bottom:1px solid var(--line)}
 #writeWidgetModal .widget-option-detail {display:grid;gap:6px;padding:8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px}
 #writeWidgetModal .widget-slot-chips {display:flex;gap:6px}
