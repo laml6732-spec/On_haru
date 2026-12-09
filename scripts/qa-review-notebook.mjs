@@ -12,6 +12,7 @@ try{
  for(const cfg of [{width:320,theme:'light',lang:'ko'},{width:390,theme:'dark',lang:'en'},{width:1024,theme:'light',lang:'en'}]){
   const row={...cfg,pass:false,errors:[]};report.push(row);
   const ctx=await browser.newContext({viewport:{width:cfg.width,height:844},isMobile:cfg.width<600,hasTouch:cfg.width<600,locale:cfg.lang==='ko'?'ko-KR':'en-US',colorScheme:cfg.theme,timezoneId:'Pacific/Honolulu',serviceWorkers:'block',acceptDownloads:true,reducedMotion:'reduce'});
+  await ctx.addInitScript(()=>localStorage.setItem('onharu.writeWidgets.v1',JSON.stringify({masks:{capture:7,anchor:7}})));
   const page=await ctx.newPage();page.setDefaultTimeout(8000);page.on('pageerror',e=>row.errors.push(String(e)));
   const review=async()=>{await page.locator('.tabs [data-page="records"]').click();await page.locator('#rev-reflect').click()};
   const archive=async()=>{await page.locator('.tabs [data-page="records"]').click();await page.locator('#rev-archive').click()};
