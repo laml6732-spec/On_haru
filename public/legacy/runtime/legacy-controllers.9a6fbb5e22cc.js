@@ -2941,6 +2941,9 @@ const captureActivity=document.createElement('section');captureActivity.id='capt
 const activityClock=document.createElement('div');activityClock.className='capture-clock';
 const activityButton=document.createElement('button');activityButton.type='button';activityButton.className='capture-activity-button';
 captureActivity.append(activityClock,activityButton);c.prepend(captureActivity);
+function alignCaptureMarker(){const box=c.getBoundingClientRect(),field=captureTitle.getBoundingClientRect();if(box.height&&field.height)c.style.setProperty('--capture-marker-top',Math.max(0,field.top-box.top+(field.height-36)/2)+'px')}
+if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(alignCaptureMarker);observer.observe(captureActivity);observer.observe(captureTitle);observer.observe(c)}
+window.addEventListener('resize',alignCaptureMarker);
 const actTr=(ko,en)=>KonaI18n.language==='ko'?ko:en;
 function paintActivity(){
  const today=date===nowLocal(),event=events(date).find(e=>e.id===current()),now=timeLocal();
