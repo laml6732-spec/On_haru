@@ -2947,17 +2947,18 @@ window.addEventListener('resize',alignCaptureMarker);
 const actTr=(ko,en)=>KonaI18n.language==='ko'?ko:en;
 function paintActivity(){
  const today=date===nowLocal(),event=events(date).find(e=>e.id===current()),now=timeLocal();
- activityClock.textContent=today?(actTr('지금은 ','Now · ')+displayTime(mins(now))):fmt(date);
+ const h=Number(now.split(':')[0]),m=now.split(':')[1];
+ activityClock.textContent=today?(KonaI18n.language==='ko'?'지금은 '+(h<12?'오전 ':'오후 ')+(h%12||12)+':'+m:'Now · '+displayTime(mins(now))):fmt(date);
  const copy=document.createElement('span');copy.className='capture-activity-copy';
  const title=document.createElement('strong'),detail=document.createElement('small'),symbol=document.createElement('span'),arrow=document.createElement('span');
- symbol.className='capture-activity-symbol';arrow.textContent=event?'⌄':'+';
+ symbol.className='capture-activity-symbol';arrow.className='capture-activity-arrow';arrow.textContent=event?'⌄':'+';
  symbol.textContent=event?scheduleCategories.eventMeta(event).emoji||'◷':'';
- title.textContent=event?KonaI18n.eventLabel(event):actTr('지금 하는 일','Current activity');
- detail.textContent=event?event.start+' – '+event.end:actTr(today?'활동 추가하기':'일정 선택하기',today?'Add activity':'Choose event');
+ title.textContent=event?KonaI18n.eventLabel(event):actTr(today?'지금 하는 일 추가':'일정 선택',''+(today?'Add current activity':'Choose event'));
+ detail.textContent=event?event.start+' – '+event.end:'';detail.hidden=!event;
  copy.append(title,detail);activityButton.replaceChildren(symbol,copy,arrow);activityButton.setAttribute('aria-label',title.textContent+' · '+detail.textContent);
 }
 const activityModal=document.createElement('div');activityModal.id='captureActivityModal';activityModal.className='modal-under';activityModal.hidden=true;
-activityModal.innerHTML='<div class="sheet form-sheet capture-activity-sheet" role="dialog" aria-modal="true" aria-labelledby="captureActivityHeading"><div class="top"><strong id="captureActivityHeading"></strong><button type="button" class="close" aria-label="Close">×</button></div><form id="captureActivityForm"><select id="captureActivityChoice" class="field"></select><input id="captureActivityName" class="title-input" maxlength="100" required><details id="captureActivityTime"><summary><span id="captureActivityTimeLabel"></span></summary><div class="capture-duration"></div><div class="capture-time-fields"><label><span></span><input id="captureActivityStart" type="time" required></label><label><span></span><input id="captureActivityEnd" type="time" required></label></div></details><label class="frow"><span id="captureActivityCategoryLabel"></span><select id="captureActivityCategory" class="pill-input"></select></label><p id="captureActivityNotice" class="micro" role="status"></p><button class="solid wide" type="submit" id="captureActivitySave"></button><button class="outline wide" type="button" id="captureActivityPersonal"></button></form></div>';
+activityModal.innerHTML='<div class="sheet form-sheet capture-activity-sheet" role="dialog" aria-modal="true" aria-labelledby="captureActivityHeading"><div class="top"><strong id="captureActivityHeading"></strong><button type="button" class="close" aria-label="Close">×</button></div><form id="captureActivityForm"><label class="activity-field-row"><span id="captureActivityChoiceLabel"></span><select id="captureActivityChoice" class="field"></select></label><label class="activity-field-row"><span id="captureActivityNameLabel"></span><input id="captureActivityName" class="field" maxlength="100" required></label><details id="captureActivityTime"><summary><span class="activity-time-caption" id="captureActivityTimeCaption"></span><span class="activity-time-value" id="captureActivityTimeLabel"></span></summary><div class="capture-duration"></div><div class="capture-time-fields"><label><span></span><input id="captureActivityStart" type="time" required></label><label><span></span><input id="captureActivityEnd" type="time" required></label></div></details><label class="activity-field-row"><span id="captureActivityCategoryLabel"></span><select id="captureActivityCategory" class="pill-input"></select></label><p id="captureActivityNotice" class="micro" role="status"></p><button class="solid wide" type="submit" id="captureActivitySave"></button><button class="outline wide" type="button" id="captureActivityPersonal"></button></form></div>';
 document.body.append(activityModal);
 const af=id=>activityModal.querySelector('#captureActivity'+id),afForm=af('Form'),afChoice=af('Choice'),afName=af('Name'),afStart=af('Start'),afEnd=af('End'),afCat=af('Category'),afTime=af('Time'),afSave=af('Save'),afNotice=af('Notice');
 let activityDate='',activityOpened='',activitySelected=null,activityBaseline='';
@@ -2974,14 +2975,14 @@ function activityFormStatus(){
 }
 function loadActivityChoice(id){
  activitySelected=events(activityDate).find(e=>e.id===id)||null;
- afName.value=activitySelected?.title||'';afStart.value=activitySelected?.start||activityOpened;afEnd.value=activitySelected?.end||hhmm(Math.min(1439,mins(activityOpened)+10));
+ afName.value=activitySelected?KonaI18n.eventLabel(activitySelected):'';afStart.value=activitySelected?.start||activityOpened;afEnd.value=activitySelected?.end||hhmm(Math.min(1439,mins(activityOpened)+10));
  scheduleCategories.fill(afCat,activitySelected?scheduleCategories.eventId(activitySelected):'none',activitySelected);
  activityBaseline=activitySignature();afTime.open=false;activityFormStatus();
 }
 function openActivity(preferred){
  if(saving)return;activityDate=date;activityOpened=timeLocal();
- af('Heading').textContent=actTr('지금 하고 있는 일','Current activity');afName.placeholder=actTr('무엇을 하고 있나요?','What are you doing?');
- afName.setAttribute('aria-label',afName.placeholder);afChoice.setAttribute('aria-label',actTr('기존 일정 선택 또는 새 활동','Choose event or new activity'));af('CategoryLabel').textContent=actTr('분류 (선택)','Category (optional)');
+ af('Heading').textContent=actTr('지금 하고 있는 일','Current activity');af('ChoiceLabel').textContent=actTr('일정','Event');af('NameLabel').textContent=actTr('이름','Name');af('TimeCaption').textContent=actTr('시간','Time');afName.placeholder=actTr('무엇을 하고 있나요?','What are you doing?');
+ afName.setAttribute('aria-label',afName.placeholder);afChoice.setAttribute('aria-label',actTr('기존 일정 선택 또는 새 활동','Choose event or new activity'));af('CategoryLabel').textContent=actTr('분류','Category');afCat.setAttribute('aria-label',actTr('분류 (선택)','Category (optional)'));
  af('Personal').textContent=actTr('일정 연결 없이 쓰기','Write without linking');
  afTime.querySelectorAll('label span')[0].textContent=actTr('시작','Start');afTime.querySelectorAll('label span')[1].textContent=actTr('종료','End');
  afChoice.replaceChildren(new Option(actTr('＋ 새 활동','＋ New activity'),''),...events(date).map(e=>new Option(e.start+' · '+KonaI18n.eventLabel(e),e.id)));
@@ -2999,7 +3000,7 @@ afForm.onsubmit=e=>{
  e.preventDefault();if(date!==activityDate||saving)return;
  if(!afName.value.trim()||mins(afStart.value)>=mins(afEnd.value))return;
  if(activitySelected&&activitySignature()===activityBaseline){selectActivity(activitySelected.id);return}
- const id=activitySelected?.id||uid(),title=afName.value.trim(),start=afStart.value,end=afEnd.value;
+ const id=activitySelected?.id||uid(),title=activitySelected&&afName.value.trim()===KonaI18n.eventLabel(activitySelected)?activitySelected.title:afName.value.trim(),start=afStart.value,end=afEnd.value;
  const ok=guardedMutation(()=>{
   if(activitySelected){
    const live=events(activityDate).find(x=>x.id===id);if(!live)throw Error('Missing event');
