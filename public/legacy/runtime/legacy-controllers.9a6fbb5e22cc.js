@@ -2930,10 +2930,10 @@ function paintCaptureLink(){
   const text=document.createElement('span');
   text.textContent=label;
   captureScheduleSummary.replaceChildren(icon,text);
-  const differs=chosen!==current();
+  const active=current(),differs=chosen!==active;
   captureScheduleDisclosure.classList.toggle('capture-link-distinct',differs);
-  captureScheduleDisclosure.classList.toggle('capture-link-redundant',!differs);
-  if(differs){const prefix=document.createElement('span');prefix.className='capture-link-prefix';prefix.textContent=KonaI18n.language==='ko'?'연결: ':'Link: ';text.prepend(prefix)}
+  captureScheduleDisclosure.classList.toggle('capture-link-redundant',!!active&&!differs);
+  if(differs)text.setAttribute('data-link-prefix',KonaI18n.language==='ko'?'연결: ':'Link: ');
   captureScheduleSummary.classList.add('kona-auto-link-chip');
   captureScheduleSummary.onclick=e=>{e.preventDefault();openActivity(chosen)};
   captureScheduleSummary.setAttribute('aria-label',(KonaI18n.language==='ko'?'메모 연결: ':'Note connection: ')+label+(KonaI18n.language==='ko'?', 변경하기':', change'));
