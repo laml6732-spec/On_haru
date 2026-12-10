@@ -85,7 +85,11 @@ body :is(#captureActivityModal,#writeWidgetModal) .sheet .top strong {font-size:
 body .app :is(#page-capture,#page-today) .routine-day-cell.is-inactive {background:color-mix(in srgb,var(--surface,#fff) 94%,var(--ink,#354f3b) 6%)!important;border:1px solid color-mix(in srgb,var(--line,#ccd4c8) 70%,var(--surface,#fff) 30%)!important;color:var(--sub,#81907f)!important;cursor:default}
 body .app :is(#page-capture,#page-today) .routine-day-cell.is-inactive .routine-day-mark {opacity:.65;font-size:12px;color:inherit!important}
 #taskForm[data-task-type="routine"] .task-repeat-line {display:none!important}
-#taskForm #routineWeekdayLabel:not([hidden]) {display:flex;align-items:center;justify-content:space-between;margin:6px 0}
+#taskForm #routineWeekdayLabel:not([hidden]) {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+#taskForm .routine-weekday-copy{display:grid;gap:3px;min-width:0;flex:1}
+#taskForm #routineWeekdaySummary{color:var(--skin-accent,#386651);font-size:12px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+#taskForm #routineSelectAll{flex:none;min-height:44px;white-space:nowrap;color:var(--skin-accent,#386651)}
+#taskForm #routineSelectAll[aria-pressed="true"]{background:var(--skin-tint,#e8efe3);border-color:var(--skin-line,var(--line))}
 #taskForm[data-task-type="routine"] #taskWeekdays {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 #taskForm[data-task-type="routine"] #taskWeekdays label {box-sizing:border-box;min-width:0;width:100%!important;display:flex;align-items:center;justify-content:center;padding:4px 0!important;min-height:44px;border:1px solid var(--skin-line,var(--line,#cbd3c8))!important;border-radius:8px!important;background:var(--skin-card,var(--surface,#fff))!important;color:var(--sub,#657668)!important;font-weight:600}
 #taskForm[data-task-type="routine"] #taskWeekdays label:has(input:checked) {background:#386651!important;border-color:#386651!important;color:#fff!important;font-weight:700}
@@ -171,6 +175,9 @@ body .app #page-capture:not(.widget-practice) #writeBibleWidget.write-widget-blo
   min-height:44px!important;font:600 calc(13px * var(--kona-ui-scale,1))/1.4 var(--font-ui)!important;text-align:start!important;
 }
 body .app #page-capture:not(.widget-practice) #konaPriorityTask .routine-empty {margin:3px 0;font-size:12px}
+body .app #page-capture:not(.widget-practice) #konaPriorityTask .routine-section-head{box-sizing:border-box;width:100%!important;align-self:stretch!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0!important;margin-inline:0!important}
+body .app #page-capture:not(.widget-practice) #konaPriorityTask .routine-heading{flex:1 1 auto;min-width:0;margin:0!important;padding:0!important;text-align:left!important;font:600 calc(13px * var(--kona-ui-scale,1))/1.4 var(--font-ui)!important}
+body .app #page-capture:not(.widget-practice) #konaPriorityTask .routine-add{flex:0 0 auto}
 /* Shared palette: card, live preview and swatches use identical color tokens. */
 :is(#konaCarryToday,.widget-anchor-preview,.widget-color-swatches button)[data-tone="plain"]{--anchor-bg:#faf8f1;--anchor-ink:#354e43;--anchor-line:#d6d0c3}
 :is(#konaCarryToday,.widget-anchor-preview,.widget-color-swatches button)[data-tone="soft"]{--anchor-bg:#e8efe3;--anchor-ink:#31564b;--anchor-line:#aebeaa}
