@@ -99,19 +99,26 @@
           titleField.append(node('small',tr('제목','Title')),titleInput);stylePanel.append(titleField);
           titleInput.addEventListener('input',()=>{const value=cleanAnchorTitle(titleInput.value);if(change(p=>{p.anchorStyle.title=value},undefined,false))previewTitle.textContent=anchorTitle({title:value})});
           titleInput.addEventListener('blur',()=>{titleInput.value=preferences().anchorStyle.title});
-          const group=(key,label,choices)=>{
-            const field=node('div','','widget-style-group'),head=node('small',label),controls=node('div','','widget-style-chips');
-            for(const [value,caption] of choices){
-              const b=button(caption,()=>change(p=>{p.anchorStyle[key]=value;if(key==='design'&&value==='hawaii')p.anchorStyle.tone='ocean'},'anchor-style-'+key+'-'+value));
-              b.dataset.control='anchor-style-'+key+'-'+value;
-              b.setAttribute('aria-pressed',String(anchorStyle[key]===value));b.setAttribute('aria-label',label+' · '+caption);
-              if(key==='tone')b.dataset.tone=value;
-              controls.append(b);
-            }
-            field.append(head,controls);stylePanel.append(field);
-          };
-          group('design',tr('디자인','Design'),[['card',tr('기본','Card')],['accent',tr('제목 강조','Accent')],['center',tr('가운데 정렬','Centered')],['hawaii',tr('하와이','Hawaii')]]);
-          group('tone',tr('색상','Color'),[['soft',tr('연녹색','Sage')],['deep',tr('진녹색','Forest')],['cream',tr('크림','Cream')],['plain',tr('기본','Plain')],['ocean',tr('바다색','Ocean')]]);
+          const designField=node('div','','widget-style-group'),designLabel=node('small',tr('디자인','Design')),designChoices=node('div','','widget-design-choices');
+          for(const [value,caption] of [['card',tr('말씀 카드','Quiet card')],['accent',tr('형광펜','Highlight')],['center',tr('묵상 노트','Devotion note')],['hawaii',tr('코나의 아침','Kona morning')]]){
+            const b=button('',()=>change(p=>{p.anchorStyle.design=value;if(value==='hawaii')p.anchorStyle.tone='ocean'},'anchor-style-design-'+value));
+            b.dataset.control='anchor-style-design-'+value;
+            b.setAttribute('aria-pressed',String(anchorStyle.design===value));b.setAttribute('aria-label',tr('디자인','Design')+' · '+caption);
+            const sample=node('span','','anchor-design-sample');
+            sample.dataset.design=value;sample.dataset.tone=value==='hawaii'?'ocean':anchorStyle.tone;
+            sample.setAttribute('aria-hidden','true');
+            sample.append(node('span',tr('오늘의 한 줄','Today'),'anchor-sample-heading'),node('span','','anchor-sample-line'),node('span','','anchor-sample-line short'));
+            b.append(sample,node('span',caption,'anchor-design-caption'));designChoices.append(b);
+          }
+          designField.append(designLabel,designChoices);stylePanel.append(designField);
+          const colorRow=node('div','','widget-color-row'),colorLabel=node('small',tr('색상','Color')),colors=node('div','','widget-color-swatches');
+          for(const [value,caption] of [['plain',tr('미색','Ivory')],['soft',tr('연녹색','Sage')],['deep',tr('숲색','Forest')],['cream',tr('모래빛','Sand')],['ocean',tr('바다색','Ocean')]]){
+            const b=button('',()=>change(p=>{p.anchorStyle.tone=value},'anchor-style-tone-'+value));
+            b.dataset.control='anchor-style-tone-'+value;b.dataset.tone=value;
+            b.setAttribute('aria-pressed',String(anchorStyle.tone===value));b.setAttribute('aria-label',tr('색상','Color')+' · '+caption);b.title=caption;
+            b.append(node('span','','anchor-color-dot'));colors.append(b);
+          }
+          colorRow.append(colorLabel,colors);stylePanel.append(colorRow);
           const typography=node('div','','widget-typography-row');
           const typographySelect=(key,label,choices)=>{
             const field=node('label','','widget-type-control'),select=node('select','','field widget-type-select');
