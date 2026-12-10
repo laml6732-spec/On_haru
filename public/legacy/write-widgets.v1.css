@@ -3,12 +3,11 @@ body .app #page-capture.active :is(#konaPriorityTask,#konaCarryToday,#writeBible
 body .app #page-capture:not(.widget-practice) #capture-home,
 body .app #page-capture #sm-write-cue,
 body .app #page-focus #sm-focus-entry,
-body .app .evening-anchor[hidden],
 body .app #page-today:not([data-widget-view="routine"]) .plan-routines,
 body .app #page-today[data-widget-view="schedule"] :is(#pageheadExtra,#todayTaskCard),
 body .app #page-today[data-widget-view="tasks"] :is(.tl-card,#weekLecture,#hero),
-body .app #page-today[data-widget-view="routine"] > :not(.widget-tabs,.plan-routines),
-body .app #page-today[data-widget-view="practice"] .widget-tabs,
+body .app #page-today[data-widget-view="routine"] > :not(.widget-tabs,.plan-toolbar,.plan-routines),
+body .app #page-today[data-widget-view="practice"] :is(.widget-tabs,.plan-toolbar),
 body.focus-immersive #page-focus .widget-tabs {display:none!important}
 .widget-tabs {display:flex;gap:4px;margin:4px 0 10px}
 .widget-tabs button {flex:1}
@@ -19,7 +18,6 @@ body.focus-immersive #page-focus .widget-tabs {display:none!important}
 .widget-editor fieldset {border:0;border-top:1px solid var(--line,#bbb);padding:5px 0;margin:4px 0;display:flex;gap:4px;flex-wrap:wrap}
 .widget-editor legend {font-weight:600}
 #writeBibleWidget {text-align:start;min-height:44px}
-.evening-anchor p {white-space:pre-wrap;overflow-wrap:anywhere}
 
 body .app #page-capture #konaPriorityTask [data-routine-id].widget-off {display:none!important}
 body .app #page-capture .write-review {align-self:flex-end;order:-2!important;min-height:40px}
@@ -37,7 +35,6 @@ body .app #page-capture:not(.widget-practice) :is(#captureComposerHeading,#captu
 body .app #page-capture.widget-practice #captureActivity {display:none!important}
 
 body .app #page-capture #qc-v2 #konaCaptureTagTray button.kona-tag-chip {border-color:transparent!important;background:transparent!important;box-shadow:none!important;border-radius:8px!important;max-width:none!important;height:36px!important;min-height:36px!important}
-body .app #page-capture #qc-v2 #konaCaptureTagTray button.kona-tag-chip[aria-pressed="true"] {background:color-mix(in srgb,var(--surface,#fff) 75%,var(--ink,#385a43) 25%)!important;border-color:var(--sub,#58775f)!important}
 body .app #page-capture #qc-v2 .kona-tag-tray-toggle {border-color:transparent!important}
 body .app #page-capture #qc-v2 #konaCaptureTagTray {max-width:none!important}
 body .app #page-capture #qc-v2 .kona-capture-tag-row {max-width:none!important}
@@ -88,10 +85,16 @@ body :is(#captureActivityModal,#writeWidgetModal) .sheet .top strong {font-size:
 body .app :is(#page-capture,#page-today) .routine-day-cell.is-inactive {background:color-mix(in srgb,var(--surface,#fff) 94%,var(--ink,#354f3b) 6%)!important;border:1px solid color-mix(in srgb,var(--line,#ccd4c8) 70%,var(--surface,#fff) 30%)!important;color:var(--sub,#81907f)!important;cursor:default}
 body .app :is(#page-capture,#page-today) .routine-day-cell.is-inactive .routine-day-mark {opacity:.65;font-size:12px;color:inherit!important}
 #taskForm[data-task-type="routine"] .task-repeat-line {display:none!important}
-#taskForm #routineWeekdayLabel:not([hidden]) {display:flex;align-items:center;justify-content:space-between;margin:6px 0}
+#taskForm #routineWeekdayLabel:not([hidden]) {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+#taskForm .routine-weekday-copy{display:grid;gap:3px;min-width:0;flex:1}
+#taskForm #routineWeekdaySummary{color:var(--skin-accent,#386651);font-size:12px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+#taskForm #routineSelectAll{flex:none;min-height:44px;white-space:nowrap;color:var(--skin-accent,#386651)}
+#taskForm #routineSelectAll[aria-pressed="true"]{background:var(--skin-tint,#e8efe3);border-color:var(--skin-line,var(--line))}
 #taskForm[data-task-type="routine"] #taskWeekdays {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-#taskForm[data-task-type="routine"] #taskWeekdays label {min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 2px;min-height:44px;border:1px solid var(--line,#cbd3c8);border-radius:8px}
-#taskForm[data-task-type="routine"] #taskWeekdays label:has(input:checked) {background:color-mix(in srgb,var(--surface,#fff) 78%,var(--ink,#385a43) 22%)}
+#taskForm[data-task-type="routine"] #taskWeekdays label {box-sizing:border-box;min-width:0;width:100%!important;display:flex;align-items:center;justify-content:center;padding:4px 0!important;min-height:44px;border:1px solid var(--skin-line,var(--line,#cbd3c8))!important;border-radius:8px!important;background:var(--skin-card,var(--surface,#fff))!important;color:var(--sub,#657668)!important;font-weight:600}
+#taskForm[data-task-type="routine"] #taskWeekdays label:has(input:checked) {background:#386651!important;border-color:#386651!important;color:#fff!important;font-weight:700}
+html[data-appearance="dark"] body #taskFormModal #taskForm[data-task-type="routine"] #taskWeekdays label:has(input:checked) {background:#91b69a!important;border-color:#91b69a!important;color:#182e21!important}
+#taskForm[data-task-type="routine"] #taskWeekdays label:has(input:focus-visible) {outline:2px solid var(--skin-accent,#386651);outline-offset:2px}
 #routinePeriod {border-top:1px solid var(--line,#d4ddd0)}
 #routinePeriod[hidden],#routineWeekdayLabel[hidden] {display:none!important}
 @media(max-width:360px){#writeWidgetModal .widget-option-row{gap:4px}#writeWidgetModal .widget-option-row button{min-width:28px;padding:0 3px!important}#captureActivityModal .activity-field-row,#captureActivityModal #captureActivityTime summary{grid-template-columns:66px minmax(0,1fr)}}
@@ -135,10 +138,14 @@ html body .app #page-capture #qc-v2 #konaCaptureTagTray > button.kona-tag-chip {
 }
 html body .app #page-capture #qc-v2 #konaCaptureTagTray > button.kona-tag-chip .kona-tag-symbol,
 html body .app #page-capture #qc-v2 #konaCaptureTagTray > button[data-tag="meaning_listening"]:not([aria-pressed="true"]) .kona-tag-symbol {
-  border:1px solid transparent!important;background:transparent!important;box-shadow:none!important;border-radius:7px!important;
+  box-sizing:border-box!important;width:28px!important;height:28px!important;min-width:28px!important;max-width:28px!important;min-height:28px!important;max-height:28px!important;aspect-ratio:1!important;flex:0 0 28px!important;
+  border:1px solid transparent!important;background:transparent!important;box-shadow:none!important;border-radius:50%!important;
 }
 html body .app #page-capture #qc-v2 #konaCaptureTagTray > button.kona-tag-chip[aria-pressed="true"] .kona-tag-symbol {
-  background:var(--skin-tint,#e5f0e9)!important;border:1px solid var(--skin-accent,#386651)!important;box-shadow:none!important;border-radius:7px!important;
+  background:#e5f0e9!important;border:1px solid #386651!important;box-shadow:none!important;border-radius:50%!important;
+}
+html[data-appearance="dark"] body .app #page-capture #qc-v2 #konaCaptureTagTray > button.kona-tag-chip[aria-pressed="true"] .kona-tag-symbol {
+  background:#304c3d!important;border:1px solid #9ac3a9!important;box-shadow:none!important;border-radius:50%!important;
 }
 html body .app #page-capture #qc-v2 #konaCaptureTagTray > button.kona-tag-chip .kona-sheep-icon {width:24px!important;height:24px!important;object-fit:contain;border-radius:0!important}
 html body .app #page-capture #qc-v2 .kona-tag-tray-toggle::before,
@@ -150,3 +157,111 @@ html body .app #page-capture #qc-v2 .kona-tag-tray-toggle:focus-visible {outline
 body .app #page-capture .widget-add-entry {display:inline-flex!important;align-items:center;gap:5px;padding:0 8px!important}
 body .app #page-capture .widget-add-entry .widget-entry-icon {display:grid;place-items:center}
 body .app #page-capture .widget-add-entry svg {width:14px;height:14px;flex:none}
+
+/* Write widgets share the same card boundary and compact content inset. */
+body .app #page-capture:not(.widget-practice) #konaCarryToday.day-signature,
+body .app #page-capture:not(.widget-practice) #konaPriorityTask.write-widget-block,
+body .app #page-capture:not(.widget-practice) #writeBibleWidget.write-widget-block {
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;
+  border:1px solid var(--skin-line,var(--line,#dce4dc))!important;
+  border-radius:11px!important;margin:0 0 10px!important;box-shadow:none!important;
+}
+body .app #page-capture:not(.widget-practice) #konaPriorityTask.write-widget-block,
+body .app #page-capture:not(.widget-practice) #writeBibleWidget.write-widget-block {
+  background:var(--skin-card,var(--surface,#fff))!important;color:var(--ink)!important;
+  padding:10px var(--capture-card-inset,14px)!important;
+}
+body .app #page-capture:not(.widget-practice) #writeBibleWidget.write-widget-block {
+  min-height:44px!important;font:600 calc(13px * var(--kona-ui-scale,1))/1.4 var(--font-ui)!important;text-align:start!important;
+}
+body .app #page-capture:not(.widget-practice) #konaPriorityTask .routine-empty {margin:3px 0;font-size:12px}
+body .app #page-capture:not(.widget-practice) #konaPriorityTask .routine-section-head{box-sizing:border-box;width:100%!important;align-self:stretch!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0!important;margin-inline:0!important}
+body .app #page-capture:not(.widget-practice) #konaPriorityTask .routine-heading{flex:1 1 auto;min-width:0;margin:0!important;padding:0!important;text-align:left!important;font:600 calc(13px * var(--kona-ui-scale,1))/1.4 var(--font-ui)!important}
+body .app #page-capture:not(.widget-practice) #konaPriorityTask .routine-add{flex:0 0 auto}
+/* Shared palette: card, live preview and swatches use identical color tokens. */
+:is(#konaCarryToday,.widget-anchor-preview,.widget-color-swatches button)[data-tone="plain"]{--anchor-bg:#faf8f1;--anchor-ink:#354e43;--anchor-line:#d6d0c3}
+:is(#konaCarryToday,.widget-anchor-preview,.widget-color-swatches button)[data-tone="soft"]{--anchor-bg:#e8efe3;--anchor-ink:#31564b;--anchor-line:#aebeaa}
+:is(#konaCarryToday,.widget-anchor-preview,.widget-color-swatches button)[data-tone="deep"]{--anchor-bg:#274e47;--anchor-ink:#fff;--anchor-line:#75958a}
+:is(#konaCarryToday,.widget-anchor-preview,.widget-color-swatches button)[data-tone="cream"]{--anchor-bg:#efe1d2;--anchor-ink:#694632;--anchor-line:#cdbca1}
+:is(#konaCarryToday,.widget-anchor-preview,.widget-color-swatches button)[data-tone="sky"]{--anchor-bg:#e2ebf1;--anchor-ink:#3d566b;--anchor-line:#afc3d2}
+html[data-appearance="dark"] :is(#konaCarryToday,.widget-anchor-preview,.widget-color-swatches button)[data-tone="plain"]{--anchor-bg:#303832;--anchor-ink:#e2eae1;--anchor-line:#68776b}
+html[data-appearance="dark"] :is(#konaCarryToday,.widget-anchor-preview,.widget-color-swatches button)[data-tone="soft"]{--anchor-bg:#34463b;--anchor-ink:#dceadd;--anchor-line:#718c77}
+html[data-appearance="dark"] :is(#konaCarryToday,.widget-anchor-preview,.widget-color-swatches button)[data-tone="deep"]{--anchor-bg:#24483e;--anchor-ink:#f0f7f2;--anchor-line:#83a398}
+html[data-appearance="dark"] :is(#konaCarryToday,.widget-anchor-preview,.widget-color-swatches button)[data-tone="cream"]{--anchor-bg:#45362c;--anchor-ink:#efc6a8;--anchor-line:#8b7160}
+html[data-appearance="dark"] :is(#konaCarryToday,.widget-anchor-preview,.widget-color-swatches button)[data-tone="sky"]{--anchor-bg:#303f50;--anchor-ink:#dce8f2;--anchor-line:#758fa6}
+:is(#konaCarryToday,.widget-anchor-preview)[data-weight="regular"]{--anchor-weight:400}
+:is(#konaCarryToday,.widget-anchor-preview)[data-weight="medium"]{--anchor-weight:550}
+:is(#konaCarryToday,.widget-anchor-preview)[data-weight="bold"]{--anchor-weight:700}
+:is(#konaCarryToday,.widget-anchor-preview)[data-size="small"]{--anchor-size:12px}
+:is(#konaCarryToday,.widget-anchor-preview)[data-size="normal"]{--anchor-size:var(--reading-size,13.5px)}
+:is(#konaCarryToday,.widget-anchor-preview)[data-size="large"]{--anchor-size:16px}
+html body .app #page-capture:not(.widget-practice) #konaCarryToday.day-signature[data-tone]{
+ background:var(--anchor-bg)!important;color:var(--anchor-ink)!important;border:1px solid var(--anchor-line)!important;
+}
+html body .app #page-capture:not(.widget-practice) #konaCarryToday.day-signature[data-border="false"],
+#writeWidgetModal .widget-anchor-preview[data-border="false"]{border-color:transparent!important}
+html body .app #page-capture:not(.widget-practice) #konaCarryToday[data-tone] :is(.carry-label,textarea#dayHeadline,textarea#dayHeadline::placeholder){
+ color:var(--anchor-ink)!important;caret-color:currentColor!important;text-align:left!important;
+}
+html body .app #page-capture:not(.widget-practice) #konaCarryToday[data-weight][data-size] textarea#dayHeadline{
+ font-size:calc(var(--anchor-size,13.5px) * var(--kona-ui-scale,1))!important;font-weight:var(--anchor-weight,550)!important;line-height:1.4!important;max-height:none!important;
+}
+html body .app #page-capture:not(.widget-practice) #konaCarryToday[data-tone="deep"] .carry-edit img{filter:brightness(0) invert(1)!important}
+#writeWidgetModal .widget-anchor-style{display:grid;gap:8px;padding-top:5px;border-top:1px solid var(--line)}
+#writeWidgetModal .widget-anchor-preview{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--anchor-line)!important;border-radius:11px;background:var(--anchor-bg)!important;color:var(--anchor-ink)!important;overflow-wrap:anywhere}
+.widget-anchor-preview-text{font-size:calc(var(--anchor-size,13.5px) * var(--kona-ui-scale,1));font-weight:var(--anchor-weight,550);line-height:1.4}
+html body .app #page-capture:not(.widget-practice) #konaCarryToday[data-title-bold] .carry-label,
+.widget-anchor-preview[data-title-bold] small{font-weight:400!important;font-size:calc(11px * var(--kona-ui-scale,1))!important;white-space:normal!important;overflow-wrap:anywhere!important;max-width:100%!important;background:none!important;padding:0!important;text-align:left!important}
+html body .app #page-capture:not(.widget-practice) #konaCarryToday[data-title-bold="true"] .carry-label,
+.widget-anchor-preview[data-title-bold="true"] small{font-weight:700!important}
+#writeWidgetModal .widget-anchor-toggles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#writeWidgetModal .widget-anchor-toggle{display:flex;align-items:center;gap:6px;min-height:44px;min-width:0;font-size:12px;color:var(--ink);cursor:pointer}
+#writeWidgetModal .widget-anchor-toggle input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--skin-accent,#386651)}
+#writeWidgetModal .widget-anchor-title {box-sizing:border-box;width:100%;min-width:0;min-height:44px;font-size:16px;padding:8px 10px;border:1px solid var(--skin-line,var(--line));border-radius:8px;background:var(--skin-card,var(--surface));color:var(--ink)}
+#writeWidgetModal .widget-anchor-title:focus-visible {outline:2px solid var(--skin-accent,#386651);outline-offset:1px}
+.widget-style-group {display:grid;gap:4px}
+#writeWidgetModal .widget-typography-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center}
+#writeWidgetModal .widget-type-control {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px;min-width:0;margin:0;font-size:12px;color:var(--ink)}
+#writeWidgetModal .widget-type-select {box-sizing:border-box;width:100%;min-width:0;min-height:44px;margin:0;padding:6px 22px 6px 8px;font-size:13px;border:1px solid var(--skin-line,var(--line));border-radius:8px;background-color:var(--skin-card,var(--surface));color:var(--ink)}
+#writeWidgetModal .widget-type-select:focus-visible {outline:2px solid var(--skin-accent,#386651);outline-offset:1px}
+@media(max-width:340px){#writeWidgetModal .widget-typography-row{gap:6px}#writeWidgetModal .widget-type-control{gap:4px;font-size:11px}#writeWidgetModal .widget-type-select{padding-inline-start:5px;font-size:12px}}
+/* Color swatches occupy one row; shared palette above keeps them exact. */
+#writeWidgetModal .widget-color-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:7px}
+#writeWidgetModal .widget-color-swatches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+#writeWidgetModal .widget-color-swatches button{display:grid;place-items:center;min-width:0;min-height:44px;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:7px}
+#writeWidgetModal .anchor-color-dot{display:grid;place-items:center;width:25px;height:25px;box-sizing:border-box;border-radius:50%;background:var(--anchor-bg);border:1px solid var(--anchor-line);color:var(--anchor-ink)}
+#writeWidgetModal .widget-color-swatches button[aria-pressed="true"] .anchor-color-dot{outline:1.5px solid var(--skin-accent,#386651);outline-offset:2px}
+#writeWidgetModal .widget-color-swatches button[aria-pressed="true"] .anchor-color-dot::after{content:"✓";font-size:14px;font-weight:700}
+#writeWidgetModal .widget-color-swatches button:focus-visible{outline:2px solid var(--skin-accent,#386651);outline-offset:1px}
+
+/* Plan navigation and the shared import action occupy a single compact row. */
+#page-today .plan-toolbar{display:flex;align-items:center;gap:6px;margin:4px 0 10px;min-width:0}
+#page-today .plan-toolbar .widget-tabs{flex:1 1 0;min-width:0;margin:0;gap:2px}
+#page-today .plan-toolbar .widget-tabs button{flex:1 1 0;min-width:0;min-height:44px;padding-inline:4px!important;white-space:nowrap}
+#page-today .plan-import-entry{display:flex;flex:0 0 auto;align-items:center;padding-inline-start:5px;border-inline-start:1px solid var(--skin-line,var(--line))}
+#page-today .plan-import-entry button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:44px;color:var(--skin-accent,var(--ink));font-size:12px;padding:0 5px!important;white-space:nowrap;background:transparent!important;border:0!important;box-shadow:none!important}
+.plan-import-icon{display:inline-flex;flex:none}
+.plan-import-icon svg{width:16px;height:16px}
+@media(max-width:340px){#page-today .plan-toolbar{gap:3px}#page-today .plan-import-entry{padding-inline-start:2px}#page-today .plan-toolbar .widget-tabs button{padding-inline:2px!important;font-size:12px!important}#page-today .plan-import-entry button{font-size:11px;padding-inline:3px!important;gap:3px}}
+body .app #page-today[data-widget-view="practice"] .plan-import-entry{display:none!important}
+#planImportModal .sheet{padding:12px 15px calc(16px + env(safe-area-inset-bottom));max-height:85dvh;overflow:auto;background:var(--skin-card,var(--p3-surface))}
+#planImportModal .sheet .top{margin:0 0 8px;border-bottom:1px solid var(--line)}
+.plan-import-sheet .wide{width:100%;min-height:44px;margin:8px 0}
+.plan-import-prompt{border:1px solid var(--line);border-radius:9px;padding:0 10px}
+.plan-import-prompt summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:13px}
+.plan-import-prompt summary::after{content:'⌄';margin-inline-start:auto}
+.plan-import-prompt textarea{width:100%;font-size:12px;resize:vertical}
+.plan-import-prompt button{min-height:44px}
+.plan-import-status{margin:6px 0;overflow-wrap:anywhere}
+.plan-import-preview h3{margin:12px 0 2px;font-size:12px;color:var(--sub)}
+.plan-import-row{display:flex;align-items:center;gap:9px;min-height:44px;padding:7px 0;border-bottom:1px solid var(--line)}
+.plan-import-row input{flex:none;accent-color:var(--skin-accent,#386651);width:20px;height:20px}
+.plan-import-row:has(input:disabled){opacity:.65}
+.plan-import-copy{min-width:0;flex:1;display:grid;gap:3px;overflow-wrap:anywhere}
+.plan-import-copy strong{font-size:13px;font-weight:600}
+.plan-import-copy small{font-size:11px;color:var(--sub)}
+
+/* Keep neighboring widgets visibly separate even when Capture precedes a routine. */
+body .app #page-capture:not(.widget-practice) #qc-v2.write-widget-block {margin-bottom:10px!important}
+body .app #page-capture:not(.widget-practice) #writeBibleWidget.write-widget-block {display:flex;align-items:center;justify-content:space-between}
+body .app #page-capture:not(.widget-practice) #writeBibleWidget.widget-off {display:none!important}

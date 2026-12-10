@@ -791,7 +791,6 @@ function routineWeekRow(task){
  const prayer=task.linkedPrayerId&&db.prayers.find(p=>p.id===task.linkedPrayerId);
  if(prayer){const action=btn('routine-prayer-action','🙏',(ko?'기도 화면 열기: ':'Open prayer: ')+prayer.title,()=>nav('focus',{kind:'prayer',prayerId:prayer.id}));nameGroup.append(action)}
  const title=btn('pinned-title important-open important'+(done?' done':''),'<span class="task-name"><span class="task-highlight-ink">'+escapeHTML(name)+'</span></span>',KonaI18n.t("Edit ")+task.title,()=>beginEditTask(task));
- if(prayer&&page==='capture'){title.onclick=()=>nav('focus',{kind:'prayer',prayerId:prayer.id});title.setAttribute('aria-label',(ko?'기도하기: ':'Pray: ')+prayer.title)}
  title.title=task.title;nameGroup.append(title);item.append(nameGroup);
  for(const d of routineWeekDates(date)){
   const state=routineDayState(task,d,date);
@@ -823,7 +822,7 @@ function renderPins(){
   const ko=KonaI18n.language==='ko',head=el('div','routine-section-head');
   head.append(el('h2','routine-heading',label),btn('mini-btn routine-add',ko?'＋ 루틴 추가':'＋ Add routine',ko?'루틴 추가':'Add routine',openRoutineForm));
   priority.append(head);
-  const routines=due.filter(isDailyRoutine);
+  const routines=db.tasks.filter(t=>isDailyRoutine(t)&&routineWeekDates(date).some(d=>routineDayState(t,d,date).active));
   if(routines.length){priority.append(routineWeekHeader());routines.forEach(t=>priority.append(routineWeekRow(t)))}
   else priority.append(el('p','routine-empty',ko?'매일 반복할 루틴을 추가해 보세요.':'Add a daily routine.'));
   priority.hidden=false;
@@ -1391,6 +1390,13 @@ function renderScheduleCategoryChips(){
  root.replaceChildren(...chips);
  if(focusId)chips.find(chip=>chip.dataset.categoryId===focusId)?.focus({preventScroll:true});
 }
+function updateRoutineWeekdaySummary(){
+ const ko=KonaI18n.language==='ko',selected=weekdayValues('taskWeekdays'),summary=$('routineWeekdaySummary');
+ if(!summary)return;
+ const labels=ko?['일','월','화','수','목','금','토']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ summary.textContent=selected.length?selected.map(d=>labels[d]).join(ko?' · ':', '):(ko?'선택한 요일 없음':'No days selected');
+ $('routineSelectAll').setAttribute('aria-pressed',String(selected.length===7));
+}
 function updateRepeatUI(){
   const er=$('eventRepeat').value,tr=$('taskRepeat').value,none=$('taskDueNone').checked;
   $('eventWeekdaysWrap').classList.toggle('hidden',er!=='weekly');$('eventUntilRow').classList.toggle('hidden',er==='none');$('eventUntil').disabled=er==='none';
@@ -1400,7 +1406,7 @@ function updateRepeatUI(){
   const routineMode=$('taskForm').dataset.taskType==='routine',routineField=$('taskRoutineNameWrap'),ko=KonaI18n.language==='ko';
   $('taskImportant').closest('label').hidden=routineMode;$('taskRepeatChips').closest('.frow').hidden=false;
   $('taskRepeatChips').closest('.task-repeat-line').hidden=routineMode;
-  if(routineMode){$('taskWeekdaysWrap').classList.remove('hidden');$('routineWeekdayLabel').hidden=false;$('routineWeekdayText').textContent=ko?'실천할 요일':'Practice days';$('routineSelectAll').textContent=ko?'매일':'Every day';$('routineSelectAll').onclick=()=>{$('taskWeekdays').querySelectorAll('input').forEach(cb=>cb.checked=true)};}else $('routineWeekdayLabel').hidden=true;
+  if(routineMode){$('taskWeekdaysWrap').classList.remove('hidden');$('routineWeekdayLabel').hidden=false;$('routineWeekdayText').textContent=ko?'실천할 요일':'Practice days';$('routineSelectAll').textContent=ko?'매일로 하기':'Set every day';$('routineSelectAll').onclick=()=>{$('taskWeekdays').querySelectorAll('input').forEach(cb=>cb.checked=true);updateRoutineWeekdaySummary()};$('taskWeekdays').onchange=updateRoutineWeekdaySummary;updateRoutineWeekdaySummary();}else {$('routineWeekdayLabel').hidden=true;$('taskWeekdays').onchange=null;}
   $('taskTitle').placeholder=routineMode?(ko?'루틴 이름':'Routine name'):(ko?'할 일':'Task');
   if(routineField){routineField.hidden=!routineMode;$('taskRoutineName').disabled=!routineMode;$('taskRoutineNameLabel').textContent=ko?'짧은 이름 (선택)':'Short name (optional)';$('taskRoutineName').placeholder=ko?'예: 말씀 읽기':'e.g. Read Bible';$('taskRoutineNameHelp').textContent=ko?'주간 루틴 표에 표시돼요. 비워 두면 원래 이름을 사용해요.':'Shown in the weekly routine grid. Leave blank to use the full name.';}
   renderScheduleCategoryChips();
