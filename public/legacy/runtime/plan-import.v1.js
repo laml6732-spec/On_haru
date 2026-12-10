@@ -60,8 +60,15 @@ const OnHaruPlanImport=(()=>{
  const make=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt)n.textContent=txt;return n};
  const button=(label,action,cls='mini-btn')=>{const b=make('button',cls,label);b.type='button';b.onclick=action;return b};
  const typeNames=()=>({schedule:tr('일정','Schedule'),task:tr('할 일','Task'),routine:tr('루틴','Routine')});
- const entry=make('div','plan-import-entry');entry.append(button(tr('파일로 추가','Import file'),open));
- plan.querySelector('.widget-tabs').after(entry);
+ const entry=make('div','plan-import-entry'),importButton=button('',open);
+ importButton.setAttribute('aria-label',tr('파일로 추가','Import file'));
+ importButton.title=tr('파일로 추가','Import file');
+ const importIcon=make('span','plan-import-icon');
+ importIcon.setAttribute('aria-hidden','true');
+ importIcon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M5 15v5h14v-5"/></svg>';
+ importButton.append(importIcon,make('span','',tr('가져오기','Import')));entry.append(importButton);
+ const tabs=plan.querySelector('.widget-tabs'),toolbar=make('div','plan-toolbar');
+ tabs.before(toolbar);toolbar.append(tabs,entry);
  const modal=make('div','modal-under');modal.id='planImportModal';modal.hidden=true;
  const sheet=make('section','sheet plan-import-sheet');sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby','planImportHeading');
  const top=make('div','top'),title=make('strong','',tr('파일로 추가','Import plan'));title.id='planImportHeading';
