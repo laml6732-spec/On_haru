@@ -173,6 +173,8 @@ body .app #page-capture:not(.widget-practice) #konaPriorityTask .routine-empty {
 #konaCarryToday[data-tone="deep"],.widget-anchor-preview[data-tone="deep"]{--anchor-bg:#274e47;--anchor-ink:#fff}
 #konaCarryToday[data-tone="cream"],.widget-anchor-preview[data-tone="cream"]{--anchor-bg:#f8eed6;--anchor-ink:#604b2e}
 #konaCarryToday[data-tone="plain"],.widget-anchor-preview[data-tone="plain"]{--anchor-bg:var(--skin-card,var(--surface,#fff));--anchor-ink:var(--ink,#274e47)}
+#konaCarryToday[data-tone="ocean"],.widget-anchor-preview[data-tone="ocean"]{--anchor-bg:#e8f2f1;--anchor-ink:#24565b}
+html[data-appearance="dark"] :is(#konaCarryToday,.widget-anchor-preview)[data-tone="ocean"]{--anchor-bg:#233e42;--anchor-ink:#d8eeeb}
 html[data-appearance="dark"] :is(#konaCarryToday,.widget-anchor-preview)[data-tone="cream"]{--anchor-bg:#4b3f2d;--anchor-ink:#f5e6c8}
 html[data-appearance="dark"] :is(#konaCarryToday,.widget-anchor-preview)[data-tone="deep"]{--anchor-bg:#24483e;--anchor-ink:#f0f7f2}
 :is(#konaCarryToday,.widget-anchor-preview)[data-weight="regular"]{--anchor-weight:400}
@@ -199,9 +201,30 @@ html body .app #page-capture:not(.widget-practice) #konaCarryToday[data-tone="de
 /* Daily thought heading and layout are device preferences, not record fields. */
 html body .app #page-capture:not(.widget-practice) #konaCarryToday[data-design] .carry-label {white-space:normal!important;overflow-wrap:anywhere!important;max-width:100%!important}
 html body .app #page-capture:not(.widget-practice) #konaCarryToday.day-signature[data-design="accent"],
-.widget-anchor-preview[data-design="accent"] {border-inline-start:3px solid var(--skin-accent,#386651)!important}
+.widget-anchor-preview[data-design="accent"] {border-inline-start:3px solid var(--anchor-ink,#386651)!important}
 html body .app #page-capture:not(.widget-practice) #konaCarryToday[data-design="center"] :is(.carry-label,textarea#dayHeadline),
 .widget-anchor-preview[data-design="center"] {text-align:center!important}
+/* Each preset includes a heading treatment as well as card layout. */
+html body .app #page-capture:not(.widget-practice) #konaCarryToday[data-design="accent"] .carry-label,
+.widget-anchor-preview[data-design="accent"] small {font-weight:700!important;font-size:calc(13px * var(--kona-ui-scale,1))!important}
+html body .app #page-capture:not(.widget-practice) #konaCarryToday[data-design="center"] .carry-label,
+.widget-anchor-preview[data-design="center"] small {font-weight:650!important;font-size:calc(12px * var(--kona-ui-scale,1))!important}
+html body .app #page-capture:not(.widget-practice) #konaCarryToday[data-design="center"] .carry-label::after,
+.widget-anchor-preview[data-design="center"] small::after {content:"";display:block;width:22px;height:1px;background:currentColor;opacity:.4;margin:5px auto 2px}
+html body .app #page-capture:not(.widget-practice) #konaCarryToday.day-signature[data-tone][data-design="hawaii"],
+.widget-anchor-preview[data-design="hawaii"] {
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 44' fill='none'%3E%3Cg stroke='%236d9fa5' stroke-width='1.2' opacity='.22'%3E%3Cpath d='M0 32Q22 22 45 32T90 32T135 32T180 32M16 40Q38 30 61 40T106 40T151 40'/%3E%3C/g%3E%3Ccircle cx='122' cy='13' r='9' fill='%23e9be78' opacity='.32'/%3E%3C/svg%3E")!important;
+  background-size:150px 44px!important;background-repeat:no-repeat!important;background-position:right bottom!important;
+}
+html body .app #page-capture:not(.widget-practice) #konaCarryToday[data-design="hawaii"] .carry-label,
+.widget-anchor-preview[data-design="hawaii"] small {
+  box-sizing:border-box;display:block!important;width:fit-content;max-width:100%;
+  background:#f6e7bd!important;color:#594a2d!important;border-radius:4px;
+  padding:2px 6px!important;font-weight:700!important;font-size:calc(12px * var(--kona-ui-scale,1))!important;
+  overflow-wrap:anywhere;
+}
+html[data-appearance="dark"] body .app #page-capture:not(.widget-practice) #konaCarryToday[data-design="hawaii"] .carry-label,
+html[data-appearance="dark"] .widget-anchor-preview[data-design="hawaii"] small {background:#6a5939!important;color:#fff1c9!important}
 #writeWidgetModal .widget-anchor-title {box-sizing:border-box;width:100%;min-width:0;min-height:44px;font-size:16px;padding:8px 10px;border:1px solid var(--skin-line,var(--line));border-radius:8px;background:var(--skin-card,var(--surface));color:var(--ink)}
 #writeWidgetModal .widget-anchor-title:focus-visible {outline:2px solid var(--skin-accent,#386651);outline-offset:1px}
 .widget-style-group {display:grid;gap:4px}
@@ -212,6 +235,8 @@ html body .app #page-capture:not(.widget-practice) #konaCarryToday[data-design="
 .widget-style-chips button[data-tone="deep"]{background:#274e47;color:#fff}
 .widget-style-chips button[data-tone="cream"]{background:#f8eed6;color:#604b2e}
 .widget-style-chips button[data-tone="plain"]{background:var(--skin-card,var(--surface));color:var(--ink)}
+.widget-style-chips button[data-tone="ocean"]{background:#e8f2f1;color:#24565b}
+#writeWidgetModal .widget-style-chips:has(button[data-tone]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 
 /* Plan navigation and the shared import action occupy a single compact row. */
 #page-today .plan-toolbar{display:flex;align-items:center;gap:6px;margin:4px 0 10px;min-width:0}
