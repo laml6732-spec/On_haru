@@ -8,6 +8,8 @@
   };
   const slots = [tr('아침','Morning'), tr('낮','Daytime'), tr('저녁','Evening')];
   const key = 'onharu.writeWidgets.v1';
+  const cleanAnchorTitle=value=>typeof value==='string'?value.replace(/\s+/g,' ').trim().slice(0,40):'';
+  const anchorTitle=style=>style.title||tr('오늘의 한 줄','Today’s thought');
   function preferences() {
     let saved;
     try { saved = JSON.parse(localStorage.getItem(key)); } catch {}
@@ -24,6 +26,8 @@
     const excluded = Array.isArray(saved?.excluded) ? saved.excluded.filter(id=>typeof id==='string') : [];
     const style=saved?.anchorStyle;
     const anchorStyle={
+      title:cleanAnchorTitle(style?.title),
+      design:['card','accent','center'].includes(style?.design)?style.design:'card',
       tone:['soft','deep','cream','plain'].includes(style?.tone)?style.tone:'soft',
       weight:['regular','medium','bold'].includes(style?.weight)?style.weight:'medium',
       size:['small','normal','large'].includes(style?.size)?style.size:'normal'
@@ -51,11 +55,11 @@
   const close=button(tr('완료','Done'),()=>closeSheet(modal.id));top.append(heading,close);
   const options=node('div','','widget-options');sheet.append(top,options);modal.append(sheet);document.body.append(modal);modal.onclick=e=>{if(e.target===modal)closeSheet(modal.id)};
   let expanded='',dragged='';
-  function change(updater,focusKey) {
+  function change(updater,focusKey,redraw=true) {
     const prefs=preferences();updater(prefs);
     try {localStorage.setItem(key,JSON.stringify(prefs));}
-    catch {toast(tr('위젯 설정을 저장하지 못했어요.','Could not save widget settings.'));return;}
-    drawOptions();layout();Array.from(options.querySelectorAll('[data-control]')).find(b=>b.dataset.control===focusKey)?.focus();
+    catch {toast(tr('위젯 설정을 저장하지 못했어요.','Could not save widget settings.'));return false;}
+    if(redraw)drawOptions();layout();if(focusKey)Array.from(options.querySelectorAll('[data-control]')).find(b=>b.dataset.control===focusKey)?.focus();return true;
   }
   function updateEntry(masks){const onlyCapture=Object.values(masks).filter(Boolean).length===1;const mode=onlyCapture?'add':'edit';if(edit.dataset.mode===mode&&edit.dataset.lang===KonaI18n.language)return;edit.dataset.mode=mode;edit.dataset.lang=KonaI18n.language;
     const icon=node('span','','widget-entry-icon');icon.setAttribute('aria-hidden','true');icon.innerHTML=onlyCapture?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--bg)"/><circle cx="15" cy="12" r="2" fill="var(--bg)"/><circle cx="9" cy="17" r="2" fill="var(--bg)"/></svg>';edit.replaceChildren(icon,node('span',onlyCapture?tr('위젯 추가','Add widget'):tr('위젯 편집','Edit widgets')));
@@ -86,9 +90,15 @@
         if(id==='anchor'){
           const stylePanel=node('div','','widget-anchor-style');
           const preview=node('div','','widget-anchor-preview');
-          Object.assign(preview.dataset,{tone:anchorStyle.tone,weight:anchorStyle.weight,size:anchorStyle.size});
-          preview.append(node('small',titles.anchor),node('div',normalizeDailyHeadline(db.days[date]?.headline)||tr('오늘도 사랑 안에서','Today, in love'),'widget-anchor-preview-text'));
+          Object.assign(preview.dataset,{tone:anchorStyle.tone,weight:anchorStyle.weight,size:anchorStyle.size,design:anchorStyle.design});
+          const previewTitle=node('small',anchorTitle(anchorStyle));
+          preview.append(previewTitle,node('div',normalizeDailyHeadline(db.days[date]?.headline)||tr('오늘도 사랑 안에서','Today, in love'),'widget-anchor-preview-text'));
           stylePanel.append(preview);
+          const titleField=node('label','','widget-style-group'),titleInput=node('input','','field widget-anchor-title');
+          titleInput.type='text';titleInput.maxLength=40;titleInput.value=anchorStyle.title;titleInput.placeholder=tr('오늘의 한 줄','Today’s thought');titleInput.dataset.control='anchor-style-title';
+          titleField.append(node('small',tr('제목','Title')),titleInput);stylePanel.append(titleField);
+          titleInput.addEventListener('input',()=>{const value=cleanAnchorTitle(titleInput.value);if(change(p=>{p.anchorStyle.title=value},undefined,false))previewTitle.textContent=anchorTitle({title:value})});
+          titleInput.addEventListener('blur',()=>{titleInput.value=preferences().anchorStyle.title});
           const group=(key,label,choices)=>{
             const field=node('div','','widget-style-group'),head=node('small',label),controls=node('div','','widget-style-chips');
             for(const [value,caption] of choices){
@@ -100,6 +110,7 @@
             }
             field.append(head,controls);stylePanel.append(field);
           };
+          group('design',tr('디자인','Design'),[['card',tr('기본','Card')],['accent',tr('왼쪽 강조선','Accent')],['center',tr('가운데 정렬','Centered')]]);
           group('tone',tr('색상','Color'),[['soft',tr('연녹색','Sage')],['deep',tr('진녹색','Forest')],['cream',tr('크림','Cream')],['plain',tr('기본','Plain')]]);
           group('weight',tr('굵기','Weight'),[['regular',tr('보통','Regular')],['medium',tr('중간','Medium')],['bold',tr('굵게','Bold')]]);
           group('size',tr('크기','Size'),[['small',tr('작게','Small')],['normal',tr('기본','Normal')],['large',tr('크게','Large')]]);
@@ -150,7 +161,11 @@
         const required = id==='anchor' && morningPrayerAnchorDate===date;
         block.classList.toggle('widget-off',!(masks[id]&bit) && !practice && !required && !block.contains(document.activeElement));
       }
-      Object.assign($('konaCarryToday').dataset,{tone:anchorStyle.tone,weight:anchorStyle.weight,size:anchorStyle.size});
+      const anchorBlock=$('konaCarryToday');
+      Object.assign(anchorBlock.dataset,{tone:anchorStyle.tone,weight:anchorStyle.weight,size:anchorStyle.size,design:anchorStyle.design});
+      const label=anchorBlock.querySelector('.carry-label'),headingText=practice?tr('오늘의 한 줄','Today’s thought'):anchorTitle(anchorStyle);
+      if(label&&label.textContent!==headingText)label.textContent=headingText;
+      anchorBlock.setAttribute('aria-label',headingText);$('dayHeadline').setAttribute('aria-label',headingText);
       for (const row of $('konaPriorityTask').querySelectorAll('[data-routine-id]')) {
         row.classList.toggle('widget-off',excluded.includes(row.dataset.routineId) && !practice);
       }
