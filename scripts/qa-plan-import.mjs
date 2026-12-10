@@ -30,6 +30,9 @@ try{
    await page.evaluate(theme=>{document.getElementById('launchScreen')?.remove();const t=document.getElementById('tutorialModal');if(t){t.hidden=true;t.style.display='none'}document.documentElement.dataset.appearance=theme;date='2026-12-09';db.events=[];db.tasks=[];db.checks={};db.skip={};db.overrides={};localStorage.setItem('onharu.writeWidgets.v1',JSON.stringify({masks:{capture:7,anchor:7,routine:7,bible:7}}));day(date).headline='QA daily thought · all text stays visible';nav('capture')},theme);
    const edit=page.locator('.widget-add-entry');await edit.click();
    await page.locator('[data-control="anchorsettings"]').click();
+   const swatches=await page.locator('.widget-color-swatches').evaluate(el=>{const r=[...el.querySelectorAll('button')].map(b=>b.getBoundingClientRect());return {count:r.length,oneRow:r.every(x=>Math.abs(x.top-r[0].top)<1&&x.height>=44),inside:r.every(x=>x.right<=innerWidth)}});
+   assert(swatches.count===5&&swatches.oneRow&&swatches.inside);
+   assert.equal(await page.locator('.widget-design-choices .anchor-design-sample').count(),4);
    assert.equal(await page.locator('[data-control="anchorslot0"]').count(),0);
    await page.locator('[data-control="anchor-style-title"]').fill('하나님이 내게 주신 말');
    await page.locator('[data-control="anchor-style-design-accent"]').click();
