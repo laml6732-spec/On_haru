@@ -27,8 +27,10 @@
     const style=saved?.anchorStyle;
     const anchorStyle={
       title:cleanAnchorTitle(style?.title),
-      design:['card','accent','center','hawaii'].includes(style?.design)?style.design:'card',
-      tone:['soft','deep','cream','plain','ocean'].includes(style?.tone)?style.tone:'soft',
+      // Migrate preview-era designs without changing journal content.
+      titleBold:typeof style?.titleBold==='boolean'?style.titleBold:['accent','center','hawaii'].includes(style?.design),
+      border:typeof style?.border==='boolean'?style.border:true,
+      tone:style?.tone==='ocean'?'sky':['soft','deep','cream','plain','sky'].includes(style?.tone)?style.tone:'soft',
       weight:['regular','medium','bold'].includes(style?.weight)?style.weight:'medium',
       size:['small','normal','large'].includes(style?.size)?style.size:'normal'
     };
@@ -90,7 +92,7 @@
         if(id==='anchor'){
           const stylePanel=node('div','','widget-anchor-style');
           const preview=node('div','','widget-anchor-preview');
-          Object.assign(preview.dataset,{tone:anchorStyle.tone,weight:anchorStyle.weight,size:anchorStyle.size,design:anchorStyle.design});
+          Object.assign(preview.dataset,{tone:anchorStyle.tone,weight:anchorStyle.weight,size:anchorStyle.size,titleBold:String(anchorStyle.titleBold),border:String(anchorStyle.border)});
           const previewTitle=node('small',anchorTitle(anchorStyle));
           preview.append(previewTitle,node('div',normalizeDailyHeadline(db.days[date]?.headline)||tr('오늘도 사랑 안에서','Today, in love'),'widget-anchor-preview-text'));
           stylePanel.append(preview);
@@ -99,20 +101,16 @@
           titleField.append(node('small',tr('제목','Title')),titleInput);stylePanel.append(titleField);
           titleInput.addEventListener('input',()=>{const value=cleanAnchorTitle(titleInput.value);if(change(p=>{p.anchorStyle.title=value},undefined,false))previewTitle.textContent=anchorTitle({title:value})});
           titleInput.addEventListener('blur',()=>{titleInput.value=preferences().anchorStyle.title});
-          const designField=node('div','','widget-style-group'),designLabel=node('small',tr('디자인','Design')),designChoices=node('div','','widget-design-choices');
-          for(const [value,caption] of [['card',tr('말씀 카드','Quiet card')],['accent',tr('형광펜','Highlight')],['center',tr('묵상 노트','Devotion note')],['hawaii',tr('코나의 아침','Kona morning')]]){
-            const b=button('',()=>change(p=>{p.anchorStyle.design=value;if(value==='hawaii')p.anchorStyle.tone='ocean'},'anchor-style-design-'+value));
-            b.dataset.control='anchor-style-design-'+value;
-            b.setAttribute('aria-pressed',String(anchorStyle.design===value));b.setAttribute('aria-label',tr('디자인','Design')+' · '+caption);
-            const sample=node('span','','anchor-design-sample');
-            sample.dataset.design=value;sample.dataset.tone=value==='hawaii'?'ocean':anchorStyle.tone;
-            sample.setAttribute('aria-hidden','true');
-            sample.append(node('span',tr('오늘의 한 줄','Today'),'anchor-sample-heading'),node('span','','anchor-sample-line'),node('span','','anchor-sample-line short'));
-            b.append(sample,node('span',caption,'anchor-design-caption'));designChoices.append(b);
+          const toggles=node('div','','widget-anchor-toggles');
+          for(const [key,caption] of [['titleBold',tr('제목 굵게','Bold title')],['border',tr('테두리 표시','Show border')]]){
+            const field=node('label','','widget-anchor-toggle'),check=node('input');
+            check.type='checkbox';check.checked=anchorStyle[key];check.dataset.control='anchor-style-'+key;
+            check.addEventListener('change',()=>{const value=check.checked;if(change(p=>{p.anchorStyle[key]=value},undefined,false))preview.dataset[key]=String(value);else check.checked=preferences().anchorStyle[key]});
+            field.append(check,node('span',caption));toggles.append(field);
           }
-          designField.append(designLabel,designChoices);stylePanel.append(designField);
+          stylePanel.append(toggles);
           const colorRow=node('div','','widget-color-row'),colorLabel=node('small',tr('색상','Color')),colors=node('div','','widget-color-swatches');
-          for(const [value,caption] of [['plain',tr('미색','Ivory')],['soft',tr('연녹색','Sage')],['deep',tr('숲색','Forest')],['cream',tr('모래빛','Sand')],['ocean',tr('바다색','Ocean')]]){
+          for(const [value,caption] of [['plain',tr('미색','Ivory')],['soft',tr('연녹색','Sage')],['deep',tr('숲색','Forest')],['cream',tr('베이지','Beige')],['sky',tr('하늘색','Sky')]]){
             const b=button('',()=>change(p=>{p.anchorStyle.tone=value},'anchor-style-tone-'+value));
             b.dataset.control='anchor-style-tone-'+value;b.dataset.tone=value;
             b.setAttribute('aria-pressed',String(anchorStyle.tone===value));b.setAttribute('aria-label',tr('색상','Color')+' · '+caption);b.title=caption;
@@ -179,7 +177,8 @@
         block.classList.toggle('widget-off',!(masks[id]&bit) && !practice && !required && !block.contains(document.activeElement));
       }
       const anchorBlock=$('konaCarryToday');
-      Object.assign(anchorBlock.dataset,{tone:anchorStyle.tone,weight:anchorStyle.weight,size:anchorStyle.size,design:anchorStyle.design});
+      delete anchorBlock.dataset.design;
+      Object.assign(anchorBlock.dataset,{tone:anchorStyle.tone,weight:anchorStyle.weight,size:anchorStyle.size,titleBold:String(anchorStyle.titleBold),border:String(anchorStyle.border)});
       const label=anchorBlock.querySelector('.carry-label'),headingText=practice?tr('오늘의 한 줄','Today’s thought'):anchorTitle(anchorStyle);
       if(label&&label.textContent!==headingText)label.textContent=headingText;
       anchorBlock.setAttribute('aria-label',headingText);$('dayHeadline').setAttribute('aria-label',headingText);
