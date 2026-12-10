@@ -51,7 +51,7 @@
   }
   function drawOptions(){
     const {order,masks,excluded}=preferences(),active=order.filter(id=>masks[id]),available=order.filter(id=>!masks[id]);
-    edit.textContent=active.length===1?tr('＋ 위젯 추가','＋ Add widget'):tr('위젯 편집','Edit widgets');
+    const icon=node('span','','widget-entry-icon');icon.setAttribute('aria-hidden','true');icon.innerHTML=active.length===1?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--bg)"/><circle cx="15" cy="12" r="2" fill="var(--bg)"/><circle cx="9" cy="17" r="2" fill="var(--bg)"/></svg>';edit.replaceChildren(icon,node('span',active.length===1?tr('위젯 추가','Add widget'):tr('위젯 편집','Edit widgets')));
     options.replaceChildren(node('h3',tr('내 화면','My screen')));
     const list=node('div','','widget-active-list');options.append(list);
     for(const [i,id] of active.entries()){
