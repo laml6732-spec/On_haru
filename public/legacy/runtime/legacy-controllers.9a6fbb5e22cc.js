@@ -823,7 +823,7 @@ function renderPins(){
   const ko=KonaI18n.language==='ko',head=el('div','routine-section-head');
   head.append(el('h2','routine-heading',label),btn('mini-btn routine-add',ko?'＋ 루틴 추가':'＋ Add routine',ko?'루틴 추가':'Add routine',openRoutineForm));
   priority.append(head);
-  const routines=due.filter(isDailyRoutine);
+  const routines=db.tasks.filter(t=>isDailyRoutine(t)&&routineWeekDates(date).some(d=>routineDayState(t,d,date).active));
   if(routines.length){priority.append(routineWeekHeader());routines.forEach(t=>priority.append(routineWeekRow(t)))}
   else priority.append(el('p','routine-empty',ko?'매일 반복할 루틴을 추가해 보세요.':'Add a daily routine.'));
   priority.hidden=false;
