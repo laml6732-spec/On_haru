@@ -34,6 +34,13 @@ try{
    await page.locator('[data-control="anchor-style-title"]').fill('하나님이 내게 주신 말');
    await page.locator('[data-control="anchor-style-design-accent"]').click();
    assert.equal(await page.locator('.widget-anchor-preview small').textContent(),'하나님이 내게 주신 말');
+   await page.locator('[data-control="anchor-style-design-hawaii"]').click();
+   assert.equal(await page.locator('#konaCarryToday').getAttribute('data-tone'),'ocean');
+   assert.equal(await page.locator('#konaCarryToday').getAttribute('data-design'),'hawaii');
+   assert.notEqual(await page.locator('.widget-anchor-preview').evaluate(el=>getComputedStyle(el).backgroundImage),'none');
+   assert.equal(await page.locator('#konaCarryToday .carry-label').evaluate(el=>getComputedStyle(el).fontWeight),'700');
+   await page.screenshot({path:out+'/'+width+'-'+theme+'-hawaii.png'});
+   await page.locator('[data-control="anchor-style-design-accent"]').click();
    await page.locator('[data-control="anchor-style-tone-deep"]').click();
    await page.locator('[data-control="anchor-style-weight-bold"]').click();
    await page.locator('[data-control="anchor-style-size-large"]').click();
