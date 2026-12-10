@@ -41,6 +41,15 @@ try{
    assert(cards.every(c=>c.visible&&parseFloat(c.border)>0));assert(cards.every(c=>Math.abs(c.left-cards[0].left)<=2&&Math.abs(c.right-cards[0].right)<=2));
    await page.screenshot({path:out+'/'+width+'-'+theme+'-widgets.png'});
    await page.locator('.tabs [data-page="today"]').click();
+   for(const view of ['schedule','tasks','routine']){
+     await page.locator('[data-view="'+view+'"]').click();
+     const layout=await page.locator('.plan-toolbar').evaluate(bar=>{
+       const action=bar.querySelector('.plan-import-entry button').getBoundingClientRect();
+       return {height:action.height,inside:action.right<=innerWidth,aligned:[...bar.querySelectorAll('[data-view]')].every(b=>{const r=b.getBoundingClientRect();return r.right<=action.left&&Math.abs((r.top+r.bottom-action.top-action.bottom)/2)<2})};
+     });
+     assert(layout.height>=44&&layout.inside&&layout.aligned);
+   }
+   await page.locator('[data-view="schedule"]').click();
    await page.locator('.plan-import-entry button').click();
    const file=page.locator('#planImportModal input[type=file]');
    const importFile=items=>file.setInputFiles({name:'onharu-plan.json',mimeType:'application/json',buffer:Buffer.from(raw(items))});
