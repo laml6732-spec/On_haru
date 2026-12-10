@@ -93,7 +93,7 @@ body .app :is(#page-capture,#page-today) .routine-day-cell.is-inactive .routine-
 #taskForm[data-task-type="routine"] #taskWeekdays {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 #taskForm[data-task-type="routine"] #taskWeekdays label {box-sizing:border-box;min-width:0;width:100%!important;display:flex;align-items:center;justify-content:center;padding:4px 0!important;min-height:44px;border:1px solid var(--skin-line,var(--line,#cbd3c8))!important;border-radius:8px!important;background:var(--skin-card,var(--surface,#fff))!important;color:var(--sub,#657668)!important;font-weight:600}
 #taskForm[data-task-type="routine"] #taskWeekdays label:has(input:checked) {background:#386651!important;border-color:#386651!important;color:#fff!important;font-weight:700}
-html[data-appearance="dark"] #taskForm[data-task-type="routine"] #taskWeekdays label:has(input:checked) {background:#91b69a!important;border-color:#91b69a!important;color:#182e21!important}
+html[data-appearance="dark"] body #taskFormModal #taskForm[data-task-type="routine"] #taskWeekdays label:has(input:checked) {background:#91b69a!important;border-color:#91b69a!important;color:#182e21!important}
 #taskForm[data-task-type="routine"] #taskWeekdays label:has(input:focus-visible) {outline:2px solid var(--skin-accent,#386651);outline-offset:2px}
 #routinePeriod {border-top:1px solid var(--line,#d4ddd0)}
 #routinePeriod[hidden],#routineWeekdayLabel[hidden] {display:none!important}
@@ -204,7 +204,7 @@ html body .app #page-capture:not(.widget-practice) #konaCarryToday[data-tone] :i
  color:var(--anchor-ink)!important;caret-color:currentColor!important;text-align:left!important;
 }
 html body .app #page-capture:not(.widget-practice) #konaCarryToday[data-weight][data-size] textarea#dayHeadline{
- font-size:calc(var(--anchor-size,13.5px) * var(--kona-ui-scale,1))!important;font-weight:var(--anchor-weight,550)!important;line-height:1.4!important;
+ font-size:calc(var(--anchor-size,13.5px) * var(--kona-ui-scale,1))!important;font-weight:var(--anchor-weight,550)!important;line-height:1.4!important;max-height:none!important;
 }
 html body .app #page-capture:not(.widget-practice) #konaCarryToday[data-tone="deep"] .carry-edit img{filter:brightness(0) invert(1)!important}
 #writeWidgetModal .widget-anchor-style{display:grid;gap:8px;padding-top:5px;border-top:1px solid var(--line)}
