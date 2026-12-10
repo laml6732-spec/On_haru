@@ -25,6 +25,11 @@ const oldNav=nav;
 nav=function(p,opt={}){
  // Keep the original record/editor route available; avoid the removed planning/check-in tabs.
  if(['today','schedule','checkin'].includes(p))p='capture';
+ if(page==='capture'&&p==='capture'&&!opt.skipHistory)return;
+ if(page==='capture'&&p!=='capture'){
+  if(composing&&!finishCompose(false))return;
+  listScroll=window.scrollY;detailReturn=null;
+ }
  if(page==='focus'&&p!=='focus')prayerDate=date;
  if(p==='focus'){
   if(!sess.started)opt={...opt,kind:'prayer'};
@@ -33,7 +38,9 @@ nav=function(p,opt={}){
    if(date!==target)changeDate(target);
   }
  }
- return oldNav.call(this,p,opt);
+ const previous=page,result=oldNav.call(this,p,opt);
+ if(p==='capture'&&previous!=='capture')restoreList(listScroll);
+ return result;
 };
 const backToNotes=button(tr('‹ 기록','‹ Notes'),()=>nav('capture'),'lite-record-back');
 $('page-records').prepend(backToNotes);
@@ -41,7 +48,9 @@ const list=node('section','lite-note-list'),head=node('div','lite-list-head');
 const heading=node('h2','',tr('기록','Records'));
 const modes=node('div','lite-period-modes');modes.setAttribute('role','group');modes.setAttribute('aria-label',tr('기록 보기 기간','Record period'));
 const pref='onharu.prayer.recordPeriod.v1';
-let mode='day',selected=nowLocal(),query='',limit=40,composing=false,scrollBefore=0;
+let mode='day',selected=nowLocal(),query='',limit=40,composing=false,scrollBefore=0,listScroll=0,detailReturn=null;
+try{history.scrollRestoration='manual'}catch{}
+function restoreList(y,key){requestAnimationFrame(()=>{if(page!=='capture'||composing)return;const row=key&&[...results.querySelectorAll('.lite-note-row')].find(x=>x.dataset.liteRecordKey===key);if(row)row.focus({preventScroll:true});window.scrollTo(0,y)})}
 try{const p=localStorage.getItem(pref);if(['day','week','month','all'].includes(p))mode=p}catch{}
 const names={day:tr('일','D'),week:tr('주','W'),month:tr('월','M'),all:tr('전체','All')};
 for(const k of Object.keys(names)){const b=button(names[k],()=>{mode=k;limit=40;try{localStorage.setItem(pref,k)}catch{}drawNotes()},'lite-mode');b.dataset.mode=k;b.setAttribute('aria-label',{day:tr('일간','Daily'),week:tr('주간','Weekly'),month:tr('월간','Monthly'),all:tr('전체','All records')}[k]);modes.append(b)}
@@ -53,6 +62,7 @@ const jump=button('',()=>{selected=nowLocal();limit=40;drawNotes()},'lite-period
 const search=node('input','field lite-note-search');search.type='search';search.placeholder=tr('기록 검색','Search notes');search.setAttribute('aria-label',search.placeholder);
 const results=node('div','lite-note-results');list.append(head,period,search,results);capture.append(list);
 const composer=$('qc-v2'),composeBar=node('div','lite-compose-bar'),composeDate=node('span','lite-compose-date');
+composeBar.hidden=true;
 const closeCompose=button(tr('‹ 기록','‹ Records'),()=>finishCompose(),'lite-compose-back');composeBar.append(closeCompose,composeDate);composer.before(composeBar);
 const fab=button('',()=>openCompose(),'lite-compose-fab');fab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';fab.setAttribute('aria-label',tr('새 메모','New note'));capture.append(fab);
 function bounds(){if(mode==='all')return ['0000-00-00','9999-12-31'];if(mode==='week'){const a=monday(selected);return [a,dayAdd(a,6)]}if(mode==='month'){const a=selected.slice(0,7)+'-01';return [a,dayAdd(monthAdd(a,1),-1)]}return [selected,selected]}
@@ -67,18 +77,23 @@ function showPeriod(){const [a,b]=bounds(),today=nowLocal(),on=today>=a&&today<=
  picker.value=selected;jumpInk.textContent={day:tr('오늘','Today'),week:tr('이번 주','This week'),month:tr('이번 달','This month'),all:''}[mode];jump.classList.toggle('is-current',on);jump.setAttribute('aria-label',jumpInk.textContent);
 }
 function composeTarget(){return mode==='all'?nowLocal():selected}
-function openCompose(){scrollBefore=window.scrollY;const d=composeTarget();composing=true;capture.classList.add('lite-composing');if(date!==d)changeDate(d);else render();composeDate.textContent=fmt(d);window.scrollTo(0,0);$('qc-text').focus()}
-function finishCompose(){composing=false;capture.classList.remove('lite-composing');drawNotes();window.scrollTo(0,scrollBefore);fab.focus({preventScroll:true})}
+function openCompose(){if(composing)return;scrollBefore=window.scrollY;listScroll=scrollBefore;const d=composeTarget();composing=true;capture.classList.add('lite-composing');composeBar.hidden=false;if(date!==d)changeDate(d);else render();composeDate.textContent=fmt(d);window.scrollTo(0,0);$('qc-text').focus()}
+function finishCompose(restore=true){if(!composing)return true;if(window.konaLiteFlushCaptureDraft?.()===false){toast(tr('임시 저장에 실패했어요. 내용을 복사하거나 다시 저장해 주세요.','Draft was not saved. Copy your text or retry.'));return false}
+ const more=composer.querySelector('.kona-capture-tags button[aria-expanded="true"]');if(more)more.click();
+ composing=false;capture.classList.remove('lite-composing');composeBar.hidden=true;drawNotes();listScroll=scrollBefore;if(restore){fab.focus({preventScroll:true});restoreList(scrollBefore)}return true}
+function openListDetail(r){detailReturn={y:window.scrollY,key:r.key,seen:false};r.open();}
+const detailObserver=new MutationObserver(()=>{if(!detailReturn)return;const open=konaVisibleSheets().some(x=>x.getClientRects().length)||!!document.querySelector('dialog[open]');if(open){detailReturn.seen=true;return}if(detailReturn.seen){const {y,key}=detailReturn;detailReturn=null;restoreList(y,key)}});
+detailObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open']});
 $('qc-submit').addEventListener('click',()=>{if(!composing)return;const q=db.days[date]?.qcDraft;const saved=(!q?.text?.trim()&&!q?.title?.trim()&&!q?.tags?.length)&&!$('qc-text').value.trim()&&!$('qc-note-title').value.trim();if(saved){finishCompose()}});
 function drawNotes(){
  showPeriod();results.replaceChildren();
  const all=[],[lo,hi]=bounds();
  for(const [d,v] of Object.entries(db.days||{})){
   if(d<lo||d>hi)continue;
-  for(const q of v.quickCaptureEntries||[])all.push({date:d,time:q.time||'',title:q.title||'',body:q.text||'',type:'note',tags:q.tags||[],open:()=>window.konaOpenArchiveRecord?.(d,q.id,true)});
-  for(const s of v.sessions||[])if(s.kind==='prayer')all.push({date:d,time:s.start||s.at||'',title:s.task||tr('개인 기도','Personal prayer'),body:s.note||'',type:'prayer',tags:[],open:()=>openSessionNote(d,s)});
+  for(const q of v.quickCaptureEntries||[])all.push({date:d,time:q.time||'',title:q.title||'',body:q.text||'',type:'note',key:'note:'+d+':'+q.id,tags:q.tags||[],open:()=>konaOpenReviewEditor(d,'q-'+q.id)});
+  for(const s of v.sessions||[])if(s.kind==='prayer')all.push({date:d,time:s.start||s.at||'',title:s.task||tr('개인 기도','Personal prayer'),body:s.note||'',type:'prayer',key:'prayer:'+d+':'+(s.id||s.start),tags:[],open:()=>openSessionNote(d,s)});
  }
- for(const p of db.prayers||[])for(const r of p.responseLogs||[]){const d=r.date||p.since||'';if(d>=lo&&d<=hi)all.push({date:d,time:'',title:p.title,body:r.text||'',type:'response',tags:[],open:()=>window.konaOpenPrayerRequest?.(p.id)})}
+ for(const p of db.prayers||[])for(const r of p.responseLogs||[]){const d=r.date||p.since||'';if(d>=lo&&d<=hi)all.push({date:d,time:'',title:p.title,body:r.text||'',type:'response',key:'response:'+d+':'+p.id+':'+(r.id||r.text||''),tags:[],open:()=>window.konaOpenPrayerRequest?.(p.id)})}
  const q=query.trim().toLocaleLowerCase();
  const rows=all.filter(x=>!q||(x.title+' '+x.body).toLocaleLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date)||b.time.localeCompare(a.time));
  const target=composeTarget(),draft=db.days[target]?.qcDraft;const pending=Boolean(draft&&(draft.text?.trim()||draft.title?.trim()||draft.tags?.length));fab.classList.toggle('has-draft',pending);fab.setAttribute('aria-label',pending?tr('작성 중인 메모 이어 쓰기','Continue draft'):tr('새 메모','New note'));
@@ -86,7 +101,7 @@ function drawNotes(){
  let last='';
  for(const r of rows.slice(0,limit)){
   if(last!==r.date){last=r.date;if(mode!=='day'){const label=r.date===nowLocal()?tr('오늘','Today'):r.date===dayAdd(nowLocal(),-1)?tr('어제','Yesterday'):r.date;results.append(node('h3','lite-date',label))}}
-  const b=button('',r.open,'lite-note-row'),copy=node('span','lite-note-copy'),first=r.title||r.body.trim().split('\n')[0]||tr('기도 기록','Prayer record');
+  const b=button('',()=>openListDetail(r),'lite-note-row'),copy=node('span','lite-note-copy'),first=r.title||r.body.trim().split('\n')[0]||tr('기도 기록','Prayer record');b.dataset.liteRecordKey=r.key;
   copy.append(node('strong','lite-note-title',first));
   if(r.title&&r.body)copy.append(node('span','lite-note-body',r.body));
   const type=r.type==='prayer'?tr('기도','Prayer'):r.type==='response'?tr('응답·감사','Response / gratitude'):'';
@@ -133,7 +148,7 @@ const oldRender=render;
 render=function(){
  const result=oldRender.apply(this,arguments);
  document.body.classList.toggle('lite-record-page',page==='capture');
- if(page==='capture')drawNotes();else if(composing){composing=false;capture.classList.remove('lite-composing')}
+ if(page==='capture')drawNotes();else if(composing){composing=false;capture.classList.remove('lite-composing');composeBar.hidden=true}
  if(page==='focus'){
   if(!sess.started&&sessKind!=='prayer'){sessKind='prayer';sessDurMin=db.settings.timerPresets?.prayer??10;renderFocus()}
   drawRoutine();refreshUndo();
@@ -147,6 +162,9 @@ render=function(){
  return result;
 };
 // Route from prayer requests to the original weekly recurrence editor without exposing Plan.
+// Session details can jump to the record day without reviving the hidden Plan route.
+const oldSessionActions=renderSessionActions;
+renderSessionActions=function(){const out=oldSessionActions.apply(this,arguments);const root=$('sessionActions');if(root&&activeSessionNote){for(const b of root.querySelectorAll('button')){if(b.getAttribute('aria-label')===KonaI18n.t('Go to record date')){const d=activeSessionNote.d;b.onclick=()=>{closeSheet('sessionNoteModal');detailReturn=null;selected=d;mode='day';try{localStorage.setItem(pref,mode)}catch{}limit=40;nav('capture');drawNotes();restoreList(0)}}else if(b.getAttribute('aria-label')===KonaI18n.t('Focus on linked task'))b.hidden=true}}return out};
 const oldOpen=window.konaOpenPrayerRequest;
 if(typeof oldOpen==='function')window.konaOpenPrayerRequest=id=>{if(!sess.started){sessKind='prayer';sessDurMin=db.settings.timerPresets?.prayer??10}return oldOpen(id)};
 const library=$('focusLibraryOpen');library.addEventListener('click',()=>{if(!sess.started)sessKind='prayer'},true);
