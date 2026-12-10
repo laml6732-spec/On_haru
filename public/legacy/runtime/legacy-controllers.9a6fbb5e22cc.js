@@ -2938,23 +2938,21 @@ function paintCaptureLink(){
   paintActivity();
 }
 const captureActivity=document.createElement('section');captureActivity.id='captureActivity';
-const activityClock=document.createElement('div');activityClock.className='capture-clock';
 const activityButton=document.createElement('button');activityButton.type='button';activityButton.className='capture-activity-button';
-captureActivity.append(activityClock,activityButton);c.prepend(captureActivity);
+captureActivity.append(activityButton);c.prepend(captureActivity);
 function alignCaptureMarker(){const box=c.getBoundingClientRect(),field=captureTitle.getBoundingClientRect();if(box.height&&field.height)c.style.setProperty('--capture-marker-top',Math.max(0,field.top-box.top+(field.height-captureMarker.getBoundingClientRect().height)/2)+'px')}
 if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(alignCaptureMarker);observer.observe(captureActivity);observer.observe(captureTitle);observer.observe(c)}
 window.addEventListener('resize',alignCaptureMarker);
 const actTr=(ko,en)=>KonaI18n.language==='ko'?ko:en;
 function paintActivity(){
- const today=date===nowLocal(),event=events(date).find(e=>e.id===current()),now=timeLocal();
- const h=Number(now.split(':')[0]),m=now.split(':')[1];
- activityClock.textContent=today?(KonaI18n.language==='ko'?'지금은 '+(h<12?'오전 ':'오후 ')+(h%12||12)+':'+m:'Now · '+displayTime(mins(now))):fmt(date);
+ const today=date===nowLocal(),event=events(date).find(e=>e.id===current());
  const copy=document.createElement('span');copy.className='capture-activity-copy';
  const title=document.createElement('strong'),detail=document.createElement('small'),symbol=document.createElement('span'),arrow=document.createElement('span');
  symbol.className='capture-activity-symbol';arrow.className='capture-activity-arrow';arrow.textContent=event?'⌄':'+';
  symbol.textContent=event?scheduleCategories.eventMeta(event).emoji||'◷':'';
  title.textContent=event?KonaI18n.eventLabel(event):actTr(today?'지금 하는 일 추가':'일정 선택',''+(today?'Add current activity':'Choose event'));
- detail.textContent=event?event.start+' – '+event.end:'';detail.hidden=!event;
+ const now=timeLocal(),h=Number(now.split(':')[0]),m=now.split(':')[1];
+ detail.textContent=event?event.start+' – '+event.end:today?actTr((h<12?'오전 ':'오후 ')+(h%12||12)+':'+m,displayTime(mins(now))):'';detail.hidden=!event&&!today;
  copy.append(title,detail);activityButton.replaceChildren(symbol,copy,arrow);activityButton.setAttribute('aria-label',title.textContent+' · '+detail.textContent);
 }
 const activityModal=document.createElement('div');activityModal.id='captureActivityModal';activityModal.className='modal-under';activityModal.hidden=true;
