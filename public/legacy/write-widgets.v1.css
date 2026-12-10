@@ -87,8 +87,10 @@ body .app :is(#page-capture,#page-today) .routine-day-cell.is-inactive .routine-
 #taskForm[data-task-type="routine"] .task-repeat-line {display:none!important}
 #taskForm #routineWeekdayLabel:not([hidden]) {display:flex;align-items:center;justify-content:space-between;margin:6px 0}
 #taskForm[data-task-type="routine"] #taskWeekdays {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-#taskForm[data-task-type="routine"] #taskWeekdays label {min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 2px;min-height:44px;border:1px solid var(--line,#cbd3c8);border-radius:8px}
-#taskForm[data-task-type="routine"] #taskWeekdays label:has(input:checked) {background:color-mix(in srgb,var(--surface,#fff) 78%,var(--ink,#385a43) 22%)}
+#taskForm[data-task-type="routine"] #taskWeekdays label {box-sizing:border-box;min-width:0;width:100%!important;display:flex;align-items:center;justify-content:center;padding:4px 0!important;min-height:44px;border:1px solid var(--skin-line,var(--line,#cbd3c8))!important;border-radius:8px!important;background:var(--skin-card,var(--surface,#fff))!important;color:var(--sub,#657668)!important;font-weight:600}
+#taskForm[data-task-type="routine"] #taskWeekdays label:has(input:checked) {background:#386651!important;border-color:#386651!important;color:#fff!important;font-weight:700}
+html[data-appearance="dark"] #taskForm[data-task-type="routine"] #taskWeekdays label:has(input:checked) {background:#91b69a!important;border-color:#91b69a!important;color:#182e21!important}
+#taskForm[data-task-type="routine"] #taskWeekdays label:has(input:focus-visible) {outline:2px solid var(--skin-accent,#386651);outline-offset:2px}
 #routinePeriod {border-top:1px solid var(--line,#d4ddd0)}
 #routinePeriod[hidden],#routineWeekdayLabel[hidden] {display:none!important}
 @media(max-width:360px){#writeWidgetModal .widget-option-row{gap:4px}#writeWidgetModal .widget-option-row button{min-width:28px;padding:0 3px!important}#captureActivityModal .activity-field-row,#captureActivityModal #captureActivityTime summary{grid-template-columns:66px minmax(0,1fr)}}
