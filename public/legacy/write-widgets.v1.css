@@ -6,8 +6,8 @@ body .app #page-focus #sm-focus-entry,
 body .app #page-today:not([data-widget-view="routine"]) .plan-routines,
 body .app #page-today[data-widget-view="schedule"] :is(#pageheadExtra,#todayTaskCard),
 body .app #page-today[data-widget-view="tasks"] :is(.tl-card,#weekLecture,#hero),
-body .app #page-today[data-widget-view="routine"] > :not(.widget-tabs,.plan-routines,.plan-import-entry),
-body .app #page-today[data-widget-view="practice"] .widget-tabs,
+body .app #page-today[data-widget-view="routine"] > :not(.widget-tabs,.plan-toolbar,.plan-routines),
+body .app #page-today[data-widget-view="practice"] :is(.widget-tabs,.plan-toolbar),
 body.focus-immersive #page-focus .widget-tabs {display:none!important}
 .widget-tabs {display:flex;gap:4px;margin:4px 0 10px}
 .widget-tabs button {flex:1}
@@ -205,8 +205,15 @@ html body .app #page-capture:not(.widget-practice) #konaCarryToday[data-tone="de
 .widget-style-chips button[data-tone="cream"]{background:#f8eed6;color:#604b2e}
 .widget-style-chips button[data-tone="plain"]{background:var(--skin-card,var(--surface));color:var(--ink)}
 
-.plan-import-entry{display:flex;justify-content:flex-end;margin:-5px 0 5px}
-.plan-import-entry button{min-height:44px;color:var(--sub);font-size:12px;padding:0 8px}
+/* Plan navigation and the shared import action occupy a single compact row. */
+#page-today .plan-toolbar{display:flex;align-items:center;gap:6px;margin:4px 0 10px;min-width:0}
+#page-today .plan-toolbar .widget-tabs{flex:1 1 0;min-width:0;margin:0;gap:2px}
+#page-today .plan-toolbar .widget-tabs button{flex:1 1 0;min-width:0;min-height:44px;padding-inline:4px!important;white-space:nowrap}
+#page-today .plan-import-entry{display:flex;flex:0 0 auto;align-items:center;padding-inline-start:5px;border-inline-start:1px solid var(--skin-line,var(--line))}
+#page-today .plan-import-entry button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:44px;color:var(--skin-accent,var(--ink));font-size:12px;padding:0 5px!important;white-space:nowrap;background:transparent!important;border:0!important;box-shadow:none!important}
+.plan-import-icon{display:inline-flex;flex:none}
+.plan-import-icon svg{width:16px;height:16px}
+@media(max-width:340px){#page-today .plan-toolbar{gap:3px}#page-today .plan-import-entry{padding-inline-start:2px}#page-today .plan-toolbar .widget-tabs button{padding-inline:2px!important;font-size:12px!important}#page-today .plan-import-entry button{font-size:11px;padding-inline:3px!important;gap:3px}}
 body .app #page-today[data-widget-view="practice"] .plan-import-entry{display:none!important}
 #planImportModal .sheet{padding:12px 15px calc(16px + env(safe-area-inset-bottom));max-height:85dvh;overflow:auto;background:var(--skin-card,var(--p3-surface))}
 #planImportModal .sheet .top{margin:0 0 8px;border-bottom:1px solid var(--line)}
