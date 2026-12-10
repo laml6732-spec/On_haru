@@ -223,3 +223,8 @@ body .app #page-today[data-widget-view="practice"] .plan-import-entry{display:no
 .plan-import-copy{min-width:0;flex:1;display:grid;gap:3px;overflow-wrap:anywhere}
 .plan-import-copy strong{font-size:13px;font-weight:600}
 .plan-import-copy small{font-size:11px;color:var(--sub)}
+
+/* Keep neighboring widgets visibly separate even when Capture precedes a routine. */
+body .app #page-capture:not(.widget-practice) #qc-v2.write-widget-block {margin-bottom:10px!important}
+body .app #page-capture:not(.widget-practice) #writeBibleWidget.write-widget-block {display:flex;align-items:center;justify-content:space-between}
+body .app #page-capture:not(.widget-practice) #writeBibleWidget.widget-off {display:none!important}
