@@ -20,7 +20,13 @@
     }
     masks.capture = 7;
     const excluded = Array.isArray(saved?.excluded) ? saved.excluded.filter(id=>typeof id==='string') : [];
-    return {order, masks, excluded};
+    const style=saved?.anchorStyle;
+    const anchorStyle={
+      tone:['soft','deep','cream','plain'].includes(style?.tone)?style.tone:'soft',
+      weight:['regular','medium','bold'].includes(style?.weight)?style.weight:'medium',
+      size:['small','normal','large'].includes(style?.size)?style.size:'normal'
+    };
+    return {order, masks, excluded, anchorStyle};
   }
   function node(tag, label, cls) {
     const n = document.createElement(tag);
@@ -53,7 +59,7 @@
     const icon=node('span','','widget-entry-icon');icon.setAttribute('aria-hidden','true');icon.innerHTML=onlyCapture?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--bg)"/><circle cx="15" cy="12" r="2" fill="var(--bg)"/><circle cx="9" cy="17" r="2" fill="var(--bg)"/></svg>';edit.replaceChildren(icon,node('span',onlyCapture?tr('위젯 추가','Add widget'):tr('위젯 편집','Edit widgets')));
   }
   function drawOptions(){
-    const {order,masks,excluded}=preferences(),active=order.filter(id=>masks[id]),available=order.filter(id=>!masks[id]);
+    const {order,masks,excluded,anchorStyle}=preferences(),active=order.filter(id=>masks[id]),available=order.filter(id=>!masks[id]);
     updateEntry(masks);
     options.replaceChildren(node('h3',tr('내 화면','My screen')));
     const list=node('div','','widget-active-list');options.append(list);
@@ -75,6 +81,28 @@
         const detail=node('div','','widget-option-detail');detail.append(node('small',tr('표시할 시간','Show at')));
         const chips=node('div','','widget-slot-chips');
         for(const [n,label] of slots.entries()){const b=button(label,()=>change(p=>{const next=p.masks[id]^(1<<n);if(next)p.masks[id]=next;else toast(tr('하나 이상의 시간을 선택해 주세요.','Choose at least one time.'))},id+'slot'+n));b.dataset.control=id+'slot'+n;b.setAttribute('aria-pressed',String(!!(masks[id]&(1<<n))));chips.append(b)}detail.append(chips);
+        if(id==='anchor'){
+          const stylePanel=node('div','','widget-anchor-style');
+          const preview=node('div','','widget-anchor-preview');
+          Object.assign(preview.dataset,{tone:anchorStyle.tone,weight:anchorStyle.weight,size:anchorStyle.size});
+          preview.append(node('small',titles.anchor),node('div',normalizeDailyHeadline(db.days[date]?.headline)||tr('오늘도 사랑 안에서','Today, in love'),'widget-anchor-preview-text'));
+          stylePanel.append(preview);
+          const group=(key,label,choices)=>{
+            const field=node('div','','widget-style-group'),head=node('small',label),controls=node('div','','widget-style-chips');
+            for(const [value,caption] of choices){
+              const b=button(caption,()=>change(p=>{p.anchorStyle[key]=value},'anchor-style-'+key+'-'+value));
+              b.dataset.control='anchor-style-'+key+'-'+value;
+              b.setAttribute('aria-pressed',String(anchorStyle[key]===value));b.setAttribute('aria-label',label+' · '+caption);
+              if(key==='tone')b.dataset.tone=value;
+              controls.append(b);
+            }
+            field.append(head,controls);stylePanel.append(field);
+          };
+          group('tone',tr('색상','Color'),[['soft',tr('연녹색','Sage')],['deep',tr('진녹색','Forest')],['cream',tr('크림','Cream')],['plain',tr('기본','Plain')]]);
+          group('weight',tr('굵기','Weight'),[['regular',tr('보통','Regular')],['medium',tr('중간','Medium')],['bold',tr('굵게','Bold')]]);
+          group('size',tr('크기','Size'),[['small',tr('작게','Small')],['normal',tr('기본','Normal')],['large',tr('크게','Large')]]);
+          detail.append(stylePanel);
+        }
         if(id==='routine'){detail.append(node('small',tr('표시할 루틴','Show routines')));for(const task of db.tasks.filter(isDailyRoutine)){const label=node('label','','widget-routine-option'),cb=node('input');cb.type='checkbox';cb.checked=!excluded.includes(task.id);cb.onchange=()=>change(p=>{p.excluded=cb.checked?p.excluded.filter(x=>x!==task.id):[...p.excluded,task.id]});label.append(cb,node('span',routineName(task)));detail.append(label)}}
         wrap.append(detail)
       }
@@ -82,7 +110,7 @@
     }
     if(available.length)options.append(node('h3',tr('위젯 추가','Add widgets')));const availableList=node('div','','widget-available-list');options.append(availableList);
     for(const id of available){
-      const row=node('div','','widget-option-row'),icon=widgetIcon(id),copy=node('div','','widget-option-copy');copy.append(node('strong',titles[id]));const add=button('+',()=>change(p=>{p.masks[id]=7}));add.setAttribute('aria-label',titles[id]+' '+tr('추가','Add'));add.dataset.widgetAdd=id;row.append(icon,copy,add);availableList.append(row);
+      const row=node('div','','widget-option-row'),icon=widgetIcon(id),copy=node('div','','widget-option-copy');copy.append(node('strong',titles[id]));const add=button('+',()=>{if(id==='anchor')expanded=id;change(p=>{p.masks[id]=7})});add.setAttribute('aria-label',titles[id]+' '+tr('추가','Add'));add.dataset.widgetAdd=id;row.append(icon,copy,add);availableList.append(row);
     }
   }
   drawOptions();
@@ -111,16 +139,18 @@
   function layout() {
     const practice = !!tutorialPractice;
     if (page === 'capture') {
-      const {order,masks,excluded} = preferences(), time = mins(timeLocal());
+      const {order,masks,excluded,anchorStyle} = preferences(), time = mins(timeLocal());
       updateEntry(masks);
       const bit = 1 << (time<720?0:time<1020?1:2);
       const ids = {capture:'qc-v2',anchor:'konaCarryToday',routine:'konaPriorityTask',bible:'writeBibleWidget'};
       for (const [i,id] of order.entries()) {
         const block = $(ids[id]);
+        block.classList.add('write-widget-block');block.dataset.widgetId=id;
         block.style.setProperty('order',String(i*2),'important');
         const required = id==='anchor' && morningPrayerAnchorDate===date;
         block.classList.toggle('widget-off',!(masks[id]&bit) && !practice && !required && !block.contains(document.activeElement));
       }
+      Object.assign($('konaCarryToday').dataset,{tone:anchorStyle.tone,weight:anchorStyle.weight,size:anchorStyle.size});
       for (const row of $('konaPriorityTask').querySelectorAll('[data-routine-id]')) {
         row.classList.toggle('widget-off',excluded.includes(row.dataset.routineId) && !practice);
       }
