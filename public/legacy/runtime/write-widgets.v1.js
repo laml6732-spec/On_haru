@@ -27,8 +27,8 @@
     const style=saved?.anchorStyle;
     const anchorStyle={
       title:cleanAnchorTitle(style?.title),
-      design:['card','accent','center'].includes(style?.design)?style.design:'card',
-      tone:['soft','deep','cream','plain'].includes(style?.tone)?style.tone:'soft',
+      design:['card','accent','center','hawaii'].includes(style?.design)?style.design:'card',
+      tone:['soft','deep','cream','plain','ocean'].includes(style?.tone)?style.tone:'soft',
       weight:['regular','medium','bold'].includes(style?.weight)?style.weight:'medium',
       size:['small','normal','large'].includes(style?.size)?style.size:'normal'
     };
@@ -102,7 +102,7 @@
           const group=(key,label,choices)=>{
             const field=node('div','','widget-style-group'),head=node('small',label),controls=node('div','','widget-style-chips');
             for(const [value,caption] of choices){
-              const b=button(caption,()=>change(p=>{p.anchorStyle[key]=value},'anchor-style-'+key+'-'+value));
+              const b=button(caption,()=>change(p=>{p.anchorStyle[key]=value;if(key==='design'&&value==='hawaii')p.anchorStyle.tone='ocean'},'anchor-style-'+key+'-'+value));
               b.dataset.control='anchor-style-'+key+'-'+value;
               b.setAttribute('aria-pressed',String(anchorStyle[key]===value));b.setAttribute('aria-label',label+' · '+caption);
               if(key==='tone')b.dataset.tone=value;
@@ -110,8 +110,8 @@
             }
             field.append(head,controls);stylePanel.append(field);
           };
-          group('design',tr('디자인','Design'),[['card',tr('기본','Card')],['accent',tr('왼쪽 강조선','Accent')],['center',tr('가운데 정렬','Centered')]]);
-          group('tone',tr('색상','Color'),[['soft',tr('연녹색','Sage')],['deep',tr('진녹색','Forest')],['cream',tr('크림','Cream')],['plain',tr('기본','Plain')]]);
+          group('design',tr('디자인','Design'),[['card',tr('기본','Card')],['accent',tr('제목 강조','Accent')],['center',tr('가운데 정렬','Centered')],['hawaii',tr('하와이','Hawaii')]]);
+          group('tone',tr('색상','Color'),[['soft',tr('연녹색','Sage')],['deep',tr('진녹색','Forest')],['cream',tr('크림','Cream')],['plain',tr('기본','Plain')],['ocean',tr('바다색','Ocean')]]);
           group('weight',tr('굵기','Weight'),[['regular',tr('보통','Regular')],['medium',tr('중간','Medium')],['bold',tr('굵게','Bold')]]);
           group('size',tr('크기','Size'),[['small',tr('작게','Small')],['normal',tr('기본','Normal')],['large',tr('크게','Large')]]);
           detail.append(stylePanel);
