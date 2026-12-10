@@ -10,6 +10,8 @@ if(!capture||!focus)return;
 const titleFor={capture:tr('기록','Notes'),focus:tr('기도','Prayer'),records:tr('기록','Notes')};
 Object.assign(PAGE_TITLE,titleFor);
 const bar=document.querySelector('.tabs');
+function sizeTabs(){bar.style.setProperty('grid-template-columns','repeat(2,minmax(0,1fr))','important')}
+sizeTabs();
 const allowed=new Set(['capture','focus']);
 const icons={capture:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg>',focus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0-12c-1-1-2.5 0-3 1.5L6 12l-2 3 5 5 3-3 3 3 5-5-2-3-3-7.5c-.5-1.5-2-2.5-3-1.5ZM3 16l5 5m13-5-5 5"/></svg>'};
 for(const b of bar.querySelectorAll('button[data-page]')){
@@ -89,6 +91,7 @@ render=function(){
   drawRoutine();
   const total=$('focusTotal');if(total){const secs=(db.days[date]?.sessions||[]).filter(s=>s.kind==='prayer').reduce((a,s)=>a+Number(s.seconds||0),0);total.textContent=tr('기도 ','Prayer ')+formatSessionDuration(secs);total.hidden=!secs}
  }
+ sizeTabs();
  for(const b of bar.querySelectorAll('button[data-page]')){
   const on=b.dataset.page===(page==='records'?'capture':page);
   b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
