@@ -391,46 +391,15 @@
     const ltasks=linkedTasks(p);
     if(ltasks.length){
       // Prayer and task generally share a title. Show navigation, not a duplicate list.
-      const goToTask=task=>{
-        const today=nowLocal(),completed=db.checks[task.id+'|single']?.date;
-        let target=completed||(
-          task.since>today?task.since:
-          task.until&&task.until<today?task.until:today
-        );
-        if(!completed){
-          const backwards=Boolean(task.until&&task.until<today);
-          for(let i=0;i<8;i++){
-            const candidate=dayAdd(target,backwards?-i:i);
-            if(itemsDue(candidate).some(item=>item.id===task.id)){
-              target=candidate;break;
-            }
-          }
-        }
-        closeSheet('focusLibraryModal');
-        taskExpanded=true;
-        changeDate(target);
-        nav('today');
-        if(isDailyRoutine(task)){
-          document.querySelector('#page-today .widget-tabs [data-view="routine"]')?.click();
-          requestAnimationFrame(()=>{
-            const row=[...document.querySelectorAll('#page-today .plan-routines [data-routine-id]')].find(el=>el.dataset.routineId===task.id);
-            row?.scrollIntoView({block:'center',behavior:'smooth'});
-          });
-          return;
-        }
-        document.querySelector('#page-today .widget-tabs [data-view="tasks"]')?.click();
-        requestAnimationFrame(()=>{
-          const row=[...document.querySelectorAll('#todayTaskList [data-task-id]')]
-            .find(el=>el.dataset.taskId===task.id);
-          row?.scrollIntoView({block:'center',behavior:'smooth'});
-          if(!row)nav('schedule',{sub:'tasks'});
-        });
-      };
-      ltasks.forEach((task,index)=>{
-        const label=ltasks.length===1?local('할 일로 이동 →','Go to task →'):
-          local('할 일 '+(index+1)+'로 이동 →','Go to task '+(index+1)+' →');
-        root.append(action(label,'prayer-go-task',()=>goToTask(task)));
+      ltasks.filter(isDailyRoutine).forEach(task=>{
+        root.append(action(local('기도 루틴 수정','Edit prayer routine'),'prayer-go-task',()=>{closeSheet('focusLibraryModal');beginEditTask(task)}));
       });
+    }else if(!p.answered){
+      root.append(action(local('＋ 기도 루틴으로 추가','＋ Add prayer routine'),'prayer-go-task',()=>{
+        closeSheet('focusLibraryModal');openRoutineForm();
+        $('taskLinkedPrayerTarget').value=p.id;
+        $('taskLinkedPrayerTarget').dispatchEvent(new Event('change',{bubbles:true}));
+      }));
     }
     const history=Object.entries(db.days).flatMap(([d,v])=>
       (v.sessions||[]).filter(s=>s.kind==='prayer'&&s.prayerId===p.id).map(s=>({
