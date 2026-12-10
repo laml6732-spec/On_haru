@@ -27,8 +27,8 @@ nav=function(p,opt={}){
  if(['today','schedule','checkin'].includes(p))p='capture';
  if(page==='capture'&&p==='capture'&&!opt.skipHistory)return;
  if(page==='capture'&&p!=='capture'){
-  if(composing&&!finishCompose(false))return;
-  listScroll=window.scrollY;detailReturn=null;
+  if(composing){if(!finishCompose(false))return;}else listScroll=window.scrollY;
+  detailReturn=null;
  }
  if(page==='focus'&&p!=='focus')prayerDate=date;
  if(p==='focus'){
