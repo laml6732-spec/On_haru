@@ -43,3 +43,36 @@ html[data-lite] #litePrayerRoutines .routine-add{min-height:44px}
 html[data-lite] .page-title{letter-spacing:-.5px}
 html[data-lite] #page-capture #qc-v2 .qc-title{display:none!important}
 @media(max-width:350px){html[data-lite] #litePrayerRoutines{padding-inline:8px!important}html[data-lite] #litePrayerRoutines :is(.routine-week-header,.routine-week-row){gap:3px;grid-template-columns:minmax(0,1fr) repeat(7,21px)}}
+
+/* Date-scoped record list and existing draft-safe capture editor. */
+html[data-lite] body.lite-record-page :is(#pageTitle,.pagehead .datecontrol){display:none!important}
+html[data-lite] body #page-capture:not(.lite-composing) #qc-v2,
+html[data-lite] body #page-capture:not(.lite-composing) .lite-compose-bar,
+html[data-lite] body #page-capture.lite-composing :is(.lite-note-list,.lite-compose-fab){display:none!important}
+html[data-lite] .lite-note-list{padding-bottom:84px!important}
+html[data-lite] .lite-list-head{margin:4px 0 10px!important}
+html[data-lite] .lite-list-head h2{font-size:calc(22px * var(--kona-ui-scale,1))!important;letter-spacing:-.5px}
+html[data-lite] .lite-period-modes{display:flex;align-items:center;border-radius:9px;background:color-mix(in srgb,var(--surface) 88%,var(--ink) 12%);padding:3px;gap:1px}
+html[data-lite] .lite-mode{display:grid;place-items:center;background:transparent!important;color:var(--sub)!important;border:0!important;box-shadow:none!important;border-radius:7px!important;padding:0 8px!important;min-width:36px;min-height:44px!important;font:550 calc(13px * var(--kona-ui-scale,1))/1.2 var(--font-ui)!important}
+html[data-lite] .lite-mode[aria-pressed=true]{background:var(--surface)!important;color:var(--skin-accent,var(--ink))!important;font-weight:700!important}
+html[data-lite] .lite-period{display:flex;align-items:center;gap:0;margin:0 0 8px;min-width:0}
+html[data-lite] .lite-period[hidden]{display:none!important}
+html[data-lite] .lite-date-pick{position:relative;display:flex;align-items:center;gap:5px;flex:1;min-width:0;min-height:44px;margin:0!important;color:var(--ink);font:600 calc(14px * var(--kona-ui-scale,1))/1.4 var(--font-ui)}
+html[data-lite] .lite-range{overflow-wrap:anywhere}
+html[data-lite] .lite-date-chevron{color:var(--sub);flex:none}
+html[data-lite] .lite-native-date{position:absolute!important;inset:0!important;opacity:0!important;width:100%!important;height:100%!important;min-width:0!important;cursor:pointer!important}
+html[data-lite] .lite-native-date::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+html[data-lite] .lite-date-pick:focus-within{outline:2px solid var(--skin-accent,var(--ink));outline-offset:2px;border-radius:6px}
+html[data-lite] :is(.lite-period-arrow,.lite-period-now){border:0!important;box-shadow:none!important;background:transparent!important;color:var(--skin-accent,var(--ink))!important;min-height:44px!important;padding:0!important;flex:none}
+html[data-lite] .lite-period-arrow{width:44px;font-size:25px!important}
+html[data-lite] .lite-period-now{width:64px;font:650 calc(13px * var(--kona-ui-scale,1))/1.3 var(--font-ui)!important}
+html[data-lite] .lite-now-ink{display:inline-block;padding:0 2px}
+html[data-lite] .lite-period-now.is-current .lite-now-ink{background:linear-gradient(transparent 48%,#f0dfa0 48%,#f0dfa0 94%,transparent 94%);color:#344e3c!important}
+html[data-lite] .lite-compose-fab{position:fixed!important;z-index:55;bottom:calc(var(--dock-h,76px) + 16px);right:max(16px,calc((100vw - 480px)/2 + 16px));display:grid!important;place-items:center;width:54px!important;height:54px!important;min-height:54px!important;padding:0!important;border:0!important;border-radius:16px!important;background:#386651!important;color:white!important;box-shadow:0 3px 12px #233d2930!important}
+html[data-lite] .lite-compose-fab svg{width:24px;height:24px}
+html[data-lite] .lite-compose-fab.has-draft::after{content:'';position:absolute;right:8px;top:8px;width:8px;height:8px;border-radius:50%;background:#f0dfa0}
+html[data-lite] .lite-compose-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;order:-10!important;margin:0 0 8px}
+html[data-lite] .lite-compose-back{min-height:44px;color:var(--skin-accent,var(--ink))!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0 6px!important;font-weight:650}
+html[data-lite] .lite-compose-date{font-size:12px;color:var(--sub)}
+html[data-lite] body .app #page-capture.lite-composing #qc-v2 #qc-text{min-height:180px!important}
+@media(max-width:350px){html[data-lite] .lite-period-arrow{width:40px}html[data-lite] .lite-period-now{width:56px}html[data-lite] .lite-mode{min-width:32px;padding:0 6px!important}}
