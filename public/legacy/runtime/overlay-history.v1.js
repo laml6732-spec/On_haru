@@ -12,6 +12,8 @@
     const add = (element, close) => { if (visible(element)) result.push(() => close(element)); };
     const find = selector => document.querySelector(selector);
 
+    add(find('#page-capture.lite-composing .lite-compose-back'), click);
+    add(find('#page-capture.lite-composing .kona-capture-tags button[aria-expanded="true"]'), click);
     add(find('.archive-detail .archive-back'), click);
     add(find('#recordPreview:not([hidden])'), closeRecordPreview);
     add(find('#rv-review-filter-panel:not([hidden])'),
@@ -27,6 +29,8 @@
         else closeSheet(element.id);
       });
       sheet.querySelectorAll(pageMenus).forEach(element => add(element, closeDetails));
+      sheet.querySelectorAll('.kona-emoji-more[aria-expanded="true"]').forEach(element => add(element, click));
+      sheet.querySelectorAll('details[open]').forEach(element=>{if(!element.matches(pageMenus)&&!element.matches('.prayer-detail-more'))add(element,closeDetails)});
       if (sheet.id !== 'focusLibraryModal') continue;
       add(sheet.querySelector('.prayer-back:not([hidden])'), click);
       sheet.querySelectorAll(prayerPanel).forEach(element => {
@@ -123,7 +127,7 @@
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: ['hidden','open','data-back-depth']
+    attributeFilter: ['hidden','open','data-back-depth','aria-expanded']
   });
   sync();
 })();
