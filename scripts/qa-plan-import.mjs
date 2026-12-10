@@ -67,6 +67,8 @@ try{
    assert.equal(await page.locator('#dayHeadline').evaluate(el=>getComputedStyle(el).fontWeight),'700');
    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('onharu.writeWidgets.v1')).anchorStyle.size),'large');
    const cards=await page.evaluate(()=>['qc-v2','konaCarryToday','konaPriorityTask','writeBibleWidget'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect(),s=getComputedStyle(e);return {visible:r.height>0,left:r.left,right:r.right,border:s.borderTopWidth}}));
+   const headingXs=await page.evaluate(()=>['#konaPriorityTask .routine-heading','#konaCarryToday .carry-label','#writeBibleWidget span'].map(sel=>document.querySelector(sel).getBoundingClientRect().left));
+   assert(headingXs.every(x=>Math.abs(x-headingXs[0])<=1));
    assert(cards.every(c=>c.visible&&parseFloat(c.border)>0));assert(cards.every(c=>Math.abs(c.left-cards[0].left)<=2&&Math.abs(c.right-cards[0].right)<=2));
    await page.screenshot({path:out+'/'+width+'-'+theme+'-widgets.png'});
    await page.locator('.tabs [data-page="today"]').click();
@@ -114,9 +116,17 @@ try{
      assert.equal(await page.locator('#taskTitle').inputValue(),'QA Prayer');
      if(view==='capture'){
        const wed=page.locator('#taskWeekdays label').filter({has:page.locator('input[value="3"]')});
+       assert.equal(await page.locator('#routineSelectAll').textContent(),'Set every day');
+       assert.equal(await page.locator('#routineWeekdaySummary').textContent(),'Mon, Fri');
+       await page.locator('#routineSelectAll').click();
+       assert.equal(await page.locator('#taskWeekdays input:checked').count(),7);
+       assert.equal(await page.locator('#routineWeekdaySummary').textContent(),'Mon, Tue, Wed, Thu, Fri, Sat, Sun');
+       for(const d of [2,3,4,6,0])await page.locator('#taskWeekdays label').filter({has:page.locator('input[value="'+d+'"]')}).click();
+       assert.equal(await page.locator('#routineWeekdaySummary').textContent(),'Mon, Fri');
        const before=await wed.evaluate(el=>getComputedStyle(el).backgroundColor);
        await wed.click();
        assert(await wed.locator('input').isChecked());
+       assert.equal(await page.locator('#routineWeekdaySummary').textContent(),'Mon, Wed, Fri');
        const after=await wed.evaluate(el=>getComputedStyle(el).backgroundColor);
        assert.notEqual(before,after);
        assert.equal(after,theme==='dark'?'rgb(145, 182, 154)':'rgb(56, 102, 81)');
