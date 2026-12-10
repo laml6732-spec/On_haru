@@ -136,8 +136,6 @@
     b.dataset.view=id; planBar.append(b);
   }
   plan.prepend(planBar); plan.append(routines);
-  const evening = node('section','','card evening-anchor');
-  evening.append(node('strong',titles.anchor),node('p')); $('checkFlowHeading').after(evening);
   function layout() {
     const practice = !!tutorialPractice;
     if (page === 'capture') {
@@ -178,11 +176,6 @@
         if (list.length) routines.append(routineWeekHeader(),...list.map(routineWeekRow));
         else routines.append(node('p',tr('반복하고 싶은 기도제목이나 습관을 추가해 보세요.','Add a prayer request or habit to repeat.')));
       }
-    }
-    if (page==='checkin') {
-      const line=normalizeDailyHeadline(db.days[date]?.headline);
-      evening.hidden=phase!=='evening'||!line;
-      evening.lastChild.textContent=line;
     }
   }
   const previousCheck=renderCheck;
