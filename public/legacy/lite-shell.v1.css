@@ -2,7 +2,7 @@
 html[data-lite] body .dock .tabs button.lite-hidden-nav{display:none!important}
 html[data-lite] body .dock .tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important;justify-content:stretch!important}
 html[data-lite] body .dock .tabs button{flex:1 1 50%!important}
-html[data-lite] body .app #page-capture :is(#konaCarryToday,#konaPriorityTask,#writeBibleWidget,#captureActivity,#qc-select,#kx-schedule,.write-review,.widget-add-entry,#morningPrayerReadAfterAnchor,#capture-home,#sm-write-cue){display:none!important}
+html[data-lite] body .app #page-capture :is(#konaCarryToday,#konaPriorityTask,#writeBibleWidget,#captureActivity,#captureScheduleLink,#qc-select,#kx-schedule,.write-review,.widget-add-entry,#morningPrayerReadAfterAnchor,#capture-home,#sm-write-cue){display:none!important}
 html[data-lite] body .app #page-capture #qc-v2 label[for="qc-select"]{display:none!important}
 html[data-lite] body .app #page-focus :is(#kindSeg,.widget-tabs,#sm-focus-entry){display:none!important}
 html[data-lite] body.focus-immersive #page-focus #litePrayerRoutines{display:none!important}
