@@ -71,7 +71,7 @@ const OnHaruPlanImport=(()=>{
  const copy=button(tr('요청문 복사','Copy prompt'),async()=>{try{await navigator.clipboard.writeText(prompt.value);toast(tr('복사했어요.','Copied.'))}catch{prompt.focus();prompt.select();toast(tr('선택한 문구를 복사해 주세요.','Copy the selected text.'))}});
  promptDetails.append(prompt,copy);sheet.append(promptDetails);
  const file=make('input');file.type='file';file.accept='.json,application/json';file.hidden=true;
- const choose=button(tr('JSON 파일 선택','Choose JSON file'),()=>file.click(),'outline wide');sheet.append(file,choose);
+ const choose=button(tr('JSON 파일 선택','Choose JSON file'),()=>{file.value='';file.click()},'outline wide');sheet.append(file,choose);
  const status=make('p','micro plan-import-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.hidden=true;sheet.append(status);
  const preview=make('div','plan-import-preview');sheet.append(preview);
  const commit=button(tr('추가하기','Add'),commitItems,'solid wide');commit.disabled=true;sheet.append(commit);modal.append(sheet);document.body.append(modal);
@@ -87,7 +87,7 @@ const OnHaruPlanImport=(()=>{
   prompt.value=tr('내가 말하는 일정·할 일·루틴을 아래 온하루 JSON 형식으로 정리하고 다운로드 가능한 onharu-plan.json 파일로 만들어줘. 오늘은 '+today+'이야. 일정은 시간이 정해진 활동, 할 일은 해야 할 작업, 루틴은 반복하는 습관/기도로 분류해. 날짜·시간·요일이 불명확하면 질문하고 임의로 정하지 마. 매주 반복은 하나의 항목으로 만들어.','Convert my plans into a downloadable onharu-plan.json file using the schema below. Today is '+today+'. Use schedule for timed activities, task for to-dos, routine for recurring habits/prayer. Ask about ambiguous dates/times/days; do not invent. Use one item for each recurring series.')
    +'\n'+tr('필수: format=onharu-plan, version=1, items 배열(1~200개). 각 항목 type(schedule/task/routine), title(100자 이하), since(YYYY-MM-DD), repeat(none/daily/weekly), weekly이면 days(mon,tue,wed,thu,fri,sat,sun). 반복 종료일 until은 선택, 없으면 생략. 일정은 start/end(HH:MM, 같은 날), category는 선택. 할 일은 반복 없음일 때만 due 선택, important는 true/false 선택. 루틴은 daily/weekly만, shortName(12자 이하)과 important 선택. 나머지 키 생략.','Required: format=onharu-plan, version=1, items (1–200). Each item: type(schedule/task/routine), title(max 100), since(YYYY-MM-DD), repeat(none/daily/weekly); for weekly, days(mon,tue,wed,thu,fri,sat,sun). Optional recurrence end until; schedule requires start/end(HH:MM, same day), optional category. Non-recurring tasks may have due; task/routine may have important; routine requires daily/weekly and optional shortName(max 12). Omit other keys.')
    +'\n'+tr('사용 가능한 일정 분류: ','Available schedule categories: ')+catalog().map(c=>c.id+' ('+c.name+')').join(', ')
-   +'\n'+JSON.stringify({format:'onharu-plan',version:1,items:[{type:'schedule',title:tr('영어 공부','English study'),since:today,start:'09:00',end:'09:30',repeat:'weekly',days:['mon','wed','fri'],category:'learning'},{type:'routine',title:tr('가족을 위해 기도','Pray for family'),since:today,repeat:'daily'},{type:'task',title:tr('책 주문하기','Order a book'),since:today,repeat:'none'}]},null,2);
+   +'\n'+JSON.stringify({format:'onharu-plan',version:1,items:[{type:'schedule',title:tr('영어 공부','English study'),since:today,start:'09:00',end:'09:30',repeat:'weekly',days:['mon','wed','fri'],category:catalog().some(c=>c.id==='learning')?'learning':'none'},{type:'routine',title:tr('가족을 위해 기도','Pray for family'),since:today,repeat:'daily'},{type:'task',title:tr('책 주문하기','Order a book'),since:today,repeat:'none'}]},null,2);
   openSheet(modal.id);
  }
  function updateCount(){commit.textContent=tr(selected.size+'개 추가', 'Add '+selected.size);commit.disabled=busy||!selected.size}
