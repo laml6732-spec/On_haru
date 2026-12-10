@@ -26,8 +26,7 @@ body .app #page-capture .write-review {align-self:flex-end;order:-2!important;mi
 
 /* Write: current context, one composer, optional widgets. Use existing skin tokens. */
 /* Keep the established composer dimensions; only the activity strip is new. */
-#captureActivity {display:grid;gap:4px;margin:0 0 2px}
-#captureActivity .capture-clock {font:500 calc(12px * var(--kona-ui-scale,1))/1.4 var(--font-ui);color:var(--sub);font-variant-numeric:tabular-nums}
+#captureActivity {display:grid;margin:0 0 2px}
 body .app #captureActivity .capture-activity-button {box-sizing:border-box;width:100%;display:flex;align-items:center;gap:7px;min-height:44px;height:auto;text-align:start;border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:var(--skin-tint,var(--surface));color:var(--skin-accent,var(--ink));box-shadow:none}
 .capture-activity-copy {flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px}
 .capture-activity-copy strong {flex:1 1 88px;min-width:0;font:650 calc(14px * var(--kona-ui-scale,1))/1.4 var(--font-ui);overflow-wrap:anywhere}
