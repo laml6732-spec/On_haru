@@ -19,6 +19,8 @@
       masks[id] = Number.isInteger(mask) && mask >= 0 && mask <= 7 ? mask : 0;
     }
     masks.capture = 7;
+    // A daily thought is a day-long widget, not a time-slot widget.
+    if(masks.anchor) masks.anchor=7;
     const excluded = Array.isArray(saved?.excluded) ? saved.excluded.filter(id=>typeof id==='string') : [];
     const style=saved?.anchorStyle;
     const anchorStyle={
@@ -68,7 +70,7 @@
       const handle=node('span','⠿','widget-grip');handle.draggable=true;handle.setAttribute('aria-hidden','true');
       handle.ondragstart=e=>{dragged=id;e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='move'};
       row.ondragover=e=>e.preventDefault();row.ondrop=e=>{e.preventDefault();if(!active.includes(dragged)||dragged===id)return;change(p=>{p.order=p.order.filter(x=>x!==dragged);p.order.splice(p.order.indexOf(id),0,dragged)});dragged=''};
-      const copy=node('div','','widget-option-copy');copy.append(node('strong',titles[id]));if(id!=='capture'&&masks[id]!==7)copy.append(node('small',slots.filter((_,n)=>masks[id]&(1<<n)).join(' · ')));
+      const copy=node('div','','widget-option-copy');copy.append(node('strong',titles[id]));if(id!=='capture'&&id!=='anchor'&&masks[id]!==7)copy.append(node('small',slots.filter((_,n)=>masks[id]&(1<<n)).join(' · ')));
       const icon=widgetIcon(id);row.append(icon,copy);if(active.length>1){handle.title=tr('순서 변경','Reorder');row.append(handle)}
       function control(label,name,action,aria){const b=button(label,action);b.dataset.control=id+name;b.setAttribute('aria-label',aria);row.append(b);return b}
       if(active.length>1)for(const [delta,label] of [[-1,'↑'],[1,'↓']]){const b=control(label,'move'+delta,()=>change(p=>{const other=active[i+delta];if(!other)return;const a=p.order.indexOf(id),b=p.order.indexOf(other);[p.order[a],p.order[b]]=[p.order[b],p.order[a]]},id+'move'+delta),titles[id]+' '+(delta<0?tr('위로','Move up'):tr('아래로','Move down')));b.disabled=!active[i+delta]}
@@ -78,9 +80,9 @@
       }
       wrap.append(row);
       if(expanded===id&&id!=='capture'){
-        const detail=node('div','','widget-option-detail');detail.append(node('small',tr('표시할 시간','Show at')));
+        const detail=node('div','','widget-option-detail');if(id!=='anchor'){detail.append(node('small',tr('표시할 시간','Show at')));
         const chips=node('div','','widget-slot-chips');
-        for(const [n,label] of slots.entries()){const b=button(label,()=>change(p=>{const next=p.masks[id]^(1<<n);if(next)p.masks[id]=next;else toast(tr('하나 이상의 시간을 선택해 주세요.','Choose at least one time.'))},id+'slot'+n));b.dataset.control=id+'slot'+n;b.setAttribute('aria-pressed',String(!!(masks[id]&(1<<n))));chips.append(b)}detail.append(chips);
+        for(const [n,label] of slots.entries()){const b=button(label,()=>change(p=>{const next=p.masks[id]^(1<<n);if(next)p.masks[id]=next;else toast(tr('하나 이상의 시간을 선택해 주세요.','Choose at least one time.'))},id+'slot'+n));b.dataset.control=id+'slot'+n;b.setAttribute('aria-pressed',String(!!(masks[id]&(1<<n))));chips.append(b)}detail.append(chips);}
         if(id==='anchor'){
           const stylePanel=node('div','','widget-anchor-style');
           const preview=node('div','','widget-anchor-preview');
