@@ -34,7 +34,7 @@ try{
    await sheep.click();
    await reference.click();
    const selected=await appearance(sheep),expected=await appearance(reference);
-   if(await sheep.getAttribute('aria-pressed')!=='true'||JSON.stringify(selected)===JSON.stringify(resting)||JSON.stringify(selected)!==JSON.stringify(expected)||selected.borderWidth!=='2px')throw Error('Listening sheep must show the same visible selected ring and background as the other tags: '+JSON.stringify({resting,selected,expected}));
+   if(await sheep.getAttribute('aria-pressed')!=='true'||JSON.stringify(selected)===JSON.stringify(resting)||JSON.stringify(selected)!==JSON.stringify(expected)||parseFloat(selected.borderWidth)<1||selected.borderColor==='rgba(0, 0, 0, 0)')throw Error('Listening sheep must show the same visible selected ring and background as the other tags: '+JSON.stringify({resting,selected,expected}));
    await page.screenshot({path:dir+'/'+width+'-'+theme+'-sheep-selected.png',animations:'disabled'});
    await sheep.click();
    await reference.click();
