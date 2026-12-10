@@ -112,7 +112,17 @@ try{
      await row.locator('.pinned-title').click();
      assert(await page.locator('#taskFormModal').isVisible());
      assert.equal(await page.locator('#taskTitle').inputValue(),'QA Prayer');
-     await page.evaluate(()=>closeSheet('taskFormModal'));
+     if(view==='capture'){
+       const wed=page.locator('#taskWeekdays label').filter({has:page.locator('input[value="3"]')});
+       const before=await wed.evaluate(el=>getComputedStyle(el).backgroundColor);
+       await wed.click();
+       assert(await wed.locator('input').isChecked());
+       const after=await wed.evaluate(el=>getComputedStyle(el).backgroundColor);
+       assert.notEqual(before,after);
+       assert.equal(after,theme==='dark'?'rgb(145, 182, 154)':'rgb(56, 102, 81)');
+       await page.locator('#taskForm').evaluate(el=>el.requestSubmit());
+       assert(await page.evaluate(()=>db.tasks.find(t=>t.title==='QA Prayer').days.includes(3)));
+     }else await page.evaluate(()=>closeSheet('taskFormModal'));
      await row.locator('.routine-prayer-action').click();
      assert.equal(await page.evaluate(()=>page),'focus');
      assert.equal(await page.evaluate(()=>focusPrayerId),'qa-linked-prayer');
