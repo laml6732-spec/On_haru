@@ -112,8 +112,18 @@
           };
           group('design',tr('디자인','Design'),[['card',tr('기본','Card')],['accent',tr('제목 강조','Accent')],['center',tr('가운데 정렬','Centered')],['hawaii',tr('하와이','Hawaii')]]);
           group('tone',tr('색상','Color'),[['soft',tr('연녹색','Sage')],['deep',tr('진녹색','Forest')],['cream',tr('크림','Cream')],['plain',tr('기본','Plain')],['ocean',tr('바다색','Ocean')]]);
-          group('weight',tr('굵기','Weight'),[['regular',tr('보통','Regular')],['medium',tr('중간','Medium')],['bold',tr('굵게','Bold')]]);
-          group('size',tr('크기','Size'),[['small',tr('작게','Small')],['normal',tr('기본','Normal')],['large',tr('크게','Large')]]);
+          const typography=node('div','','widget-typography-row');
+          const typographySelect=(key,label,choices)=>{
+            const field=node('label','','widget-type-control'),select=node('select','','field widget-type-select');
+            select.dataset.control='anchor-style-'+key;
+            for(const [value,caption] of choices){const option=node('option',caption);option.value=value;select.append(option)}
+            select.value=anchorStyle[key];
+            select.addEventListener('change',()=>{const value=select.value;if(change(p=>{p.anchorStyle[key]=value},undefined,false))preview.dataset[key]=value;else select.value=preferences().anchorStyle[key]});
+            field.append(node('span',label),select);typography.append(field);
+          };
+          typographySelect('weight',tr('굵기','Weight'),[['regular',tr('보통','Regular')],['medium',tr('중간','Medium')],['bold',tr('굵게','Bold')]]);
+          typographySelect('size',tr('크기','Size'),[['small',tr('작게','Small')],['normal',tr('기본','Normal')],['large',tr('크게','Large')]]);
+          stylePanel.append(typography);
           detail.append(stylePanel);
         }
         if(id==='routine'){detail.append(node('small',tr('표시할 루틴','Show routines')));for(const task of db.tasks.filter(isDailyRoutine)){const label=node('label','','widget-routine-option'),cb=node('input');cb.type='checkbox';cb.checked=!excluded.includes(task.id);cb.onchange=()=>change(p=>{p.excluded=cb.checked?p.excluded.filter(x=>x!==task.id):[...p.excluded,task.id]});label.append(cb,node('span',routineName(task)));detail.append(label)}}
