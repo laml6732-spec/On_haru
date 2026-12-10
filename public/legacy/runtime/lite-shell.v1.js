@@ -20,11 +20,19 @@ for(const b of bar.querySelectorAll('button[data-page]')){
  const label=titleFor[id],ico=node('span','navico');ico.innerHTML=icons[id];b.replaceChildren(ico,document.createTextNode(label));b.setAttribute('aria-label',label);
  b.onclick=e=>{e.preventDefault();e.stopImmediatePropagation();nav(id,id==='focus'?{kind:'prayer'}:{});};
 }
+let prayerDate=sess.started&&sess.kind==='prayer'?sess.startDate:nowLocal();
 const oldNav=nav;
 nav=function(p,opt={}){
  // Keep the original record/editor route available; avoid the removed planning/check-in tabs.
  if(['today','schedule','checkin'].includes(p))p='capture';
- if(p==='focus'&&!sess.started)opt={...opt,kind:'prayer'};
+ if(page==='focus'&&p!=='focus')prayerDate=date;
+ if(p==='focus'){
+  if(!sess.started)opt={...opt,kind:'prayer'};
+  if(page!=='focus'){
+   const target=sess.started&&sess.kind==='prayer'?sess.startDate:prayerDate;
+   if(date!==target)changeDate(target);
+  }
+ }
  return oldNav.call(this,p,opt);
 };
 const backToNotes=button(tr('‹ 기록','‹ Notes'),()=>nav('capture'),'lite-record-back');
@@ -58,7 +66,7 @@ function showPeriod(){const [a,b]=bounds(),today=nowLocal(),on=today>=a&&today<=
  dateText.textContent=mode==='day'?tr(Number(selected.slice(5,7))+'월 '+Number(selected.slice(8,10))+'일 '+kday,fmt(selected)):mode==='week'?(a.slice(0,4)!==today.slice(0,4)?a.slice(0,4)+'. ':'')+md(a)+' – '+md(b):tr(selected.slice(0,4)+'년 '+Number(selected.slice(5,7))+'월',selected.slice(0,7));
  picker.value=selected;jumpInk.textContent={day:tr('오늘','Today'),week:tr('이번 주','This week'),month:tr('이번 달','This month'),all:''}[mode];jump.classList.toggle('is-current',on);jump.setAttribute('aria-label',jumpInk.textContent);
 }
-function composeTarget(){const [a,b]=bounds(),today=nowLocal();return mode==='all'||today>=a&&today<=b?today:selected}
+function composeTarget(){return mode==='all'?nowLocal():selected}
 function openCompose(){scrollBefore=window.scrollY;const d=composeTarget();composing=true;capture.classList.add('lite-composing');if(date!==d)changeDate(d);else render();composeDate.textContent=fmt(d);window.scrollTo(0,0);$('qc-text').focus()}
 function finishCompose(){composing=false;capture.classList.remove('lite-composing');drawNotes();window.scrollTo(0,scrollBefore);fab.focus({preventScroll:true})}
 $('qc-submit').addEventListener('click',()=>{if(!composing)return;const q=db.days[date]?.qcDraft;const saved=(!q?.text?.trim()&&!q?.title?.trim()&&!q?.tags?.length)&&!$('qc-text').value.trim()&&!$('qc-note-title').value.trim();if(saved){finishCompose()}});
@@ -90,7 +98,17 @@ function drawNotes(){
 }
 search.addEventListener('input',()=>{query=search.value;limit=40;drawNotes()});
 const routine=node('section','lite-routine-card card');
-routine.id='litePrayerRoutines';focus.append(routine);
+routine.id='litePrayerRoutines';
+const undoBar=node('div','lite-routine-undo'),undoText=node('span','lite-routine-undo-copy');
+undoBar.hidden=true;undoBar.setAttribute('role','status');let undoInfo=null;
+function refreshUndo(){if(!undoInfo||db.checks[undoInfo.key]?.prayerSessionId!==undoInfo.id){undoInfo=null;undoBar.hidden=true}else undoBar.hidden=false}
+const undoButton=button(tr('실행 취소','Undo'),()=>{
+ const info=undoInfo;if(!info||db.checks[info.key]?.prayerSessionId!==info.id){refreshUndo();return}
+ if(guardedMutation(()=>{if(db.checks[info.key]?.prayerSessionId===info.id)delete db.checks[info.key]},tr('완료 취소를 저장하지 못했어요.','Could not undo completion.'))){undoInfo=null;refreshUndo();render();toast(tr('루틴 완료만 취소했어요.','Routine completion undone.'))}
+},'lite-routine-undo-button');
+const dismissUndo=button('×',()=>{undoInfo=null;refreshUndo()},'lite-routine-undo-dismiss');dismissUndo.setAttribute('aria-label',tr('안내 닫기','Dismiss notice'));
+undoBar.append(undoText,undoButton,dismissUndo);focus.append(undoBar,routine);
+window.konaLiteRoutineCompleted=info=>{undoInfo=info;undoText.textContent=tr('루틴 완료: ','Routine completed: ')+info.title;refreshUndo()};
 const oldOpenRoutine=openRoutineForm;
 openRoutineForm=function(){
  oldOpenRoutine.apply(this,arguments);
@@ -118,7 +136,7 @@ render=function(){
  if(page==='capture')drawNotes();else if(composing){composing=false;capture.classList.remove('lite-composing')}
  if(page==='focus'){
   if(!sess.started&&sessKind!=='prayer'){sessKind='prayer';sessDurMin=db.settings.timerPresets?.prayer??10;renderFocus()}
-  drawRoutine();
+  drawRoutine();refreshUndo();
   const total=$('focusTotal');if(total){const secs=(db.days[date]?.sessions||[]).filter(s=>s.kind==='prayer').reduce((a,s)=>a+Number(s.seconds||0),0);total.textContent=tr('기도 ','Prayer ')+formatSessionDuration(secs);total.hidden=!secs}
  }
  sizeTabs();
