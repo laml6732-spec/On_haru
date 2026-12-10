@@ -42,8 +42,12 @@ try{
    await page.screenshot({path:out+'/'+width+'-'+theme+'-hawaii.png'});
    await page.locator('[data-control="anchor-style-design-accent"]').click();
    await page.locator('[data-control="anchor-style-tone-deep"]').click();
-   await page.locator('[data-control="anchor-style-weight-bold"]').click();
-   await page.locator('[data-control="anchor-style-size-large"]').click();
+   const weight=page.locator('[data-control="anchor-style-weight"]'),size=page.locator('[data-control="anchor-style-size"]');
+   await weight.selectOption('bold');await size.selectOption('large');
+   assert.equal(await page.locator('.widget-anchor-preview').getAttribute('data-weight'),'bold');
+   assert.equal(await page.locator('.widget-anchor-preview').getAttribute('data-size'),'large');
+   const typeRow=await page.locator('.widget-typography-row').evaluate(el=>{const [a,b]=[...el.querySelectorAll('select')].map(n=>n.getBoundingClientRect());return {aligned:Math.abs(a.top-b.top)<2&&a.right<=b.left,visible:a.height>=44&&b.height>=44,inside:b.right<=innerWidth}});
+   assert(typeRow.aligned&&typeRow.visible&&typeRow.inside);
    await page.locator('#writeWidgetModal').getByRole('button',{name:'Done',exact:true}).click();
    assert.equal(await page.locator('#konaCarryToday').getAttribute('data-tone'),'deep');
    assert.equal(await page.locator('#konaCarryToday .carry-label').textContent(),'하나님이 내게 주신 말');
