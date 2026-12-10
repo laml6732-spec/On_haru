@@ -791,7 +791,6 @@ function routineWeekRow(task){
  const prayer=task.linkedPrayerId&&db.prayers.find(p=>p.id===task.linkedPrayerId);
  if(prayer){const action=btn('routine-prayer-action','🙏',(ko?'기도 화면 열기: ':'Open prayer: ')+prayer.title,()=>nav('focus',{kind:'prayer',prayerId:prayer.id}));nameGroup.append(action)}
  const title=btn('pinned-title important-open important'+(done?' done':''),'<span class="task-name"><span class="task-highlight-ink">'+escapeHTML(name)+'</span></span>',KonaI18n.t("Edit ")+task.title,()=>beginEditTask(task));
- if(prayer&&page==='capture'){title.onclick=()=>nav('focus',{kind:'prayer',prayerId:prayer.id});title.setAttribute('aria-label',(ko?'기도하기: ':'Pray: ')+prayer.title)}
  title.title=task.title;nameGroup.append(title);item.append(nameGroup);
  for(const d of routineWeekDates(date)){
   const state=routineDayState(task,d,date);
