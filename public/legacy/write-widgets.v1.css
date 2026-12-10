@@ -98,9 +98,41 @@ body .app :is(#page-capture,#page-today) .routine-day-cell.is-inactive .routine-
 
 /* Refine the rendered composer after mobile inspection. */
 body .app #page-capture:not(.widget-practice) #qc-v2 > button#qc-important-highlighter {top:var(--capture-marker-top,92px)!important;right:var(--capture-card-inset,14px)!important}
-body .app #page-capture #captureActivity .capture-activity-button {background:var(--skin-tint,#eef3ee)!important;border-color:var(--skin-line,var(--line))!important}
-html[data-appearance="dark"] body .app #page-capture #captureActivity .capture-activity-button {background:var(--skin-tint,#304638)!important;border-color:var(--skin-line,#536956)!important}
+body .app #page-capture #captureActivity .capture-activity-button {background:var(--skin-tint,#f0f4ee)!important;border-color:transparent!important}
+html[data-appearance="dark"] body .app #page-capture #captureActivity .capture-activity-button {background:var(--skin-tint,#304638)!important;border-color:transparent!important}
 body .app #page-capture #qc-v2 #konaCaptureTagTray button.kona-tag-chip .kona-tag-symbol {border-color:transparent!important;background:transparent!important;box-shadow:none!important;border-radius:8px!important}
 body .app #page-capture #qc-v2 #konaCaptureTagTray button.kona-tag-chip[aria-pressed=true] .kona-tag-symbol {border-color:transparent!important;background:transparent!important;box-shadow:none!important}
-body .app #page-capture #qc-v2 .kona-tag-tray-toggle {background:transparent!important;box-shadow:none!important}
+body .app #page-capture #qc-v2 .kona-tag-tray-toggle {background:transparent!important;box-shadow:none!important;border:0!important;border-radius:8px!important;font:650 calc(11px * var(--kona-ui-scale,1))/1.2 var(--font-ui)!important}
 body .app #page-capture:not(.widget-practice) #qc-v2 #qc-note-title {padding-inline-end:44px!important}
+
+/* Shared Write hierarchy: one quiet surface and one activity selector. */
+body .app #page-capture:not(.widget-practice) #konaCarryToday.day-signature {
+  background:var(--skin-tint,#edf2e9)!important;border:1px solid transparent!important;
+  color:var(--skin-accent,#274e47)!important;padding:10px var(--capture-card-inset,14px)!important;
+  margin-bottom:8px!important;min-height:0!important;box-shadow:none!important;
+}
+body .app #page-capture:not(.widget-practice) #konaCarryToday .carry-label {
+  color:var(--skin-accent,#536b5c)!important;font:500 calc(11px * var(--kona-ui-scale,1))/1.35 var(--font-ui)!important;
+  margin-bottom:4px!important;
+}
+body .app #page-capture:not(.widget-practice) #konaCarryToday textarea#dayHeadline {
+  color:var(--skin-accent,#274e47)!important;caret-color:currentColor!important;
+  font:550 calc(var(--reading-size,13.5px) * var(--kona-ui-scale,1))/1.4 var(--font-ui)!important;
+  background:transparent!important;min-height:24px!important;
+}
+body .app #page-capture:not(.widget-practice) #konaCarryToday textarea#dayHeadline::placeholder {color:var(--skin-accent,#64766d)!important;font-size:inherit!important;opacity:.85!important}
+body .app #page-capture:not(.widget-practice) #konaCarryToday .carry-edit img {filter:none!important;opacity:.8!important}
+html[data-appearance=dark] body .app #page-capture:not(.widget-practice) #konaCarryToday.day-signature {background:var(--skin-tint,#304638)!important;color:var(--skin-accent,#e0e9e1)!important}
+html[data-appearance=dark] body .app #page-capture:not(.widget-practice) #konaCarryToday :is(.carry-label,textarea#dayHeadline,textarea#dayHeadline::placeholder) {color:var(--skin-accent,#e0e9e1)!important}
+body .app #page-capture:not(.widget-practice) #qc-v2 #captureScheduleLink.capture-link-redundant {display:none!important}
+body .app #page-capture:not(.widget-practice) #qc-v2 .qc-bottom:has(#captureScheduleLink.capture-link-redundant) {grid-template-columns:minmax(0,1fr) auto!important}
+body .app #page-capture:not(.widget-practice) #qc-v2 .qc-bottom #qc-submit {grid-column:2;justify-self:end}
+body .app #page-capture #qc-v2 #captureScheduleLink .capture-link-prefix {font-weight:500;color:var(--sub);font-size:calc(11px * var(--kona-ui-scale,1))}
+body .app #page-capture #qc-v2 #konaCaptureTagTray button.kona-tag-chip {outline:none!important;border:1px solid transparent!important;background:transparent!important;box-shadow:none!important}
+body .app #page-capture #qc-v2 #konaCaptureTagTray button.kona-tag-chip .kona-tag-symbol {width:28px!important;height:28px!important;min-width:28px!important;font-size:calc(20px * var(--kona-ui-scale,1))!important;border:0!important;background:transparent!important;border-radius:7px!important;box-shadow:none!important}
+body .app #page-capture #qc-v2 #konaCaptureTagTray button.kona-tag-chip .kona-sheep-icon {width:24px!important;height:24px!important;object-fit:contain;border-radius:0!important}
+body .app #page-capture #qc-v2 #konaCaptureTagTray button.kona-tag-chip[aria-pressed=true] {background:var(--skin-tint,#e5f0e9)!important;border-color:var(--skin-line,#789a83)!important}
+html[data-appearance=dark] body .app #page-capture #qc-v2 #konaCaptureTagTray button.kona-tag-chip[aria-pressed=true] {background:var(--skin-tint,#3d6150)!important;border-color:var(--skin-line,#9ac3a9)!important}
+body .app #page-capture #qc-v2 #konaCaptureTagTray button.kona-tag-chip:focus-visible,body .app #page-capture #qc-v2 .kona-tag-tray-toggle:focus-visible {outline:2px solid var(--skin-accent,#386651)!important;outline-offset:1px!important}
+body .app #page-capture .widget-add-entry {display:inline-flex!important;align-items:center;gap:5px;padding:0 8px!important}
+body .app #page-capture .widget-add-entry svg {width:14px;height:14px;flex:none}
