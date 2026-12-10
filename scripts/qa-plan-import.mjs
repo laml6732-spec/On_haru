@@ -103,6 +103,21 @@ try{
    await page.locator('.tabs [data-page="capture"]').click();
    assert.equal(await page.locator('#konaPriorityTask [data-routine-id] .routine-day-cell').count(),7);
    assert(await page.locator('#konaPriorityTask .routine-day-cell[data-date="2026-12-09"]').evaluate(el=>el.classList.contains('is-inactive')));
+   // Names edit; prayer icons open the linked prayer. Both plan and write use routineWeekRow.
+   await page.evaluate(()=>{const t=db.tasks.find(x=>x.title==='QA Prayer');db.prayers.push({id:'qa-linked-prayer',title:'QA Prayer',note:'',since:date,answered:null,lastPrayed:null,count:0});t.linkedPrayerId='qa-linked-prayer';render()});
+   for(const view of ['capture','today']){
+     await page.evaluate(view=>nav(view),view);
+     if(view==='today')await page.locator('[data-view="routine"]').click();
+     const row=page.locator('#page-'+view+' .routine-week-row').filter({has:page.locator('.routine-prayer-action')}).first();
+     await row.locator('.pinned-title').click();
+     assert(await page.locator('#taskFormModal').isVisible());
+     assert.equal(await page.locator('#taskTitle').inputValue(),'QA Prayer');
+     await page.evaluate(()=>closeSheet('taskFormModal'));
+     await row.locator('.routine-prayer-action').click();
+     assert.equal(await page.evaluate(()=>page),'focus');
+     assert.equal(await page.evaluate(()=>focusPrayerId),'qa-linked-prayer');
+   }
+   await page.evaluate(()=>nav('capture'));
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
    assert.deepEqual(runtime,[]);console.log('PLAN_IMPORT_PASS',width,theme);
   }catch(e){errors.push({width,theme,error:String(e),runtime});console.error('PLAN_IMPORT_FAIL',width,theme,e);await page.screenshot({path:out+'/'+width+'-'+theme+'-failure.png'}).catch(()=>{})}
