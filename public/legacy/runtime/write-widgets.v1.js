@@ -118,7 +118,7 @@
     if (page !== 'focus') nav('focus');
     readMorningScripture(date);
   }
-  const bible = button(titles.bible+' ›',openBible);
+  const bible = button('',openBible);bible.append(node('span',titles.bible),node('span','›'));bible.lastChild.setAttribute('aria-hidden','true');
   bible.id = 'writeBibleWidget'; $('page-capture').append(bible);
   const focusBar = node('div','','widget-tabs');
   focusBar.append(button(tr('집중','Focus'),()=>nav('focus')),button(titles.bible,openBible));
