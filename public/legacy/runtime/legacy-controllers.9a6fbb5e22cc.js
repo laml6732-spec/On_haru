@@ -468,6 +468,8 @@ function storeActiveSession(){
 let sess=restoreActiveSession();
 // Only the Morning check-in shortcut may mark the next prayer session.
 let morningCheckinPrayerLaunchDate='',morningPrayerAnchorDate='';
+// Prayer edition: explicit routine provenance, captured when the timer starts.
+let litePendingPrayerRoutine='';
 let persistState=KonaI18n.t("Checking storage…");
 
 /* ===== 데이터 접근 ===== */
@@ -613,6 +615,7 @@ function openChoices(title,items){
 }
 const PAGE_TITLE={capture:KonaI18n.t("Capture"),today:KonaI18n.t("Plan"),schedule:KonaI18n.t("Manage plan"),checkin:KonaI18n.t("Today’s check-in"),focus:KonaI18n.t("Focus"),records:KonaI18n.t("Review")};
 function nav(p,opt={}){
+  if(p==='focus'&&!sess.started&&(p!==page||opt.prayerId!==undefined||opt.routineId!==undefined))litePendingPrayerRoutine=opt.routineId||'';
   if(p!=='capture')morningPrayerAnchorDate='';
   if(p!=='focus'&&!sess.started)morningCheckinPrayerLaunchDate='';
   if(page!==p&&!opt.skipHistory&&!tutorialPractice){
@@ -789,7 +792,7 @@ function routineWeekRow(task){
  const ko=KonaI18n.language==='ko',item=el('div','pinned-item routine-week-row'),nameGroup=el('div','routine-name-group'),name=routineName(task),done=isTaskDone(task,date);
  item.dataset.routineId=task.id;
  const prayer=task.linkedPrayerId&&db.prayers.find(p=>p.id===task.linkedPrayerId);
- if(prayer){const action=btn('routine-prayer-action','🙏',(ko?'기도 화면 열기: ':'Open prayer: ')+prayer.title,()=>nav('focus',{kind:'prayer',prayerId:prayer.id}));nameGroup.append(action)}
+ if(prayer){const action=btn('routine-prayer-action','🙏',(ko?'기도 화면 열기: ':'Open prayer: ')+prayer.title,()=>nav('focus',{kind:'prayer',prayerId:prayer.id,routineId:task.id}));nameGroup.append(action)}
  const title=btn('pinned-title important-open important'+(done?' done':''),'<span class="task-name"><span class="task-highlight-ink">'+escapeHTML(name)+'</span></span>',KonaI18n.t("Edit ")+task.title,()=>beginEditTask(task));
  title.title=task.title;nameGroup.append(title);item.append(nameGroup);
  for(const d of routineWeekDates(date)){
@@ -1264,6 +1267,9 @@ function updateClock(){
  $('focusEnd').hidden=!!sess.awaitingSave;
  $('focusAlarm').hidden=!(page==='focus'&&(sess.goalReached||sess.awaitingSave)&&!sess.alarmDismissed);if(sess.goalReached)$('focusAlarmText').textContent=KonaI18n.t("Goal reached · recording continues. Finish when ready.");else if(sess.awaitingSave)$('focusAlarmText').textContent=KonaI18n.t("Time is up. Add a note, then finish to save.");
 }
+function litePrayerRoutineEligible(t,pid,d){
+ return !!(t&&pid&&t.linkedPrayerId===pid&&isDailyRoutine(t)&&d<=nowLocal()&&routineDayState(t,d,d).active&&db.prayers.some(p=>p.id===pid&&!p.answered));
+}
 function startSession(){
  if(sess.awaitingSave){finishSession();return}
  if(sess.running){sess.acc=elapsed();sess.running=false;sess.paused=true;storeActiveSession();renderFocus();return}
@@ -1272,8 +1278,13 @@ function startSession(){
  const t=db.tasks.find(t=>taskKey(t,date)===tk),p=db.prayers.find(p=>p.id===pid);
  const title=t?.title||p?.title||manual||(sessKind==='focus'?KonaI18n.t("Focus"):sessKind==='devotion'?KonaI18n.t("Devotion"):KonaI18n.t("Personal prayer"));
  const fromMorningCheckin=sessKind==='prayer'&&morningCheckinPrayerLaunchDate===date;
+ // No arbitrary choice when multiple routines share a prayer. An explicit but
+ // ineligible source never falls back to a different routine.
+ const candidates=pid?db.tasks.filter(t=>litePrayerRoutineEligible(t,pid,date)):[];
+ const routineId=litePendingPrayerRoutine?(candidates.find(t=>t.id===litePendingPrayerRoutine)?.id||''):(candidates.length===1?candidates[0].id:'');
+ litePendingPrayerRoutine='';
  morningCheckinPrayerLaunchDate='';
- sess={...idleSess(),origin:fromMorningCheckin?'morning-checkin':'',sessionId:uid(),started:true,running:true,kind:sessKind,dur:sessDurMin*60,acc:0,runStart:Date.now(),startDate:date,startHM:timeLocal(),title,taskKey:tk,prayerId:pid,personalPrayer:sessKind==='prayer'&&!pid,note:$('timerNote').value};
+ sess={...idleSess(),origin:fromMorningCheckin?'morning-checkin':'',sessionId:uid(),started:true,running:true,kind:sessKind,dur:sessDurMin*60,acc:0,runStart:Date.now(),startDate:date,startHM:timeLocal(),title,taskKey:tk,prayerId:pid,routineId,personalPrayer:sessKind==='prayer'&&!pid,note:$('timerNote').value};
  storeActiveSession();renderFocus();
 }
 function finishSession(){
@@ -1332,10 +1343,18 @@ function commitTimerSession(markDone=false){
  if(!sess.started)return;const seconds=Math.floor(elapsed()/1000);if(seconds<1){toast(KonaI18n.t("Record at least one second before saving."));return}
  if(storageRecovery.active){toast(KonaI18n.t("Saved data needs recovery. Restore a valid backup before saving a session."));return false}
  const before=JSON.stringify(db),d=sess.startDate;const id=sess.sessionId||uid();sess.sessionId=id;
+ let completedRoutine=null;
  if(!day(d).sessions.some(s=>s.id===id)){
   day(d).sessions.push({id,sessionId:id,kind:sess.kind,task:sess.title,taskKey:sess.taskKey,prayerId:sess.prayerId,personalPrayer:!!sess.personalPrayer,...(sess.origin==='morning-checkin'?{origin:'morning-checkin'}:{}),start:sess.startHM,seconds,plannedSeconds:sess.dur||null,at:timeLocal(),note:sess.note||'',taskMarkedDone:!!markDone});
   if(markDone&&sess.kind==='focus'&&sess.taskKey&&sess.taskKey!=='custom'&&!db.checks[sess.taskKey])db.checks[sess.taskKey]={date:d,time:new Date().toISOString()};
-  if(sess.kind==='prayer'&&sess.prayerId){const p=db.prayers.find(p=>p.id===sess.prayerId);if(p)markPrayed(p,d)}
+  if(sess.kind==='prayer'&&sess.prayerId){
+   const p=db.prayers.find(p=>p.id===sess.prayerId);if(p)markPrayed(p,d);
+   const t=db.tasks.find(t=>t.id===sess.routineId);
+   if(litePrayerRoutineEligible(t,sess.prayerId,d)){
+    const key=taskKey(t,d);
+    if(!db.checks[key]){db.checks[key]={date:d,time:new Date().toISOString(),prayerSessionId:id};completedRoutine={key,id,title:t.title,date:d};}
+   }
+  }
  }
  if(!tutorialPractice&&!save()){db=JSON.parse(before);toast('Could not save. Your timer and note are kept; try again or back up.');return false}
  const kind=sess.kind,fromMorningCheckin=kind==='prayer'&&sess.origin==='morning-checkin';sessKind=kind;sessDurMin=sess.dur/60;timerDraft(kind).note='';rememberTimer();sess=idleSess();storeActiveSession();afterTaskKey=null;if(date!==d)changeDate(d);else render();if(fromMorningCheckin&&tutorialPractice&&guidedTourActive&&guidedIndex===0){
@@ -1346,6 +1365,7 @@ function commitTimerSession(markDone=false){
   toast(KonaI18n.t("Session saved"));
   if(fromMorningCheckin&&!tutorialPractice)offerMorningPrayerCompletion(d,id);
  }
+ if(completedRoutine&&!tutorialPractice)window.konaLiteRoutineCompleted?.(completedRoutine);
  return true;
 }
 async function cancelTimer(){if(!sess.started)return;if((elapsed()>0||(sess.note||'').trim())&&!await onHaruConfirm(KonaI18n.t("Discard this session without saving its time or note?")))return;timerDraft(sess.kind).note='';save();sess=idleSess();storeActiveSession();renderFocus()}
@@ -2187,7 +2207,7 @@ $('activeSessionBanner').onclick=()=>nav('focus');
 $$('#chartToggle button').forEach(b=>b.onclick=()=>{chartDays=+b.dataset.days;renderChart()});
 $$('#kindSeg button').forEach(b=>b.onclick=()=>chooseTimerMode(b.dataset.kind));
 
-$('focusTarget').onchange=e=>{if(sessKind==='prayer')focusPrayerId=e.target.value;else if(sessKind==='focus')focusTaskKey=e.target.value;else timerDraft().context=e.target.value;db.settings.timerSelections??={};db.settings.timerSelections[sessKind]=e.target.value;save();renderFocus()};
+$('focusTarget').onchange=e=>{litePendingPrayerRoutine='';if(sessKind==='prayer')focusPrayerId=e.target.value;else if(sessKind==='focus')focusTaskKey=e.target.value;else timerDraft().context=e.target.value;db.settings.timerSelections??={};db.settings.timerSelections[sessKind]=e.target.value;save();renderFocus()};
 $('focusContext').oninput=e=>{if(sess.started){sess.title=e.target.value;storeActiveSession()}else{timerDraft().context=e.target.value;save()}syncFocusLayout()};
 $('timerNote').oninput=e=>{if(sess.started){sess.note=e.target.value;storeActiveSession()}else{timerDraft().note=e.target.value;save()}};
 $('focusNoteToggle').onclick=()=>{focusNoteOpen=!focusNoteOpen;syncFocusLayout();if(focusNoteOpen)$('timerNote').focus()};
