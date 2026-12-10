@@ -2817,7 +2817,7 @@ const markerLabel=()=>KonaI18n.language==='ko'?(captureImportant?'중요 표시 
 function paintCaptureMarker(){captureMarker.classList.toggle('is-important',captureImportant);captureMarker.setAttribute('aria-pressed',String(captureImportant));captureMarker.setAttribute('aria-label',markerLabel());captureMarker.title=markerLabel()}
 c.append(captureMarker);paintCaptureMarker();
 submit.setAttribute('aria-label',KonaI18n.t("Save note",true));submit.title=KonaI18n.t("Save note",true);
-let captureTags=[],last='',lastDatabase=null,chosen='',manual=false,signature='',saving=false;
+let captureTags=[],last='',lastDatabase=null,chosen='',manual=false,manualContext=null,signature='',saving=false;
 const tagBox=document.createElement('section');tagBox.className='kona-capture-tags';tagBox.setAttribute('aria-label',KonaI18n.t('Note tags; choose any',true));
 const tagHeading=document.createElement('div');tagHeading.className='kona-capture-tag-heading';tagHeading.hidden=true;
 // Emoji-only tags: meanings remain in each button's accessible label.
@@ -2930,6 +2930,10 @@ function paintCaptureLink(){
   const text=document.createElement('span');
   text.textContent=label;
   captureScheduleSummary.replaceChildren(icon,text);
+  const differs=chosen!==current();
+  captureScheduleDisclosure.classList.toggle('capture-link-distinct',differs);
+  captureScheduleDisclosure.classList.toggle('capture-link-redundant',!differs);
+  if(differs){const prefix=document.createElement('span');prefix.className='capture-link-prefix';prefix.textContent=KonaI18n.language==='ko'?'연결: ':'Link: ';text.prepend(prefix)}
   captureScheduleSummary.classList.add('kona-auto-link-chip');
   captureScheduleSummary.onclick=e=>{e.preventDefault();openActivity(chosen)};
   captureScheduleSummary.setAttribute('aria-label',(KonaI18n.language==='ko'?'메모 연결: ':'Note connection: ')+label+(KonaI18n.language==='ko'?', 변경하기':', change'));
@@ -3011,23 +3015,25 @@ afForm.onsubmit=e=>{
 // This element is created later in the legacy controller boot sequence.
 queueMicrotask(()=>{if(ensureCaptureScheduleMenu())paintCaptureLink()});
 function updateSubmit(){submit.disabled=saving||(!input.value.trim()&&!captureTitle.value.trim()&&!captureTags.length);const label=document.getElementById('qc-submit-label');if(label)label.textContent=saving?KonaI18n.t("Saving…"):KonaI18n.t("Save")}
-function draft(){if(!manual){chosen=current();if(input.value.trim()||captureTitle.value.trim()||captureTags.length)manual=true;}paintCaptureLink();day(date).qcDraft={title:captureTitle.value,text:input.value,eventId:chosen,manual,tags:[...captureTags],important:captureImportant};const ok=save()||!!tutorialPractice;state.textContent=ok?(input.value.trim()||captureTitle.value.trim()||captureTags.length?KonaI18n.t("Draft saved"):''):KonaI18n.t("Draft not saved · please retry");updateSubmit()}
+function captureHasContent(){return !!(input.value.trim()||captureTitle.value.trim()||captureTags.length||captureImportant)}
+function syncCaptureChoice(){const active=current();if(manual&&!captureHasContent()&&(manualContext===null||manualContext!==active)){manual=false;manualContext=null}if(!manual)chosen=active;}
+function draft(){syncCaptureChoice();if(!manual&&captureHasContent()){manual=true;manualContext=current()}paintCaptureLink();day(date).qcDraft={title:captureTitle.value,text:input.value,eventId:chosen,manual,manualContext,tags:[...captureTags],important:captureImportant};const ok=save()||!!tutorialPractice;state.textContent=ok?(input.value.trim()||captureTitle.value.trim()||captureTags.length?KonaI18n.t("Draft saved"):''):KonaI18n.t("Draft not saved · please retry");updateSubmit()}
 function refresh(){
 if(page!=='today'&&page!=='capture')return;const es=events(date),sig=es.map(e=>[e.id,e.start,e.end,e.title].join('/')).join('|'),newday=last!==date||lastDatabase!==db;
-if(newday){last=date;lastDatabase=db;const d=db.days[date]?.qcDraft;chosen=d?.eventId||'';manual=d?!!d.manual:false;input.value=d?.text||'';captureTitle.value=d?.title||'';captureTags=Array.isArray(d?.tags)?d.tags.filter(tag=>KONA_NOTE_TAGS.some(([id])=>id===tag)):[];captureImportant=!!d?.important;paintCaptureTags();paintCaptureMarker();signature=''}
+if(newday){last=date;lastDatabase=db;const d=db.days[date]?.qcDraft;chosen=d?.eventId||'';manual=d?!!d.manual:false;manualContext=typeof d?.manualContext==='string'?d.manualContext:null;input.value=d?.text||'';captureTitle.value=d?.title||'';captureTags=Array.isArray(d?.tags)?d.tags.filter(tag=>KONA_NOTE_TAGS.some(([id])=>id===tag)):[];captureImportant=!!d?.important;paintCaptureTags();paintCaptureMarker();signature=''}
 if(newday||signature!==sig){signature=sig;select.replaceChildren(new Option(KonaI18n.language==='ko'?'자동으로 연결 · 진행 중인 일정':'Auto-link · Current event','__auto__'),new Option(KonaI18n.language==='ko'?'연결하지 않음 · 개인 메모':'No schedule · Personal note',''));for(const e of es)select.add(new Option((KonaI18n.language==='ko'?'직접 선택 · ':'Choose · ')+e.start+'–'+e.end+' · '+KonaI18n.eventLabel(e),e.id));
 if(manual&&chosen&&!es.some(e=>e.id===chosen))chosen=db.days[date]?.qcDraft?.eventId||chosen;
 if(manual&&chosen&&!es.some(e=>e.id===chosen)){chosen=''}else if(!manual){chosen=current()}select.value=manual?chosen:'__auto__'}
 else if(!manual){chosen=current()}
-paintCaptureLink();updateSubmit();
+syncCaptureChoice();paintCaptureLink();updateSubmit();
 }
-select.addEventListener('change',()=>{manual=select.value!=='__auto__';chosen=manual?select.value:current();draft()});
+select.addEventListener('change',()=>{manual=select.value!=='__auto__';chosen=manual?select.value:current();manualContext=manual?current():null;draft()});
 input.addEventListener('input',draft);captureTitle.addEventListener('input',draft);captureMarker.onclick=()=>{if(saving)return;captureImportant=!captureImportant;paintCaptureMarker();draft()};
 submit.addEventListener('click',()=>{
 const text=input.value.trim();if(saving)return;if(!text&&!captureTitle.value.trim()&&!captureTags.length){state.textContent=KonaI18n.t("Write a note or choose an emoji first");input.focus();updateSubmit();return}
 saving=true;updateSubmit();state.textContent=KonaI18n.t("Saving…");
-const id=manual?chosen:current(),e=events(date).find(e=>e.id===id),savedId=uid(),savedDate=date,now=(tutorialPractice&&guidedSteps[guidedIndex]?.captureTime)||timeLocal(),stamp=new Date().toISOString();
-try{const d=day(savedDate),previous=d.quickCaptureEntries,previousDraft=d.qcDraft;d.quickCaptureEntries=[...(previous||[]),{id:savedId,title:captureTitle.value.trim(),text,createdAt:stamp,time:now,date:savedDate,scheduleId:e?.id||'',scheduleTitle:e?.title||KonaI18n.t("Personal note"),scheduleTime:e?e.start+'–'+e.end:'',tags:[...captureTags],important:captureImportant}];delete d.qcDraft;if(!save()&&!tutorialPractice){if(previous===undefined)delete d.quickCaptureEntries;else d.quickCaptureEntries=previous;if(previousDraft!==undefined)d.qcDraft=previousDraft;saving=false;state.textContent=KonaI18n.t("Not saved · your text is still here. Please retry.");updateSubmit();return}input.value='';captureTitle.value='';manual=false;chosen='';captureTags=[];captureImportant=false;paintCaptureTags();paintCaptureMarker();last='';saving=false;render();state.textContent=tutorialPractice?KonaI18n.t("Practice only · not saved"):KonaI18n.t("Saved");if(!tutorialPractice)toast(KonaI18n.t("Saved"));updateSubmit()}
+syncCaptureChoice();const id=manual?chosen:current(),e=events(date).find(e=>e.id===id),savedId=uid(),savedDate=date,now=(tutorialPractice&&guidedSteps[guidedIndex]?.captureTime)||timeLocal(),stamp=new Date().toISOString();
+try{const d=day(savedDate),previous=d.quickCaptureEntries,previousDraft=d.qcDraft;d.quickCaptureEntries=[...(previous||[]),{id:savedId,title:captureTitle.value.trim(),text,createdAt:stamp,time:now,date:savedDate,scheduleId:e?.id||'',scheduleTitle:e?.title||KonaI18n.t("Personal note"),scheduleTime:e?e.start+'–'+e.end:'',tags:[...captureTags],important:captureImportant}];delete d.qcDraft;if(!save()&&!tutorialPractice){if(previous===undefined)delete d.quickCaptureEntries;else d.quickCaptureEntries=previous;if(previousDraft!==undefined)d.qcDraft=previousDraft;saving=false;state.textContent=KonaI18n.t("Not saved · your text is still here. Please retry.");updateSubmit();return}input.value='';captureTitle.value='';manual=false;manualContext=null;chosen='';captureTags=[];captureImportant=false;paintCaptureTags();paintCaptureMarker();last='';saving=false;render();state.textContent=tutorialPractice?KonaI18n.t("Practice only · not saved"):KonaI18n.t("Saved");if(!tutorialPractice)toast(KonaI18n.t("Saved"));updateSubmit()}
 catch(error){saving=false;state.textContent=KonaI18n.t("Could not save; try again");updateSubmit()}
 });
 function appendReview(){} // Capture entries now share the chronological list.
