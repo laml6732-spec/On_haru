@@ -199,7 +199,7 @@ html body .app #page-capture:not(.widget-practice) #konaCarryToday.day-signature
  background:var(--anchor-bg)!important;color:var(--anchor-ink)!important;border:1px solid var(--anchor-line)!important;
 }
 html body .app #page-capture:not(.widget-practice) #konaCarryToday.day-signature[data-border="false"],
-.widget-anchor-preview[data-border="false"]{border-color:transparent!important}
+#writeWidgetModal .widget-anchor-preview[data-border="false"]{border-color:transparent!important}
 html body .app #page-capture:not(.widget-practice) #konaCarryToday[data-tone] :is(.carry-label,textarea#dayHeadline,textarea#dayHeadline::placeholder){
  color:var(--anchor-ink)!important;caret-color:currentColor!important;text-align:left!important;
 }
@@ -208,7 +208,7 @@ html body .app #page-capture:not(.widget-practice) #konaCarryToday[data-weight][
 }
 html body .app #page-capture:not(.widget-practice) #konaCarryToday[data-tone="deep"] .carry-edit img{filter:brightness(0) invert(1)!important}
 #writeWidgetModal .widget-anchor-style{display:grid;gap:8px;padding-top:5px;border-top:1px solid var(--line)}
-.widget-anchor-preview{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--anchor-line);border-radius:11px;background:var(--anchor-bg);color:var(--anchor-ink);overflow-wrap:anywhere}
+#writeWidgetModal .widget-anchor-preview{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--anchor-line)!important;border-radius:11px;background:var(--anchor-bg)!important;color:var(--anchor-ink)!important;overflow-wrap:anywhere}
 .widget-anchor-preview-text{font-size:calc(var(--anchor-size,13.5px) * var(--kona-ui-scale,1));font-weight:var(--anchor-weight,550);line-height:1.4}
 html body .app #page-capture:not(.widget-practice) #konaCarryToday[data-title-bold] .carry-label,
 .widget-anchor-preview[data-title-bold] small{font-weight:400!important;font-size:calc(11px * var(--kona-ui-scale,1))!important;white-space:normal!important;overflow-wrap:anywhere!important;max-width:100%!important;background:none!important;padding:0!important;text-align:left!important}
