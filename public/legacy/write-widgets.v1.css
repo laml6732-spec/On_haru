@@ -134,7 +134,7 @@ html body .app #page-capture #qc-v2 #konaCaptureTagTray > button.kona-tag-chip {
 }
 html body .app #page-capture #qc-v2 #konaCaptureTagTray > button.kona-tag-chip .kona-tag-symbol,
 html body .app #page-capture #qc-v2 #konaCaptureTagTray > button[data-tag="meaning_listening"]:not([aria-pressed="true"]) .kona-tag-symbol {
-  box-sizing:border-box!important;width:28px!important;height:28px!important;min-width:28px!important;flex:0 0 28px!important;
+  box-sizing:border-box!important;width:28px!important;height:28px!important;min-width:28px!important;max-width:28px!important;min-height:28px!important;max-height:28px!important;aspect-ratio:1!important;flex:0 0 28px!important;
   border:1px solid transparent!important;background:transparent!important;box-shadow:none!important;border-radius:50%!important;
 }
 html body .app #page-capture #qc-v2 #konaCaptureTagTray > button.kona-tag-chip[aria-pressed="true"] .kona-tag-symbol {
