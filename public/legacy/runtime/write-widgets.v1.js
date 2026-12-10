@@ -49,9 +49,12 @@
     catch {toast(tr('위젯 설정을 저장하지 못했어요.','Could not save widget settings.'));return;}
     drawOptions();layout();Array.from(options.querySelectorAll('[data-control]')).find(b=>b.dataset.control===focusKey)?.focus();
   }
+  function updateEntry(masks){const onlyCapture=Object.values(masks).filter(Boolean).length===1;const mode=onlyCapture?'add':'edit';if(edit.dataset.mode===mode&&edit.dataset.lang===KonaI18n.language)return;edit.dataset.mode=mode;edit.dataset.lang=KonaI18n.language;
+    const icon=node('span','','widget-entry-icon');icon.setAttribute('aria-hidden','true');icon.innerHTML=onlyCapture?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--bg)"/><circle cx="15" cy="12" r="2" fill="var(--bg)"/><circle cx="9" cy="17" r="2" fill="var(--bg)"/></svg>';edit.replaceChildren(icon,node('span',onlyCapture?tr('위젯 추가','Add widget'):tr('위젯 편집','Edit widgets')));
+  }
   function drawOptions(){
     const {order,masks,excluded}=preferences(),active=order.filter(id=>masks[id]),available=order.filter(id=>!masks[id]);
-    edit.textContent=active.length===1?tr('＋ 위젯 추가','＋ Add widget'):tr('위젯 편집','Edit widgets');
+    updateEntry(masks);
     options.replaceChildren(node('h3',tr('내 화면','My screen')));
     const list=node('div','','widget-active-list');options.append(list);
     for(const [i,id] of active.entries()){
@@ -109,6 +112,7 @@
     const practice = !!tutorialPractice;
     if (page === 'capture') {
       const {order,masks,excluded} = preferences(), time = mins(timeLocal());
+      updateEntry(masks);
       const bit = 1 << (time<720?0:time<1020?1:2);
       const ids = {capture:'qc-v2',anchor:'konaCarryToday',routine:'konaPriorityTask',bible:'writeBibleWidget'};
       for (const [i,id] of order.entries()) {
@@ -120,6 +124,15 @@
       for (const row of $('konaPriorityTask').querySelectorAll('[data-routine-id]')) {
         row.classList.toggle('widget-off',excluded.includes(row.dataset.routineId) && !practice);
       }
+      // The core renderer measures before the optional widget becomes visible.
+      // Refit after visibility and font metrics have settled.
+      const headline=$('dayHeadline');
+      if(! $('konaCarryToday').classList.contains('widget-off')) requestAnimationFrame(()=>{
+        if(page!=='capture'||!headline.getClientRects().length)return;
+        headline.style.setProperty('height','auto','important');
+        const style=getComputedStyle(headline),line=parseFloat(style.lineHeight)||19;
+        headline.style.setProperty('height',Math.max(Math.ceil(line),headline.scrollHeight)+'px','important');
+      });
       $('morningPrayerReadAfterAnchor').style.order=String(order.indexOf('anchor')*2+1);
       $('page-capture').classList.toggle('widget-practice',practice);
       $('qc-text').placeholder=tr('지금 남기고 싶은 말…','Write what’s on your mind…');

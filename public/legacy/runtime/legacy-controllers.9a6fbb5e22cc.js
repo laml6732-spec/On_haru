@@ -2817,11 +2817,11 @@ const markerLabel=()=>KonaI18n.language==='ko'?(captureImportant?'중요 표시 
 function paintCaptureMarker(){captureMarker.classList.toggle('is-important',captureImportant);captureMarker.setAttribute('aria-pressed',String(captureImportant));captureMarker.setAttribute('aria-label',markerLabel());captureMarker.title=markerLabel()}
 c.append(captureMarker);paintCaptureMarker();
 submit.setAttribute('aria-label',KonaI18n.t("Save note",true));submit.title=KonaI18n.t("Save note",true);
-let captureTags=[],last='',lastDatabase=null,chosen='',manual=false,signature='',saving=false;
+let captureTags=[],last='',lastDatabase=null,chosen='',manual=false,manualContext=null,signature='',saving=false;
 const tagBox=document.createElement('section');tagBox.className='kona-capture-tags';tagBox.setAttribute('aria-label',KonaI18n.t('Note tags; choose any',true));
 const tagHeading=document.createElement('div');tagHeading.className='kona-capture-tag-heading';tagHeading.hidden=true;
 // Emoji-only tags: meanings remain in each button's accessible label.
-const tagChips=document.createElement('div');tagChips.className='kona-note-tag-chips';tagChips.tabIndex=0;tagChips.setAttribute('role','group');tagChips.setAttribute('aria-label',KonaI18n.t('Note tags; choose any',true));let tagsExpanded=false;const tagRow=document.createElement('div');tagRow.className='kona-capture-tag-row';const tagToggle=document.createElement('button');tagToggle.type='button';tagToggle.className='kona-tag-tray-toggle';tagToggle.dataset.moreCount='+'+(KONA_CAPTURE_TAG_IDS.length-7);tagToggle.textContent='⌄';tagToggle.setAttribute('aria-label',KonaI18n.t("Show all note tags",true));tagToggle.title=KonaI18n.t("Show all note tags",true);tagToggle.setAttribute('aria-controls','konaCaptureTagTray');tagToggle.setAttribute('aria-expanded','false');tagChips.id='konaCaptureTagTray';tagToggle.onclick=()=>{tagsExpanded=!tagsExpanded;tagBox.classList.toggle('is-expanded',tagsExpanded);tagToggle.setAttribute('aria-expanded',String(tagsExpanded));tagToggle.setAttribute('aria-label',tagsExpanded?KonaI18n.t("Collapse note tags",true):KonaI18n.t("Show all note tags",true));tagToggle.textContent=tagsExpanded?'⌃':'⌄';tagToggle.title=tagsExpanded?KonaI18n.t("Collapse note tags",true):KonaI18n.t("Show all note tags",true);paintCaptureTags()};tagToggle.hidden=false;tagRow.append(tagChips,tagToggle);tagBox.append(tagRow);bottom.before(tagBox);
+const tagChips=document.createElement('div');tagChips.className='kona-note-tag-chips';tagChips.tabIndex=0;tagChips.setAttribute('role','group');tagChips.setAttribute('aria-label',KonaI18n.t('Note tags; choose any',true));let tagsExpanded=false;const tagRow=document.createElement('div');tagRow.className='kona-capture-tag-row';const tagToggle=document.createElement('button');tagToggle.type='button';tagToggle.className='kona-tag-tray-toggle';tagToggle.dataset.moreCount='+'+(KONA_CAPTURE_TAG_IDS.length-7);tagToggle.textContent=tagToggle.dataset.moreCount;tagToggle.setAttribute('aria-label',KonaI18n.t("Show all note tags",true));tagToggle.title=KonaI18n.t("Show all note tags",true);tagToggle.setAttribute('aria-controls','konaCaptureTagTray');tagToggle.setAttribute('aria-expanded','false');tagChips.id='konaCaptureTagTray';tagToggle.onclick=()=>{tagsExpanded=!tagsExpanded;tagBox.classList.toggle('is-expanded',tagsExpanded);tagToggle.setAttribute('aria-expanded',String(tagsExpanded));tagToggle.setAttribute('aria-label',tagsExpanded?KonaI18n.t("Collapse note tags",true):KonaI18n.t("Show all note tags",true));tagToggle.textContent=tagsExpanded?'⌃':tagToggle.dataset.moreCount;tagToggle.title=tagsExpanded?KonaI18n.t("Collapse note tags",true):KonaI18n.t("Show all note tags",true);paintCaptureTags()};tagToggle.hidden=false;tagRow.append(tagChips,tagToggle);tagBox.append(tagRow);bottom.before(tagBox);
 function paintCaptureTags(){tagChips.replaceChildren();for(const tag of [...new Set([...KONA_CAPTURE_TAG_IDS,...captureTags.filter(id=>KONA_NOTE_TAGS.some(([key])=>key===id))])])tagChips.append(konaNoteTagChip(tag,captureTags.includes(tag),()=>{captureTags=captureTags.includes(tag)?captureTags.filter(t=>t!==tag):[...captureTags,tag];paintCaptureTags();draft()}));tagToggle.hidden=false}
 
 paintCaptureTags();
@@ -2930,6 +2930,10 @@ function paintCaptureLink(){
   const text=document.createElement('span');
   text.textContent=label;
   captureScheduleSummary.replaceChildren(icon,text);
+  const active=current(),differs=chosen!==active;
+  captureScheduleDisclosure.classList.toggle('capture-link-distinct',differs);
+  captureScheduleDisclosure.classList.toggle('capture-link-redundant',!!active&&!differs);
+  if(differs)text.setAttribute('data-link-prefix',KonaI18n.language==='ko'?'연결: ':'Link: ');
   captureScheduleSummary.classList.add('kona-auto-link-chip');
   captureScheduleSummary.onclick=e=>{e.preventDefault();openActivity(chosen)};
   captureScheduleSummary.setAttribute('aria-label',(KonaI18n.language==='ko'?'메모 연결: ':'Note connection: ')+label+(KonaI18n.language==='ko'?', 변경하기':', change'));
@@ -3011,23 +3015,25 @@ afForm.onsubmit=e=>{
 // This element is created later in the legacy controller boot sequence.
 queueMicrotask(()=>{if(ensureCaptureScheduleMenu())paintCaptureLink()});
 function updateSubmit(){submit.disabled=saving||(!input.value.trim()&&!captureTitle.value.trim()&&!captureTags.length);const label=document.getElementById('qc-submit-label');if(label)label.textContent=saving?KonaI18n.t("Saving…"):KonaI18n.t("Save")}
-function draft(){if(!manual){chosen=current();if(input.value.trim()||captureTitle.value.trim()||captureTags.length)manual=true;}paintCaptureLink();day(date).qcDraft={title:captureTitle.value,text:input.value,eventId:chosen,manual,tags:[...captureTags],important:captureImportant};const ok=save()||!!tutorialPractice;state.textContent=ok?(input.value.trim()||captureTitle.value.trim()||captureTags.length?KonaI18n.t("Draft saved"):''):KonaI18n.t("Draft not saved · please retry");updateSubmit()}
+function captureHasContent(){return !!(input.value.trim()||captureTitle.value.trim()||captureTags.length||captureImportant)}
+function syncCaptureChoice(){const active=current();if(manual&&!captureHasContent()&&(manualContext===null||manualContext!==active)){manual=false;manualContext=null}if(!manual)chosen=active;}
+function draft(){syncCaptureChoice();if(!manual&&captureHasContent()){manual=true;manualContext=current()}paintCaptureLink();day(date).qcDraft={title:captureTitle.value,text:input.value,eventId:chosen,manual,manualContext,tags:[...captureTags],important:captureImportant};const ok=save()||!!tutorialPractice;state.textContent=ok?(input.value.trim()||captureTitle.value.trim()||captureTags.length?KonaI18n.t("Draft saved"):''):KonaI18n.t("Draft not saved · please retry");updateSubmit()}
 function refresh(){
 if(page!=='today'&&page!=='capture')return;const es=events(date),sig=es.map(e=>[e.id,e.start,e.end,e.title].join('/')).join('|'),newday=last!==date||lastDatabase!==db;
-if(newday){last=date;lastDatabase=db;const d=db.days[date]?.qcDraft;chosen=d?.eventId||'';manual=d?!!d.manual:false;input.value=d?.text||'';captureTitle.value=d?.title||'';captureTags=Array.isArray(d?.tags)?d.tags.filter(tag=>KONA_NOTE_TAGS.some(([id])=>id===tag)):[];captureImportant=!!d?.important;paintCaptureTags();paintCaptureMarker();signature=''}
+if(newday){last=date;lastDatabase=db;const d=db.days[date]?.qcDraft;chosen=d?.eventId||'';manual=d?!!d.manual:false;manualContext=typeof d?.manualContext==='string'?d.manualContext:null;input.value=d?.text||'';captureTitle.value=d?.title||'';captureTags=Array.isArray(d?.tags)?d.tags.filter(tag=>KONA_NOTE_TAGS.some(([id])=>id===tag)):[];captureImportant=!!d?.important;paintCaptureTags();paintCaptureMarker();signature=''}
 if(newday||signature!==sig){signature=sig;select.replaceChildren(new Option(KonaI18n.language==='ko'?'자동으로 연결 · 진행 중인 일정':'Auto-link · Current event','__auto__'),new Option(KonaI18n.language==='ko'?'연결하지 않음 · 개인 메모':'No schedule · Personal note',''));for(const e of es)select.add(new Option((KonaI18n.language==='ko'?'직접 선택 · ':'Choose · ')+e.start+'–'+e.end+' · '+KonaI18n.eventLabel(e),e.id));
 if(manual&&chosen&&!es.some(e=>e.id===chosen))chosen=db.days[date]?.qcDraft?.eventId||chosen;
 if(manual&&chosen&&!es.some(e=>e.id===chosen)){chosen=''}else if(!manual){chosen=current()}select.value=manual?chosen:'__auto__'}
 else if(!manual){chosen=current()}
-paintCaptureLink();updateSubmit();
+syncCaptureChoice();paintCaptureLink();updateSubmit();
 }
-select.addEventListener('change',()=>{manual=select.value!=='__auto__';chosen=manual?select.value:current();draft()});
+select.addEventListener('change',()=>{manual=select.value!=='__auto__';chosen=manual?select.value:current();manualContext=manual?current():null;draft()});
 input.addEventListener('input',draft);captureTitle.addEventListener('input',draft);captureMarker.onclick=()=>{if(saving)return;captureImportant=!captureImportant;paintCaptureMarker();draft()};
 submit.addEventListener('click',()=>{
 const text=input.value.trim();if(saving)return;if(!text&&!captureTitle.value.trim()&&!captureTags.length){state.textContent=KonaI18n.t("Write a note or choose an emoji first");input.focus();updateSubmit();return}
 saving=true;updateSubmit();state.textContent=KonaI18n.t("Saving…");
-const id=manual?chosen:current(),e=events(date).find(e=>e.id===id),savedId=uid(),savedDate=date,now=(tutorialPractice&&guidedSteps[guidedIndex]?.captureTime)||timeLocal(),stamp=new Date().toISOString();
-try{const d=day(savedDate),previous=d.quickCaptureEntries,previousDraft=d.qcDraft;d.quickCaptureEntries=[...(previous||[]),{id:savedId,title:captureTitle.value.trim(),text,createdAt:stamp,time:now,date:savedDate,scheduleId:e?.id||'',scheduleTitle:e?.title||KonaI18n.t("Personal note"),scheduleTime:e?e.start+'–'+e.end:'',tags:[...captureTags],important:captureImportant}];delete d.qcDraft;if(!save()&&!tutorialPractice){if(previous===undefined)delete d.quickCaptureEntries;else d.quickCaptureEntries=previous;if(previousDraft!==undefined)d.qcDraft=previousDraft;saving=false;state.textContent=KonaI18n.t("Not saved · your text is still here. Please retry.");updateSubmit();return}input.value='';captureTitle.value='';manual=false;chosen='';captureTags=[];captureImportant=false;paintCaptureTags();paintCaptureMarker();last='';saving=false;render();state.textContent=tutorialPractice?KonaI18n.t("Practice only · not saved"):KonaI18n.t("Saved");if(!tutorialPractice)toast(KonaI18n.t("Saved"));updateSubmit()}
+syncCaptureChoice();const id=manual?chosen:current(),e=events(date).find(e=>e.id===id),savedId=uid(),savedDate=date,now=(tutorialPractice&&guidedSteps[guidedIndex]?.captureTime)||timeLocal(),stamp=new Date().toISOString();
+try{const d=day(savedDate),previous=d.quickCaptureEntries,previousDraft=d.qcDraft;d.quickCaptureEntries=[...(previous||[]),{id:savedId,title:captureTitle.value.trim(),text,createdAt:stamp,time:now,date:savedDate,scheduleId:e?.id||'',scheduleTitle:e?.title||KonaI18n.t("Personal note"),scheduleTime:e?e.start+'–'+e.end:'',tags:[...captureTags],important:captureImportant}];delete d.qcDraft;if(!save()&&!tutorialPractice){if(previous===undefined)delete d.quickCaptureEntries;else d.quickCaptureEntries=previous;if(previousDraft!==undefined)d.qcDraft=previousDraft;saving=false;state.textContent=KonaI18n.t("Not saved · your text is still here. Please retry.");updateSubmit();return}input.value='';captureTitle.value='';manual=false;manualContext=null;chosen='';captureTags=[];captureImportant=false;paintCaptureTags();paintCaptureMarker();last='';saving=false;render();state.textContent=tutorialPractice?KonaI18n.t("Practice only · not saved"):KonaI18n.t("Saved");if(!tutorialPractice)toast(KonaI18n.t("Saved"));updateSubmit()}
 catch(error){saving=false;state.textContent=KonaI18n.t("Could not save; try again");updateSubmit()}
 });
 function appendReview(){} // Capture entries now share the chronological list.
@@ -4892,10 +4898,11 @@ function fitTodayAnchor(field){
  const style=getComputedStyle(field);
  const line=Math.max(1,parseFloat(style.lineHeight)||parseFloat(style.fontSize)*1.4);
  const pad=(parseFloat(style.paddingTop)||0)+(parseFloat(style.paddingBottom)||0);
- const single=Math.ceil(line+pad),double=Math.ceil(line*2+pad);
+ const single=Math.ceil(line+pad);
  const measured=field.scrollHeight||single;
- field.style.setProperty('height',Math.min(double,Math.max(single,measured))+'px','important');
- field.style.setProperty('overflow-y',measured>double+1?'auto':'hidden','important');
+ // Preserve all stored text; the 144-character input limit already bounds height.
+ field.style.setProperty('height',Math.max(single,measured)+'px','important');
+ field.style.setProperty('overflow-y','hidden','important');
 }
 function captureLayout(){const emoji=byId('dayEmoji');if(!day(date).emoji||day(date).emoji==='🌺'){if(!emoji.querySelector('img')){const flower=document.createElement('img');flower.src='./assets/hibiscus-task-done.png';flower.alt='';emoji.replaceChildren(flower)}}const h=byId('dayHeadline'),anchor=h.closest('.day-signature'),hasAnchor=!!h.value.trim();anchor?.classList.toggle('has-anchor',hasAnchor);fitTodayAnchor(h);const note=byId('qc-text');note.placeholder=KonaI18n.t("What would you like to remember?",true);note.style.setProperty('height','auto','important');note.style.setProperty('height',Math.min(240,Math.max(64,note.scrollHeight))+'px','important');if(page==='checkin')checkLayout()}
 const previousRender=render;render=function(){const r=previousRender.apply(this,arguments);captureLayout();return r};byId('dayHeadline').addEventListener('input',()=>{captureLayout();requestAnimationFrame(()=>fitTodayAnchor(byId('dayHeadline')))});byId('qc-text').addEventListener('input',captureLayout);window.addEventListener('resize',()=>fitTodayAnchor(byId('dayHeadline')));document.fonts?.ready.then(()=>fitTodayAnchor(byId('dayHeadline')));captureLayout();

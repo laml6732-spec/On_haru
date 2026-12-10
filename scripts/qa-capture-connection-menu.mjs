@@ -57,6 +57,7 @@ for(const width of [320,390,1024])for(const appearance of ['light','dark']){
     check((await summary.locator('img').getAttribute('src'))?.endsWith('calendar-note-linked.v1.svg'),'Linked event must show the checked calendar icon');
     check(await summary.locator('img').evaluate(async el=>{try{await el.decode();return el.complete&&el.naturalWidth>0}catch{return false}}),'Checked calendar SVG asset must load');
     check(await page.locator('#qc-select').inputValue()==='__auto__','Auto-picked event must not be marked manual');
+    check(!await summary.isVisible(),'Duplicate linked schedule should be hidden when current activity matches');
     const modal=page.locator('#captureActivityModal'),choice=page.locator('#captureActivityChoice'),name=page.locator('#captureActivityName'),saveActivity=page.locator('#captureActivitySave'),personal=page.locator('#captureActivityPersonal');
     const box=page.locator('#captureActivity .capture-activity-button');
     check((await box.innerText()).includes('QA Morning prayer'),'Live activity must display current schedule');
@@ -69,6 +70,7 @@ for(const width of [320,390,1024])for(const appearance of ['light','dark']){
     await page.screenshot({path:`${out}/${width}-${appearance}-activity.png`,animations:'disabled',caret:'hide'});
     await personal.click();
     check((await text.innerText()).trim()==='Personal note','Explicit personal must show personal');
+    check(await summary.isVisible(),'A different note connection must remain visible');
     await page.locator('#qc-text').fill('Draft remains private');
     check(await page.locator('#qc-select').inputValue()==='','Typing cannot override explicit no-link');
     await summary.click();
@@ -97,6 +99,13 @@ for(const width of [320,390,1024])for(const appearance of ['light','dark']){
     check(await page.evaluate(id=>day(date).quickCaptureEntries.at(-1).scheduleId===id,created.id),'Frozen link was not saved');
     await box.click();await choice.selectOption('qa-active');await name.fill('QA renamed today');await saveActivity.click();
     check(await page.evaluate(()=>db.events.find(e=>e.id==='qa-active').title==='QA Morning prayer'&&dayEvents(date).find(e=>e.id==='qa-active').title==='QA renamed today'),'Occurrence edit changed original series');
+    // Empty explicit selection must expire when the actual activity changes.
+    await page.clock.setFixedTime(new Date('2026-11-21T14:00:00-10:00'));
+    await page.evaluate(()=>render());
+    check(await page.locator('#qc-select').inputValue()==='__auto__','Empty manual selection must expire after schedule change');
+    await page.clock.setFixedTime(new Date('2026-11-21T12:10:00-10:00'));
+    await page.evaluate(()=>render());
+    check(!await summary.isVisible(),'Auto-linked event must not be repeated');
     await box.click();await personal.click();await page.locator('#qc-text').fill('QA personal');await page.locator('#qc-submit').click();
     check(await page.evaluate(()=>day(date).quickCaptureEntries.at(-1).scheduleId===''),'Personal note must save without schedule');
     await page.locator('.tabs [data-page="today"]').click();
