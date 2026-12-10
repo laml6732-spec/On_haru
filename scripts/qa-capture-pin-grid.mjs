@@ -28,13 +28,13 @@ try{
    const sheep=page.locator('#konaCaptureTagTray .kona-tag-chip[data-tag="meaning_listening"]');
    const reference=chips.filter({hasNot:page.locator('.kona-sheep-icon')}).first();
    const appearance=chip=>chip.locator('.kona-tag-symbol').evaluate(el=>{
-    const s=getComputedStyle(el);return {background:s.backgroundColor,borderColor:s.borderTopColor,borderWidth:s.borderTopWidth,borderStyle:s.borderTopStyle};
+    const s=getComputedStyle(el),r=el.getBoundingClientRect();return {background:s.backgroundColor,borderColor:s.borderTopColor,borderWidth:s.borderTopWidth,borderStyle:s.borderTopStyle,width:r.width,height:r.height,radius:s.borderRadius};
    });
    const resting=await appearance(sheep);
    await sheep.click();
    await reference.click();
    const selected=await appearance(sheep),expected=await appearance(reference);
-   if(await sheep.getAttribute('aria-pressed')!=='true'||JSON.stringify(selected)===JSON.stringify(resting)||JSON.stringify(selected)!==JSON.stringify(expected)||parseFloat(selected.borderWidth)<1||selected.borderColor==='rgba(0, 0, 0, 0)')throw Error('Listening sheep must show the same visible selected ring and background as the other tags: '+JSON.stringify({resting,selected,expected}));
+   if(await sheep.getAttribute('aria-pressed')!=='true'||JSON.stringify(selected)===JSON.stringify(resting)||JSON.stringify(selected)!==JSON.stringify(expected)||selected.borderWidth!=='1px'||Math.abs(selected.width-selected.height)>.5||selected.radius!=='50%'||selected.borderColor==='rgba(0, 0, 0, 0)')throw Error('Listening sheep must show the same visible selected ring and background as the other tags: '+JSON.stringify({resting,selected,expected}));
    await page.screenshot({path:dir+'/'+width+'-'+theme+'-sheep-selected.png',animations:'disabled'});
    await sheep.click();
    await reference.click();
