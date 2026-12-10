@@ -120,6 +120,15 @@
       for (const row of $('konaPriorityTask').querySelectorAll('[data-routine-id]')) {
         row.classList.toggle('widget-off',excluded.includes(row.dataset.routineId) && !practice);
       }
+      // The core renderer measures before the optional widget becomes visible.
+      // Refit after visibility and font metrics have settled.
+      const headline=$('dayHeadline');
+      if(! $('konaCarryToday').classList.contains('widget-off')) requestAnimationFrame(()=>{
+        if(page!=='capture'||!headline.getClientRects().length)return;
+        headline.style.setProperty('height','auto','important');
+        const style=getComputedStyle(headline),line=parseFloat(style.lineHeight)||19;
+        headline.style.setProperty('height',Math.max(Math.ceil(line),headline.scrollHeight)+'px','important');
+      });
       $('morningPrayerReadAfterAnchor').style.order=String(order.indexOf('anchor')*2+1);
       $('page-capture').classList.toggle('widget-practice',practice);
       $('qc-text').placeholder=tr('지금 남기고 싶은 말…','Write what’s on your mind…');
