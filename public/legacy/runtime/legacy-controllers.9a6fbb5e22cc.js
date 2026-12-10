@@ -2951,7 +2951,8 @@ function paintActivity(){
  symbol.className='capture-activity-symbol';arrow.className='capture-activity-arrow';arrow.textContent=event?'⌄':'+';
  symbol.textContent=event?scheduleCategories.eventMeta(event).emoji||'◷':'';
  title.textContent=event?KonaI18n.eventLabel(event):actTr(today?'지금 하는 일 추가':'일정 선택',''+(today?'Add current activity':'Choose event'));
- detail.textContent=event?event.start+' – '+event.end:'';detail.hidden=!event;
+ const now=timeLocal(),h=Number(now.split(':')[0]),m=now.split(':')[1];
+ detail.textContent=event?event.start+' – '+event.end:today?actTr((h<12?'오전 ':'오후 ')+(h%12||12)+':'+m,displayTime(mins(now))):'';detail.hidden=!event&&!today;
  copy.append(title,detail);activityButton.replaceChildren(symbol,copy,arrow);activityButton.setAttribute('aria-label',title.textContent+' · '+detail.textContent);
 }
 const activityModal=document.createElement('div');activityModal.id='captureActivityModal';activityModal.className='modal-under';activityModal.hidden=true;
