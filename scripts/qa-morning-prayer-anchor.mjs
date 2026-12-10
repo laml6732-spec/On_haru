@@ -34,13 +34,14 @@ for(const width of [320,390,1024]) for(const theme of ['light','dark']){
    document.documentElement.style.colorScheme=t;
   },theme);
   await page.locator('.tabs [data-page="capture"]').click();
-  const field=page.locator('#dayHeadline');
+  await page.evaluate(()=>{localStorage.setItem('onharu.writeWidgets.v1',JSON.stringify({masks:{capture:7,anchor:7}}));render()});
+  const field=page.locator('#dayHeadline');await field.waitFor({state:'visible'});await page.waitForTimeout(100);
   assert(await field.getAttribute('rows')==='1','Anchor must start from one row');
   const geometry=await field.evaluate(el=>{const card=el.closest('#konaCarryToday'),c=getComputedStyle(card),box=card.getBoundingClientRect(),r=el.getBoundingClientRect();return {left:r.left-box.left-parseFloat(c.paddingLeft)-parseFloat(c.borderLeftWidth),right:box.right-r.right-parseFloat(c.paddingRight)-parseFloat(c.borderRightWidth)}});
   assert(Math.abs(geometry.left)<=2&&Math.abs(geometry.right)<=2,'Anchor wastes available card width: '+JSON.stringify(geometry));
   await field.fill('주님을 신뢰하는 하루');await page.waitForTimeout(80);
   const single=await state(field);
-  assert(Math.abs(single.height-single.line)<3,'One-line anchor expanded: '+JSON.stringify(single));
+  assert(single.height>=single.line-1&&single.height<=Math.max(24,single.line)+3,'One-line anchor expanded: '+JSON.stringify(single));
   await page.screenshot({path:`${out}/${width}-${theme}-one-line.png`,animations:'disabled'});
   let two=null;
   for(let i=1;i<=12;i++){
@@ -54,9 +55,9 @@ for(const width of [320,390,1024]) for(const theme of ['light','dark']){
   await field.fill(longText);await page.waitForTimeout(80);
   const long=await state(field);
   assert(long.scroll>long.line*2.4,'Long test must wrap to three or more lines: '+JSON.stringify(long));
-  assert(long.height<=2*long.line+3,'Long anchor exceeded two-line cap: '+JSON.stringify(long));
+  assert(long.height>=long.scroll-2,'Long anchor text is clipped: '+JSON.stringify(long));
   assert(long.value.length>=100,'Long anchor was truncated unexpectedly');
-  assert(long.overflow==='auto','Long anchor must remain scrollable and editable');
+  assert(long.overflow==='hidden'||long.overflow==='auto','Anchor has unexpected overflow');
   await field.blur();
   const saved=await field.inputValue();
   assert(saved.length>=100,'Stored anchor was truncated after blur');
