@@ -7,7 +7,7 @@ body .app .evening-anchor[hidden],
 body .app #page-today:not([data-widget-view="routine"]) .plan-routines,
 body .app #page-today[data-widget-view="schedule"] :is(#pageheadExtra,#todayTaskCard),
 body .app #page-today[data-widget-view="tasks"] :is(.tl-card,#weekLecture,#hero),
-body .app #page-today[data-widget-view="routine"] > :not(.widget-tabs,.plan-routines),
+body .app #page-today[data-widget-view="routine"] > :not(.widget-tabs,.plan-routines,.plan-import-entry),
 body .app #page-today[data-widget-view="practice"] .widget-tabs,
 body.focus-immersive #page-focus .widget-tabs {display:none!important}
 .widget-tabs {display:flex;gap:4px;margin:4px 0 10px}
@@ -203,3 +203,23 @@ html body .app #page-capture:not(.widget-practice) #konaCarryToday[data-tone="de
 .widget-style-chips button[data-tone="deep"]{background:#274e47;color:#fff}
 .widget-style-chips button[data-tone="cream"]{background:#f8eed6;color:#604b2e}
 .widget-style-chips button[data-tone="plain"]{background:var(--skin-card,var(--surface));color:var(--ink)}
+
+.plan-import-entry{display:flex;justify-content:flex-end;margin:-5px 0 5px}
+.plan-import-entry button{min-height:44px;color:var(--sub);font-size:12px;padding:0 8px}
+body .app #page-today[data-widget-view="practice"] .plan-import-entry{display:none!important}
+#planImportModal .sheet{padding:12px 15px calc(16px + env(safe-area-inset-bottom));max-height:85dvh;overflow:auto;background:var(--skin-card,var(--p3-surface))}
+#planImportModal .sheet .top{margin:0 0 8px;border-bottom:1px solid var(--line)}
+.plan-import-sheet .wide{width:100%;min-height:44px;margin:8px 0}
+.plan-import-prompt{border:1px solid var(--line);border-radius:9px;padding:0 10px}
+.plan-import-prompt summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:13px}
+.plan-import-prompt summary::after{content:'⌄';margin-inline-start:auto}
+.plan-import-prompt textarea{width:100%;font-size:12px;resize:vertical}
+.plan-import-prompt button{min-height:44px}
+.plan-import-status{margin:6px 0;overflow-wrap:anywhere}
+.plan-import-preview h3{margin:12px 0 2px;font-size:12px;color:var(--sub)}
+.plan-import-row{display:flex;align-items:center;gap:9px;min-height:44px;padding:7px 0;border-bottom:1px solid var(--line)}
+.plan-import-row input{flex:none;accent-color:var(--skin-accent,#386651);width:20px;height:20px}
+.plan-import-row:has(input:disabled){opacity:.65}
+.plan-import-copy{min-width:0;flex:1;display:grid;gap:3px;overflow-wrap:anywhere}
+.plan-import-copy strong{font-size:13px;font-weight:600}
+.plan-import-copy small{font-size:11px;color:var(--sub)}
