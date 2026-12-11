@@ -215,3 +215,6 @@ html[data-lite] body.lite-writing .app #page-capture #qc-v2{background:transpare
 html[data-lite] body.lite-writing .app #page-capture #qc-v2 textarea#qc-text{border:1px solid var(--line)!important;background:var(--surface)!important;border-radius:10px!important;padding:12px!important;min-height:clamp(180px,32dvh,340px)!important;max-height:none!important}
 html[data-lite] body.lite-writing .app #page-capture #qc-v2 textarea#qc-text:focus{border-color:var(--skin-accent,var(--ink))!important;outline:1px solid var(--skin-accent,var(--ink))!important;outline-offset:0}
 @media(max-width:350px){html[data-lite] .lite-date-pick{font-size:calc(16px * var(--kona-ui-scale,1))}html[data-lite] .lite-period-modes .lite-mode{font-size:calc(13px * var(--kona-ui-scale,1))!important}}
+
+/* One visible focus border, without a second outline; keyboard focus remains visible. */
+html[data-lite] body.lite-writing .app #page-capture.lite-composing #qc-v2 textarea#qc-text:is(:focus,:focus-visible){outline:0!important;outline-offset:0!important;border:2px solid var(--skin-accent,var(--ink))!important;padding:11px!important;box-shadow:none!important}
