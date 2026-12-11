@@ -13,6 +13,7 @@
     const find = selector => document.querySelector(selector);
 
     add(find('#page-capture.lite-composing .lite-compose-back'), click);
+    add(find('body.morning-prayer-setup .lite-morning-back:not([hidden])'), click);
     add(find('#page-capture.lite-composing .kona-capture-tags button[aria-expanded="true"]'), click);
     add(find('.archive-detail .archive-back'), click);
     add(find('#recordPreview:not([hidden])'), closeRecordPreview);

@@ -33,7 +33,7 @@ body .app #page-capture #konaCarryToday.has-anchor textarea#dayHeadline {
 
 /* Place one primary action directly below the Check-in title, not inside
    the small title/status row. The Morning-only hidden state stays authoritative. */
-body .app #page-checkin #morningPrayerPrompt {
+body .app :is(#page-checkin,#page-focus) #morningPrayerPrompt {
   display: block!important;
   box-sizing: border-box!important;
   width: 100%!important;
@@ -45,8 +45,8 @@ body .app #page-checkin #morningPrayerPrompt {
   background: transparent!important;
   border: 0!important;
 }
-body .app #page-checkin #morningPrayerPrompt[hidden] {display:none!important}
-body .app #page-checkin #morningPrayerPrompt button {
+body .app :is(#page-checkin,#page-focus) #morningPrayerPrompt[hidden] {display:none!important}
+body .app :is(#page-checkin,#page-focus) #morningPrayerPrompt button {
   position: relative!important;
   display: flex!important;
   align-items: center!important;
@@ -72,14 +72,14 @@ body .app #page-checkin #morningPrayerPrompt button {
   box-shadow: 0 2px 5px rgb(24 59 45 / 13%)!important;
   cursor: pointer;
 }
-body .app #page-checkin #morningPrayerPrompt button img {
+body .app :is(#page-checkin,#page-focus) #morningPrayerPrompt button img {
   width: 21px!important;
   height: 21px!important;
   flex: 0 0 21px!important;
   object-fit: contain!important;
   filter: grayscale(1) brightness(0) invert(.83);
 }
-body .app #page-checkin #morningPrayerPrompt button::after {
+body .app :is(#page-checkin,#page-focus) #morningPrayerPrompt button::after {
   content: "→";
   position: absolute;
   top: 50%;
@@ -91,19 +91,19 @@ body .app #page-checkin #morningPrayerPrompt button::after {
   opacity: .87;
   pointer-events: none;
 }
-body .app #page-checkin #morningPrayerPrompt button:hover {background:#315d52!important}
-body .app #page-checkin #morningPrayerPrompt button:focus-visible {
+body .app :is(#page-checkin,#page-focus) #morningPrayerPrompt button:hover {background:#315d52!important}
+body .app :is(#page-checkin,#page-focus) #morningPrayerPrompt button:focus-visible {
   outline: 3px solid #c9b972!important;
   outline-offset: 3px!important;
 }
-html[data-appearance="dark"] body .app #page-checkin #morningPrayerPrompt button {
+html[data-appearance="dark"] body .app :is(#page-checkin,#page-focus) #morningPrayerPrompt button {
   background: #3b705d!important;
   border-color: #53826b!important;
   color: #fff!important;
 }
-html[data-appearance="dark"] body .app #page-checkin #morningPrayerPrompt button:hover {background:#467b68!important}
+html[data-appearance="dark"] body .app :is(#page-checkin,#page-focus) #morningPrayerPrompt button:hover {background:#467b68!important}
 @media (max-width: 360px) {
-  body .app #page-checkin #morningPrayerPrompt button {
+  body .app :is(#page-checkin,#page-focus) #morningPrayerPrompt button {
     padding-left: 34px!important;
     padding-right: 34px!important;
   }
@@ -111,7 +111,7 @@ html[data-appearance="dark"] body .app #page-checkin #morningPrayerPrompt button
 
 /* Prayer completion changes the *same* flower from muted to original color.
    State is derived from a saved Morning Check-in prayer record for this date. */
-body .app #page-checkin #morningPrayerPrompt.morning-prayer-completed button img {
+body .app :is(#page-checkin,#page-focus) #morningPrayerPrompt.morning-prayer-completed button img {
   filter: none!important;
 }
 
@@ -713,24 +713,24 @@ body .app #page-capture #qc-v2 .qc-save-action {
 
 /* Morning prayer CTA A — 2026-11-21.
    Preserve the existing deep green, flower completion filter and focus ring. */
-body .app #page-checkin #morningPrayerPrompt button {
+body .app :is(#page-checkin,#page-focus) #morningPrayerPrompt button {
   min-height:54px!important;
   height:54px!important;
   font-size:calc(14.5px * var(--kona-ui-scale,1))!important;
   font-weight:700!important;
 }
-body .app #page-checkin #morningPrayerPrompt button img {
+body .app :is(#page-checkin,#page-focus) #morningPrayerPrompt button img {
   width:27px!important;
   height:27px!important;
   flex:0 0 27px!important;
 }
-html[data-ui-enlarged="true"] body .app #page-checkin #morningPrayerPrompt button {
+html[data-ui-enlarged="true"] body .app :is(#page-checkin,#page-focus) #morningPrayerPrompt button {
   height:auto!important;
   min-height:54px!important;
 }
 /* Keep native inline text and flow intact at smaller widths. */
 @media(max-width:360px) {
-  body .app #page-checkin #morningPrayerPrompt button {
+  body .app :is(#page-checkin,#page-focus) #morningPrayerPrompt button {
     padding-left:32px!important;
     padding-right:32px!important;
   }

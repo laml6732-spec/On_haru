@@ -2,10 +2,10 @@
 html[data-lite] body .dock .tabs button.lite-hidden-nav{display:none!important}
 html[data-lite] body .dock .tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important;justify-content:stretch!important}
 html[data-lite] body .dock .tabs button{flex:1 1 50%!important}
-html[data-lite] body .app #page-capture :is(#konaCarryToday,#konaPriorityTask,#writeBibleWidget,#captureActivity,#captureScheduleLink,#qc-select,#kx-schedule,.write-review,.widget-add-entry,#morningPrayerReadAfterAnchor,#capture-home,#sm-write-cue){display:none!important}
+html[data-lite] body .app #page-capture :is(#konaCarryToday,#konaPriorityTask,#writeBibleWidget,#captureActivity,#qc-select,#kx-schedule,.write-review,.widget-add-entry,#morningPrayerReadAfterAnchor,#capture-home,#sm-write-cue){display:none!important}
 html[data-lite] body .app #page-capture #qc-v2 label[for="qc-select"]{display:none!important}
 html[data-lite] body .app #page-focus :is(#kindSeg,.widget-tabs,#sm-focus-entry){display:none!important}
-html[data-lite] body.focus-immersive #page-focus #litePrayerRoutines{display:none!important}
+html[data-lite] body:is(.focus-immersive,.morning-prayer-setup) #page-focus :is(#litePrayerRoutines,.lite-routine-undo,#morningPrayerPrompt){display:none!important}
 html[data-lite] #taskForm[data-task-type="routine"] .task-prayer-toggle{display:none!important}
 html[data-lite] #focusLibraryModal .prayer-add-task-option{display:none!important}
 html[data-lite] #focusLibraryModal .prayer-go-task{color:var(--skin-accent,var(--ink))}
@@ -82,3 +82,68 @@ html[data-lite] .lite-routine-undo{display:flex;align-items:center;gap:6px;margi
 html[data-lite] .lite-routine-undo[hidden],html[data-lite] body.focus-immersive .lite-routine-undo{display:none!important}
 html[data-lite] .lite-routine-undo-copy{flex:1;min-width:0;overflow-wrap:anywhere}
 html[data-lite] :is(.lite-routine-undo-button,.lite-routine-undo-dismiss){min-height:44px!important;min-width:44px;flex:none;border:0!important;background:transparent!important;color:var(--skin-accent,var(--ink))!important;box-shadow:none!important;padding:0 5px!important;font:600 calc(12px * var(--kona-ui-scale,1))/1.3 var(--font-ui)}
+
+/* Record navigation, search and the existing calendar cell pattern. */
+html[data-lite] .lite-list-head{flex-wrap:wrap}
+html[data-lite] .lite-list-tools,.lite-search-row,.lite-quick-dates{display:flex;align-items:center;gap:4px}
+html[data-lite] .lite-list-tools{margin-left:auto}
+html[data-lite] .lite-search-row{margin-bottom:8px}
+html[data-lite] .lite-search-row .lite-note-search{flex:1;min-width:0}
+html[data-lite] .lite-tool-button{position:relative;display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);list-style:none;cursor:pointer;flex:none}
+html[data-lite] .lite-tool-button::-webkit-details-marker{display:none}
+html[data-lite] .lite-tool-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+html[data-lite] :is(.lite-tool-button.is-active,.lite-filters.is-active>summary)::after{content:'';position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--skin-accent,var(--ink))}
+html[data-lite] .lite-filters{position:relative}
+html[data-lite] .lite-filter-panel{position:absolute;z-index:30;top:calc(100% + 6px);right:0;display:grid;gap:8px;width:min(272px,calc(100vw - 36px));box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 12px 26px #203f3228}
+html[data-lite] .lite-filter-field{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink)}
+html[data-lite] .lite-filter-field select{flex:1;min-width:0;min-height:44px}
+html[data-lite] .lite-quick-dates{justify-content:flex-end;margin:0 0 8px}
+html[data-lite] :is(.lite-quick-dates .mini-btn,.lite-headline-add){min-height:44px;padding:0 10px;border:0;background:transparent;color:var(--skin-accent,var(--ink));font-weight:600}
+html[data-lite] .lite-quick-dates button[aria-pressed=true]{box-shadow:inset 0 -2px var(--skin-accent,var(--ink))}
+html[data-lite] .lite-calendar{margin-bottom:12px}
+html[data-lite] .lite-calendar .daycell.compact{position:relative;display:grid;place-items:center;min-width:0;min-height:44px;margin:0;padding:0;border:1px solid transparent;border-radius:9px;background:var(--surface);color:var(--ink);text-align:center}
+html[data-lite] .lite-calendar .daycell.active{background:color-mix(in srgb,var(--surface) 85%,var(--skin-accent,var(--ink)) 15%);box-shadow:inset 0 0 0 1.5px var(--skin-accent,var(--ink))}
+html[data-lite] .lite-calendar .daycell.today{border-color:var(--skin-accent,var(--ink))}
+html[data-lite] .lite-calendar .daycell.today .num{text-decoration:underline;text-underline-offset:3px}
+html[data-lite] .lite-calendar .calendar-dot{position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--skin-accent,var(--ink))}
+html[data-lite] .lite-note-first-line{font-weight:400;white-space:pre-wrap}
+html[data-lite] .lite-note-body{white-space:pre-wrap}
+html[data-lite] .lite-note-title .kona-sheep-icon{width:1.15em;height:1.15em;vertical-align:-.17em;margin-inline-end:4px}
+
+html[data-lite] body.lite-writing :is(.dock,.app>.pagehead){display:none!important}
+html[data-lite] .lite-compose-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:48px}
+html[data-lite] .lite-compose-bar :is(h2,.lite-compose-date){margin:0;text-align:center;font-size:14px;font-weight:650;line-height:1.3}
+html[data-lite] .lite-compose-bar .lite-compose-back{justify-self:start}
+html[data-lite] .lite-compose-done{justify-self:end;min-height:44px;min-width:52px;padding:0 12px;border:0;border-radius:9px;background:var(--skin-accent,#386651);color:var(--on-accent,#fff);font-weight:650}
+html[data-lite] .lite-compose-done:disabled{opacity:.5}
+html[data-lite] #page-capture #qc-v2 :is(#captureComposerHeading,#captureComposerDescription,#qc-submit-label){display:none!important}
+html[data-lite] body .app #page-capture.lite-composing #qc-v2 #qc-text{min-height:clamp(180px,32dvh,340px)!important}
+html[data-lite] #captureScheduleLink summary{white-space:normal;overflow-wrap:anywhere}
+html[data-lite] #konaReviewEditor.lite-review-editor{padding:0;align-items:stretch;justify-content:center;background:var(--bg,var(--surface))}
+html[data-lite] #konaReviewEditor.lite-review-editor .sheet{width:min(100%,560px);max-width:none;max-height:100%;height:100%;box-sizing:border-box;margin:0;border:0;border-radius:0;padding:env(safe-area-inset-top,0px) 16px max(16px,env(safe-area-inset-bottom));background:var(--surface);overflow:auto}
+html[data-lite] .lite-review-editor .lite-compose-bar{position:sticky;top:0;z-index:1;background:var(--surface);padding:4px 0}
+html[data-lite] .lite-review-fields>label{display:block;margin:0 0 12px}
+html[data-lite] .lite-review-fields textarea{box-sizing:border-box;width:100%;font-size:max(16px,1em)}
+html[data-lite] .lite-review-fields textarea[rows="5"]{min-height:clamp(180px,32dvh,340px)}
+html[data-lite] .lite-review-fields .rv-edit-actions{justify-content:flex-start;margin-top:16px}
+html[data-lite] .lite-review-fields .lite-schedule-button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+html[data-lite] .lite-note-detail{word-break:break-word;color:var(--ink)}
+html[data-lite] .lite-detail-body{white-space:pre-wrap;line-height:1.6}
+html[data-lite] .lite-detail-tags{display:flex;flex-wrap:wrap;gap:8px;font-size:13px}
+html[data-lite] .lite-detail-tags span{border:1px solid var(--line);border-radius:7px;padding:4px 8px}
+html[data-lite] .lite-detail-tags .kona-sheep-icon{width:1.2em;height:1.2em;vertical-align:middle}
+html[data-lite] .lite-note-detail.is-important :is(h2,.lite-detail-body:first-child){text-decoration:underline;text-decoration-color:#efbbd1;text-decoration-thickness:6px;text-underline-offset:-2px;text-decoration-skip-ink:none}
+html[data-lite] :is(.lite-search-row,.lite-quick-dates,.lite-calendar,.lite-headline-add,.lite-review-editor,.lite-review-editor [hidden],.lite-morning-back)[hidden]{display:none!important}
+html[data-lite] body:not(.morning-prayer-setup) .lite-morning-back{display:none!important}
+html[data-lite] body #konaReviewEditor.lite-review-editor .sheet{height:100dvh!important;max-height:100dvh!important;max-width:100%!important;border-radius:0!important;scrollbar-gutter:auto}
+html[data-lite] body #konaReviewEditor.lite-review-editor .sheet :is(input,textarea).field,
+html[data-lite] body.lite-writing #page-capture #qc-v2 :is(#qc-note-title,#qc-text){font-size:max(16px,1em)!important}
+html[data-lite] body .app #page-capture #qc-v2 .kona-capture-tags:not(.is-expanded) #konaCaptureTagTray>.kona-tag-chip.is-selected{display:flex!important}
+html[data-lite] #konaReviewEditor.lite-review-editor .kona-inline-emoji-picker .kona-tag-chip.is-selected{display:flex!important}
+html[data-lite] .lite-calendar .daycell.compact{height:44px!important;min-height:44px!important}
+html[data-lite] .lite-period-now{width:auto;min-width:56px;padding-inline:4px!important;white-space:nowrap}
+html[data-lite][data-appearance=dark] body .lite-period-now.is-current .lite-now-ink{color:#344e3c!important}
+/* The stock focus skin uses site-root URLs. Prayer assets are scoped to /legacy/. */
+html[data-lite] body.focus-immersive:not(.morning-prayer-running)[data-focus-ocean="morning"]{--focus-image:url('./assets/kona-focus-ocean-morning.png')}
+html[data-lite] body.focus-immersive:not(.morning-prayer-running)[data-focus-ocean="afternoon"]{--focus-image:url('./assets/kona-focus-ocean-afternoon.png')}
+html[data-lite] body.focus-immersive:not(.morning-prayer-running)[data-focus-ocean="night"]{--focus-image:url('./assets/kona-focus-ocean-night.png')}

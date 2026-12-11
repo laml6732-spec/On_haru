@@ -18,7 +18,7 @@ for(const b of bar.querySelectorAll('button[data-page]')){
  const id=b.dataset.page;
  if(!allowed.has(id)){b.classList.add('lite-hidden-nav');b.setAttribute('aria-hidden','true');b.tabIndex=-1;continue}
  const label=titleFor[id],ico=node('span','navico');ico.innerHTML=icons[id];b.replaceChildren(ico,document.createTextNode(label));b.setAttribute('aria-label',label);
- b.onclick=e=>{e.preventDefault();e.stopImmediatePropagation();nav(id,id==='focus'?{kind:'prayer'}:{});};
+ b.onclick=e=>{e.preventDefault();e.stopImmediatePropagation();if(page!==id)nav(id,id==='focus'?{kind:'prayer'}:{});};
 }
 let prayerDate=sess.started&&sess.kind==='prayer'?sess.startDate:nowLocal();
 const oldNav=nav;
@@ -58,17 +58,82 @@ head.append(heading,modes);
 const period=node('div','lite-period');
 const dateWrap=node('label','lite-date-pick'),dateText=node('span','lite-range'),chev=node('span','lite-date-chevron','⌄'),picker=node('input','lite-native-date');picker.type='date';picker.setAttribute('aria-label',tr('기록 날짜 선택','Choose record date'));dateWrap.append(dateText,chev,picker);
 const prev=button('‹',()=>movePeriod(-1),'lite-period-arrow'),next=button('›',()=>movePeriod(1),'lite-period-arrow');prev.setAttribute('aria-label',tr('이전 기간','Previous period'));next.setAttribute('aria-label',tr('다음 기간','Next period'));
-const jump=button('',()=>{selected=nowLocal();limit=40;drawNotes()},'lite-period-now');const jumpInk=node('span','lite-now-ink');jump.append(jumpInk);period.append(dateWrap,prev,jump,next);
-const search=node('input','field lite-note-search');search.type='search';search.placeholder=tr('기록 검색','Search notes');search.setAttribute('aria-label',search.placeholder);
-const results=node('div','lite-note-results');list.append(head,period,search,results);capture.append(list);
+const jump=button('',()=>chooseDate(nowLocal()),'lite-period-now');const jumpInk=node('span','lite-now-ink');jump.append(jumpInk);period.append(dateWrap,prev,jump,next);
+const quickDates=node('div','lite-quick-dates'),calendar=node('div','calendar lite-calendar');
+const beforeDate=button('',()=>chooseDate(mode==='day'?dayAdd(nowLocal(),-1):dayAdd(nowLocal(),-7)));
+const afterDate=button('',()=>chooseDate(mode==='day'?dayAdd(nowLocal(),1):dayAdd(nowLocal(),7)));
+quickDates.append(beforeDate,afterDate);
+const search=node('input','field lite-note-search');search.type='search';search.id='liteSearch';
+search.placeholder=tr('제목·본문·태그 검색','Search titles, text and tags');search.setAttribute('aria-label',search.placeholder);
+const searchRow=node('div','lite-search-row');searchRow.hidden=true;
+const searchToggle=button('',()=>setSearch(searchRow.hidden),'lite-tool-button');
+searchToggle.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg>';
+const searchLabel=tr('기록 검색','Search records');searchToggle.setAttribute('aria-label',searchLabel);searchToggle.setAttribute('aria-expanded','false');
+searchRow.id='liteSearchRow';searchToggle.setAttribute('aria-controls',searchRow.id);
+const clearSearch=button('×',()=>{search.value='';updateSearch();search.focus()},'lite-tool-button');
+clearSearch.setAttribute('aria-label',tr('검색어 초기화','Clear search'));searchRow.append(search,clearSearch);
+function setSearch(open){
+ searchRow.hidden=!open;searchToggle.setAttribute('aria-expanded',String(open));
+ searchToggle.setAttribute('aria-label',open?tr('검색 접기','Close search'):searchLabel);
+ (open?search:searchToggle).focus({preventScroll:true});
+}
+const typeLabels={note:tr('메모','Note'),schedule:tr('일정 메모','Schedule note'),headline:tr('오늘의 한 줄','One-line note'),morning:tr('아침기도','Morning prayer'),prayer:tr('기도','Prayer'),response:tr('응답·감사','Response / gratitude')};
+const filters=node('details','archive-filter-disclosure lite-filters');
+const filterToggle=node('summary','lite-tool-button');filterToggle.setAttribute('aria-label',tr('기록 필터','Record filters'));
+filterToggle.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4"/></svg>';
+const filterPanel=node('div','archive-filter-row lite-filter-panel');
+const importance=node('input');importance.type='checkbox';
+const typeFilter=node('select','field'),scheduleFilter=node('select','field');
+typeFilter.append(new Option(tr('모든 유형','All types'),''),...Object.entries(typeLabels).map(([key,label])=>new Option(label,key)));
+for(const [label,control] of [[tr('중요 기록만','Important only'),importance],[tr('기록 유형','Record type'),typeFilter],[tr('관련 일정','Related event'),scheduleFilter]]){
+ const field=node('label','review-filter lite-filter-field',label);field.append(control);filterPanel.append(field);
+ control.addEventListener('change',()=>{limit=40;drawNotes()});
+}
+filters.append(filterToggle,filterPanel);document.addEventListener('pointerdown',e=>{if(filters.open&&!filters.contains(e.target))filters.open=false});
+const tools=node('div','lite-list-tools');tools.append(searchToggle,filters);head.append(tools);
+const addHeadline=button(tr('＋ 오늘의 한 줄','＋ One-line note'),()=>openHeadline(selected),'lite-headline-add');
+const results=node('div','lite-note-results');
+list.append(head,searchRow,period,quickDates,calendar,addHeadline,results);capture.append(list);
 const composer=$('qc-v2'),composeBar=node('div','lite-compose-bar'),composeDate=node('span','lite-compose-date');
 composeBar.hidden=true;
-const closeCompose=button(tr('‹ 기록','‹ Records'),()=>finishCompose(),'lite-compose-back');composeBar.append(closeCompose,composeDate);composer.before(composeBar);
+const closeCompose=button(tr('‹ 뒤로','‹ Back'),()=>finishCompose(),'lite-compose-back');
+const saveNote=$('qc-submit');
+composeBar.append(closeCompose,composeDate,saveNote);composer.before(composeBar);
+saveNote.classList.add('lite-compose-done');
 const fab=button('',()=>openCompose(),'lite-compose-fab');fab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';fab.setAttribute('aria-label',tr('새 메모','New note'));capture.append(fab);
-function bounds(){if(mode==='all')return ['0000-00-00','9999-12-31'];if(mode==='week'){const a=monday(selected);return [a,dayAdd(a,6)]}if(mode==='month'){const a=selected.slice(0,7)+'-01';return [a,dayAdd(monthAdd(a,1),-1)]}return [selected,selected]}
-function monthAdd(d,n){const [y,m,day]=d.split('-').map(Number),a=new Date(Date.UTC(y,m-1+n,1)),last=new Date(Date.UTC(a.getUTCFullYear(),a.getUTCMonth()+1,0)).getUTCDate();a.setUTCDate(Math.min(day,last));return a.toISOString().slice(0,10)}
-function movePeriod(n){selected=mode==='month'?monthAdd(selected,n):dayAdd(selected,n*(mode==='week'?7:1));limit=40;drawNotes()}
-picker.addEventListener('change',()=>{if(/^\d{4}-\d{2}-\d{2}$/.test(picker.value)){selected=picker.value;limit=40;drawNotes()}});
+function bounds(){if(mode==='all')return ['0000-00-00','9999-12-31'];if(mode==='week'){const a=monday(selected);return [a,dayAdd(a,6)]}if(mode==='month'){const a=selected.slice(0,7)+'-01';return [a,dayAdd(monthAdd(selected.slice(0,7),1)+'-01',-1)]}return [selected,selected]}
+function moveMonth(d,n){
+ const target=monthAdd(d.slice(0,7),n),last=dayAdd(monthAdd(target,1)+'-01',-1);
+ return target+'-'+(d.slice(-2)<last.slice(-2)?d.slice(-2):last.slice(-2));
+}
+function chooseDate(d){selected=d;limit=40;drawNotes()}
+function movePeriod(n){chooseDate(mode==='month'?moveMonth(selected,n):dayAdd(selected,n*(mode==='week'?7:1)))}
+picker.addEventListener('change',()=>{if(/^\d{4}-\d{2}-\d{2}$/.test(picker.value))chooseDate(picker.value)});
+function drawCalendar(recordDates){
+ calendar.hidden=!['week','month'].includes(mode);
+ quickDates.hidden=!['day','week'].includes(mode);
+ if(!quickDates.hidden){
+  beforeDate.textContent=mode==='day'?tr('어제','Yesterday'):tr('저번 주','Last week');
+  afterDate.textContent=mode==='day'?tr('내일','Tomorrow'):tr('다음 주','Next week');
+  beforeDate.setAttribute('aria-pressed',String(mode==='day'?selected===dayAdd(nowLocal(),-1):monday(selected)===monday(dayAdd(nowLocal(),-7))));
+  afterDate.setAttribute('aria-pressed',String(mode==='day'?selected===dayAdd(nowLocal(),1):monday(selected)===monday(dayAdd(nowLocal(),7))));
+ }
+ if(calendar.hidden)return;
+ const today=nowLocal(),week=monday(selected),month=selected.slice(0,7);
+ const dates=mode==='week'?Array.from({length:7},(_,i)=>dayAdd(week,i)):calendarMonthDates(month);
+ calendar.replaceChildren(...KORDER.map(label=>node('span','weekday',label)));
+ for(const d of dates){
+  const has=recordDates.has(d),cell=button('',()=>{chooseDate(d);calendar.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true})},'daycell compact');
+  cell.classList.toggle('dim',mode==='month'&&!d.startsWith(month));
+  cell.classList.toggle('active',d===selected);cell.classList.toggle('today',d===today);
+  if(d===today)cell.setAttribute('aria-current','date');
+  cell.setAttribute('aria-pressed',String(d===selected));
+  cell.setAttribute('aria-label',fmt(d)+(has?tr(' · 기록 있음',' · Records saved'):''));
+  cell.append(node('span','num',String(Number(d.slice(-2)))));
+  if(has)cell.append(node('i','calendar-dot'));
+  calendar.append(cell);
+ }
+}
 function showPeriod(){const [a,b]=bounds(),today=nowLocal(),on=today>=a&&today<=b;
  for(const el of modes.children)el.setAttribute('aria-pressed',String(el.dataset.mode===mode));period.hidden=mode==='all';
  const md=d=>Number(d.slice(5,7))+'/'+Number(d.slice(8,10));
@@ -77,41 +142,113 @@ function showPeriod(){const [a,b]=bounds(),today=nowLocal(),on=today>=a&&today<=
  picker.value=selected;jumpInk.textContent={day:tr('오늘','Today'),week:tr('이번 주','This week'),month:tr('이번 달','This month'),all:''}[mode];jump.classList.toggle('is-current',on);jump.setAttribute('aria-label',jumpInk.textContent);
 }
 function composeTarget(){return mode==='all'?nowLocal():selected}
-function openCompose(){if(composing)return;scrollBefore=window.scrollY;listScroll=scrollBefore;const d=composeTarget();composing=true;capture.classList.add('lite-composing');composeBar.hidden=false;if(date!==d)changeDate(d);else render();composeDate.textContent=fmt(d);window.scrollTo(0,0);$('qc-text').focus()}
+function openCompose(){if(composing)return;scrollBefore=window.scrollY;listScroll=scrollBefore;const d=composeTarget();composing=true;capture.classList.add('lite-composing');document.body.classList.add('lite-writing');composeBar.hidden=false;if(date!==d)changeDate(d);else render();composeDate.textContent=fmt(d);window.scrollTo(0,0);$('qc-text').focus()}
 function finishCompose(restore=true){if(!composing)return true;if(window.konaLiteFlushCaptureDraft?.()===false){toast(tr('임시 저장에 실패했어요. 내용을 복사하거나 다시 저장해 주세요.','Draft was not saved. Copy your text or retry.'));return false}
  const more=composer.querySelector('.kona-capture-tags button[aria-expanded="true"]');if(more)more.click();
- composing=false;capture.classList.remove('lite-composing');composeBar.hidden=true;drawNotes();listScroll=scrollBefore;if(restore){fab.focus({preventScroll:true});restoreList(scrollBefore)}return true}
+ composing=false;capture.classList.remove('lite-composing');document.body.classList.remove('lite-writing');composeBar.hidden=true;drawNotes();listScroll=scrollBefore;if(restore){fab.focus({preventScroll:true});restoreList(scrollBefore)}return true}
 function openListDetail(r){detailReturn={y:window.scrollY,key:r.key,seen:false};r.open();}
 const detailObserver=new MutationObserver(()=>{if(!detailReturn)return;const open=konaVisibleSheets().some(x=>x.getClientRects().length)||!!document.querySelector('dialog[open]');if(open){detailReturn.seen=true;return}if(detailReturn.seen){const {y,key}=detailReturn;detailReturn=null;restoreList(y,key)}});
 detailObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open']});
 $('qc-submit').addEventListener('click',()=>{if(!composing)return;const q=db.days[date]?.qcDraft;const saved=(!q?.text?.trim()&&!q?.title?.trim()&&!q?.tags?.length)&&!$('qc-text').value.trim()&&!$('qc-note-title').value.trim();if(saved){finishCompose()}});
+function openHeadline(d){
+ openListDetail({key:'headline:'+d,open:()=>konaOpenReviewEditor(d,'headline')});
+}
+function collectRecords(){
+ const entries=[];
+ for(const [d,v] of Object.entries(db.days||{})){
+  if(v.headline?.trim())entries.push({date:d,time:'',title:typeLabels.headline,body:v.headline,type:'headline',key:'headline:'+d,tags:v.headlineTags||[],open:()=>konaOpenReviewEditor(d,'headline')});
+  const events=new Map(dayEvents(d).map(event=>[event.id,event]));
+  for(const q of v.quickCaptureEntries||[]){
+   const event=events.get(q.scheduleId);
+   entries.push({date:d,time:q.time||'',title:q.title||'',body:q.text||'',type:'note',
+    key:'note:'+d+':'+q.id,tags:q.tags||[],important:!!q.important||(v.important||[]).includes(q.id),
+    scheduleId:q.scheduleId||'',schedule:KonaI18n.eventLabel(event)||(q.scheduleId?q.scheduleTitle:''),
+    open:()=>konaOpenReviewEditor(d,'q-'+q.id,{preview:true})});
+  }
+  const noteIds=new Set([...Object.keys(v.eventNotes||{}),...Object.keys(v.eventNoteTitles||{}),...Object.keys(v.eventNoteTags||{})]);
+  for(const id of noteIds){
+   if(id.startsWith('__'))continue;
+   const body=eventMemoText(d,id),title=eventNoteTitle(d,id),tags=v.eventNoteTags?.[id]||[];
+   if(konaReviewLinkedMirror(v,id,body)||(!body.trim()&&!title&&!tags.length))continue;
+   const event=events.get(id)||db.events.find(e=>e.id===id);
+   entries.push({date:d,time:event?.start||'',title,body,type:'schedule',key:'event:'+d+':'+id,tags,
+    important:(v.important||[]).includes(id),scheduleId:id,schedule:KonaI18n.eventLabel(event)||tr('이전 일정','Previous event'),
+    open:()=>konaOpenReviewEditor(d,'event-'+id)});
+  }
+  for(const s of v.sessions||[]){
+   if(s.kind!=='prayer')continue;
+   const morning=s.origin==='morning-checkin';
+   entries.push({date:d,time:s.start||s.at||'',title:morning?typeLabels.morning:s.task||tr('개인 기도','Personal prayer'),body:s.note||'',
+    type:morning?'morning':'prayer',key:'prayer:'+d+':'+(s.id||s.start),tags:s.tags||[],open:()=>openSessionNote(d,s)});
+  }
+ }
+ for(const p of db.prayers||[])for(const r of p.responseLogs||[]){
+  const d=r.date||p.since;if(!d)continue;
+  entries.push({date:d,time:'',title:p.title,body:r.text||'',type:'response',key:'response:'+d+':'+p.id+':'+(r.id||r.text||''),tags:[],open:()=>window.konaOpenPrayerRequest?.(p.id)});
+ }
+ return entries;
+}
 function drawNotes(){
  showPeriod();results.replaceChildren();
- const all=[],[lo,hi]=bounds();
- for(const [d,v] of Object.entries(db.days||{})){
-  if(d<lo||d>hi)continue;
-  for(const q of v.quickCaptureEntries||[])all.push({date:d,time:q.time||'',title:q.title||'',body:q.text||'',type:'note',key:'note:'+d+':'+q.id,tags:q.tags||[],open:()=>konaOpenReviewEditor(d,'q-'+q.id)});
-  for(const s of v.sessions||[])if(s.kind==='prayer')all.push({date:d,time:s.start||s.at||'',title:s.task||tr('개인 기도','Personal prayer'),body:s.note||'',type:'prayer',key:'prayer:'+d+':'+(s.id||s.start),tags:[],open:()=>openSessionNote(d,s)});
+ const all=collectRecords(),[lo,hi]=bounds(),q=query.trim().toLocaleLowerCase();
+ drawCalendar(new Set(all.map(x=>x.date)));
+ addHeadline.hidden=mode==='all'||!!db.days[selected]?.headline?.trim()||!!(q||importance.checked||typeFilter.value||scheduleFilter.value);
+ addHeadline.textContent=tr(selected===nowLocal()?'＋ 오늘의 한 줄':'＋ 이날의 한 줄','＋ One-line note');
+ const activeSchedule=scheduleFilter.value;
+ const schedules=new Map(all.filter(x=>x.scheduleId).map(x=>[x.scheduleId,x.schedule||tr('이전 일정','Previous event')]));
+ scheduleFilter.replaceChildren(new Option(tr('모든 일정','All events'),''),new Option(tr('연결된 일정 있음','Linked to an event'),'linked'),new Option(tr('일정 연결 없음','No linked event'),'unlinked'),...[...schedules].sort((a,b)=>a[1].localeCompare(b[1])).map(([id,label])=>new Option(label,id)));
+ scheduleFilter.value=[...scheduleFilter.options].some(x=>x.value===activeSchedule)?activeSchedule:'';
+ const schedule=scheduleFilter.value,filtered=!!(q||importance.checked||typeFilter.value||schedule);
+ filters.classList.toggle('is-active',!!(importance.checked||typeFilter.value||schedule));
+ searchToggle.classList.toggle('is-active',!!q);
+ const rows=all.filter(x=>{
+  if(x.date<lo||x.date>hi||importance.checked&&!x.important||typeFilter.value&&x.type!==typeFilter.value)return false;
+  if(schedule&&(schedule==='linked'?!x.scheduleId:schedule==='unlinked'?!!x.scheduleId:x.scheduleId!==schedule))return false;
+  if(!q)return true;
+  const tags=x.tags.flatMap(id=>[id,KONA_NOTE_TAGS.find(([key])=>key===id)?.[1]]);
+  return [x.title,x.body,...tags].join(' ').toLocaleLowerCase().includes(q);
+ }).sort((a,b)=>b.date.localeCompare(a.date)||b.time.localeCompare(a.time));
+ const target=composeTarget(),draft=db.days[target]?.qcDraft;
+ const pending=Boolean(draft&&(draft.text?.trim()||draft.title?.trim()||draft.tags?.length));fab.classList.toggle('has-draft',pending);
+ fab.setAttribute('aria-label',pending?tr('작성 중인 메모 이어 쓰기','Continue draft'):tr('새 메모','New note'));
+ if(!rows.length){
+  results.append(node('p','lite-empty',filtered?tr('검색 결과가 없어요.','No matching records.'):tr('아직 남긴 기록이 없어요.','No records yet.')));
+  return;
  }
- for(const p of db.prayers||[])for(const r of p.responseLogs||[]){const d=r.date||p.since||'';if(d>=lo&&d<=hi)all.push({date:d,time:'',title:p.title,body:r.text||'',type:'response',key:'response:'+d+':'+p.id+':'+(r.id||r.text||''),tags:[],open:()=>window.konaOpenPrayerRequest?.(p.id)})}
- const q=query.trim().toLocaleLowerCase();
- const rows=all.filter(x=>!q||(x.title+' '+x.body).toLocaleLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date)||b.time.localeCompare(a.time));
- const target=composeTarget(),draft=db.days[target]?.qcDraft;const pending=Boolean(draft&&(draft.text?.trim()||draft.title?.trim()||draft.tags?.length));fab.classList.toggle('has-draft',pending);fab.setAttribute('aria-label',pending?tr('작성 중인 메모 이어 쓰기','Continue draft'):tr('새 메모','New note'));
- if(!rows.length){results.append(node('p','lite-empty',q?tr('검색 결과가 없어요.','No matching records.'):tr('아직 남긴 기록이 없어요.','No records yet.')));return}
  let last='';
  for(const r of rows.slice(0,limit)){
-  if(last!==r.date){last=r.date;if(mode!=='day'){const label=r.date===nowLocal()?tr('오늘','Today'):r.date===dayAdd(nowLocal(),-1)?tr('어제','Yesterday'):r.date;results.append(node('h3','lite-date',label))}}
-  const b=button('',()=>openListDetail(r),'lite-note-row'),copy=node('span','lite-note-copy'),first=r.title||r.body.trim().split('\n')[0]||tr('기도 기록','Prayer record');b.dataset.liteRecordKey=r.key;
-  copy.append(node('strong','lite-note-title',first));
-  if(r.title&&r.body)copy.append(node('span','lite-note-body',r.body));
-  const type=r.type==='prayer'?tr('기도','Prayer'):r.type==='response'?tr('응답·감사','Response / gratitude'):'';
-  if(type)copy.append(node('span','lite-note-kind',type));
-  if(r.tags.length&&typeof konaApplyNoteTagIcon==='function')konaApplyNoteTagIcon(copy.firstChild,r.tags);
+  if(last!==r.date){last=r.date;if(mode!=='day')results.append(node('h3','lite-date',r.date===nowLocal()?tr('오늘','Today'):r.date===dayAdd(nowLocal(),-1)?tr('어제','Yesterday'):fmt(r.date)))}
+  const b=button('',()=>openListDetail(r),'lite-note-row'),copy=node('span','lite-note-copy');
+  b.dataset.liteRecordKey=r.key;b.classList.toggle('review-is-important',!!r.important);
+  const bodyLine=r.body.trim().split(/\r?\n/),first=r.title||bodyLine.shift()||typeLabels[r.type];
+  const needsBody=r.title?r.body:bodyLine.join('\n').trim();
+  const title=node(r.title?'strong':'span','lite-note-title',konaNoteDisplay(first,r.tags));
+  title.classList.add('rv-user-note-title');
+  if(!r.title)title.classList.add('lite-note-first-line');
+  konaApplyNoteTagIcon(title,r.tags);copy.append(title);
+  if(needsBody)copy.append(node('span','lite-note-body',needsBody));
+  if(r.schedule)copy.append(node('span','lite-note-kind',r.schedule));
+  if(['prayer','response'].includes(r.type))copy.append(node('span','lite-note-kind',typeLabels[r.type]));
   b.append(copy,node('span','lite-note-time',r.time));results.append(b);
  }
  if(rows.length>limit)results.append(button(tr('더 보기','More'),()=>{limit+=40;drawNotes()},'lite-more'));
 }
-search.addEventListener('input',()=>{query=search.value;limit=40;drawNotes()});
+function updateSearch(){query=search.value;limit=40;drawNotes()}
+search.addEventListener('input',updateSearch);
+const morningPrompt=$('morningPrayerPrompt');
+const morningBack=button(tr('‹ 기도','‹ Prayer'),()=>{
+ morningCheckinPrayerLaunchDate='';render();
+},'lite-compose-back lite-morning-back');
+focus.prepend(morningPrompt,morningBack);
+function refreshMorning(){
+ const setup=document.body.classList.contains('morning-prayer-setup');
+ const completed=(db.days[date]?.sessions||[]).some(s=>s.kind==='prayer'&&s.origin==='morning-checkin');
+ morningPrompt.hidden=setup||!!sess.started;morningBack.hidden=!setup;
+ morningPrompt.classList.toggle('morning-prayer-completed',completed);
+ const flower=morningPrompt.querySelector('img');
+ flower.src='./assets/hibiscus-task-'+(completed?'done':'off')+'.png';
+ flower.alt=completed?tr('완료','Complete'):'';
+}
 const routine=node('section','lite-routine-card card');
 routine.id='litePrayerRoutines';
 const undoBar=node('div','lite-routine-undo'),undoText=node('span','lite-routine-undo-copy');
@@ -147,11 +284,12 @@ function drawRoutine(){
 const oldRender=render;
 render=function(){
  const result=oldRender.apply(this,arguments);
+ saveNote.textContent=tr('완료','Done');saveNote.setAttribute('aria-label',saveNote.textContent);
  document.body.classList.toggle('lite-record-page',page==='capture');
- if(page==='capture')drawNotes();else if(composing){composing=false;capture.classList.remove('lite-composing');composeBar.hidden=true}
+ if(page==='capture')drawNotes();else if(composing){composing=false;capture.classList.remove('lite-composing');document.body.classList.remove('lite-writing');composeBar.hidden=true}
  if(page==='focus'){
   if(!sess.started&&sessKind!=='prayer'){sessKind='prayer';sessDurMin=db.settings.timerPresets?.prayer??10;renderFocus()}
-  drawRoutine();refreshUndo();
+  refreshMorning();drawRoutine();refreshUndo();
   const total=$('focusTotal');if(total){const secs=(db.days[date]?.sessions||[]).filter(s=>s.kind==='prayer').reduce((a,s)=>a+Number(s.seconds||0),0);total.textContent=tr('기도 ','Prayer ')+formatSessionDuration(secs);total.hidden=!secs}
  }
  sizeTabs();
