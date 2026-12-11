@@ -52,17 +52,14 @@ let mode='day',selected=nowLocal(),query='',limit=40,composing=false,scrollBefor
 try{history.scrollRestoration='manual'}catch{}
 function restoreList(y,key){requestAnimationFrame(()=>{if(page!=='capture'||composing)return;const row=key&&[...results.querySelectorAll('.lite-note-row')].find(x=>x.dataset.liteRecordKey===key);if(row)row.focus({preventScroll:true});window.scrollTo(0,y)})}
 try{const p=localStorage.getItem(pref);if(['day','week','month','all'].includes(p))mode=p}catch{}
-const names={day:tr('일','D'),week:tr('주','W'),month:tr('월','M'),all:tr('전체','All')};
+const names={day:tr('일간','Day'),week:tr('주간','Week'),month:tr('월간','Month'),all:tr('전체','All')};
 for(const k of Object.keys(names)){const b=button(names[k],()=>{mode=k;limit=40;try{localStorage.setItem(pref,k)}catch{}drawNotes()},'lite-mode');b.dataset.mode=k;b.setAttribute('aria-label',{day:tr('일간','Daily'),week:tr('주간','Weekly'),month:tr('월간','Monthly'),all:tr('전체','All records')}[k]);modes.append(b)}
-head.append(heading,modes);
+head.append(heading);
 const period=node('div','lite-period');
 const dateWrap=node('label','lite-date-pick'),dateText=node('span','lite-range'),chev=node('span','lite-date-chevron','⌄'),picker=node('input','lite-native-date');picker.type='date';picker.setAttribute('aria-label',tr('기록 날짜 선택','Choose record date'));dateWrap.append(dateText,chev,picker);
 const prev=button('‹',()=>movePeriod(-1),'lite-period-arrow'),next=button('›',()=>movePeriod(1),'lite-period-arrow');prev.setAttribute('aria-label',tr('이전 기간','Previous period'));next.setAttribute('aria-label',tr('다음 기간','Next period'));
-const jump=button('',()=>chooseDate(nowLocal()),'lite-period-now');const jumpInk=node('span','lite-now-ink');jump.append(jumpInk);period.append(dateWrap,prev,jump,next);
-const quickDates=node('div','lite-quick-dates'),calendar=node('div','calendar lite-calendar');
-const beforeDate=button('',()=>chooseDate(mode==='day'?dayAdd(nowLocal(),-1):dayAdd(nowLocal(),-7)));
-const afterDate=button('',()=>chooseDate(mode==='day'?dayAdd(nowLocal(),1):dayAdd(nowLocal(),7)));
-quickDates.append(beforeDate,afterDate);
+const jump=button('',()=>chooseDate(nowLocal()),'lite-period-now');const jumpInk=node('span','lite-now-ink');jump.append(jumpInk);period.append(prev,dateWrap,next);const returnRow=node('div','lite-return-row');returnRow.append(jump);
+const calendar=node('div','calendar lite-calendar');
 const search=node('input','field lite-note-search');search.type='search';search.id='liteSearch';
 search.placeholder=tr('제목·본문·태그 검색','Search titles, text and tags');search.setAttribute('aria-label',search.placeholder);
 const searchRow=node('div','lite-search-row');searchRow.hidden=true;
@@ -93,14 +90,14 @@ filters.append(filterToggle,filterPanel);document.addEventListener('pointerdown'
 const tools=node('div','lite-list-tools');tools.append(searchToggle,filters);head.append(tools);
 const addHeadline=button(tr('＋ 오늘의 한 줄','＋ One-line note'),()=>openHeadline(selected),'lite-headline-add');
 const results=node('div','lite-note-results');
-list.append(head,searchRow,period,quickDates,calendar,addHeadline,results);capture.append(list);
+const resultHead=node('div','lite-results-head'),resultTitle=node('h3','',tr('남긴 기록','Records')),resultCount=node('span','lite-results-count');resultHead.append(resultTitle,resultCount);list.append(head,modes,searchRow,period,returnRow,calendar,addHeadline,resultHead,results);capture.append(list);
 const composer=$('qc-v2'),composeBar=node('div','lite-compose-bar'),composeDate=node('span','lite-compose-date');
 composeBar.hidden=true;
 const closeCompose=button(tr('‹ 뒤로','‹ Back'),()=>finishCompose(),'lite-compose-back');
 const saveNote=$('qc-submit');
 composeBar.append(closeCompose,composeDate,saveNote);composer.before(composeBar);
 saveNote.classList.add('lite-compose-done');
-const fab=button('',()=>openCompose(),'lite-compose-fab');fab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';fab.setAttribute('aria-label',tr('새 메모','New note'));capture.append(fab);
+const fab=button('',()=>openCompose(),'lite-compose-fab');fab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';const fabText=node('span','lite-fab-label',tr('새 메모','New note'));fab.append(fabText);fab.setAttribute('aria-label',tr('새 메모','New note'));capture.append(fab);
 function bounds(){if(mode==='all')return ['0000-00-00','9999-12-31'];if(mode==='week'){const a=monday(selected);return [a,dayAdd(a,6)]}if(mode==='month'){const a=selected.slice(0,7)+'-01';return [a,dayAdd(monthAdd(selected.slice(0,7),1)+'-01',-1)]}return [selected,selected]}
 function moveMonth(d,n){
  const target=monthAdd(d.slice(0,7),n),last=dayAdd(monthAdd(target,1)+'-01',-1);
@@ -111,13 +108,6 @@ function movePeriod(n){chooseDate(mode==='month'?moveMonth(selected,n):dayAdd(se
 picker.addEventListener('change',()=>{if(/^\d{4}-\d{2}-\d{2}$/.test(picker.value))chooseDate(picker.value)});
 function drawCalendar(recordDates){
  calendar.hidden=!['week','month'].includes(mode);
- quickDates.hidden=!['day','week'].includes(mode);
- if(!quickDates.hidden){
-  beforeDate.textContent=mode==='day'?tr('어제','Yesterday'):tr('저번 주','Last week');
-  afterDate.textContent=mode==='day'?tr('내일','Tomorrow'):tr('다음 주','Next week');
-  beforeDate.setAttribute('aria-pressed',String(mode==='day'?selected===dayAdd(nowLocal(),-1):monday(selected)===monday(dayAdd(nowLocal(),-7))));
-  afterDate.setAttribute('aria-pressed',String(mode==='day'?selected===dayAdd(nowLocal(),1):monday(selected)===monday(dayAdd(nowLocal(),7))));
- }
  if(calendar.hidden)return;
  const today=nowLocal(),week=monday(selected),month=selected.slice(0,7);
  const dates=mode==='week'?Array.from({length:7},(_,i)=>dayAdd(week,i)):calendarMonthDates(month);
@@ -135,11 +125,11 @@ function drawCalendar(recordDates){
  }
 }
 function showPeriod(){const [a,b]=bounds(),today=nowLocal(),on=today>=a&&today<=b;
- for(const el of modes.children)el.setAttribute('aria-pressed',String(el.dataset.mode===mode));period.hidden=mode==='all';
+ for(const el of modes.children)el.setAttribute('aria-pressed',String(el.dataset.mode===mode));period.hidden=mode==='all';returnRow.hidden=period.hidden;
  const md=d=>Number(d.slice(5,7))+'/'+Number(d.slice(8,10));
  const kday=['일','월','화','수','목','금','토'][weekday(selected)];
- dateText.textContent=mode==='day'?tr(Number(selected.slice(5,7))+'월 '+Number(selected.slice(8,10))+'일 '+kday,fmt(selected)):mode==='week'?(a.slice(0,4)!==today.slice(0,4)?a.slice(0,4)+'. ':'')+md(a)+' – '+md(b):tr(selected.slice(0,4)+'년 '+Number(selected.slice(5,7))+'월',selected.slice(0,7));
- picker.value=selected;jumpInk.textContent={day:tr('오늘','Today'),week:tr('이번 주','This week'),month:tr('이번 달','This month'),all:''}[mode];jump.classList.toggle('is-current',on);jump.setAttribute('aria-label',jumpInk.textContent);
+ dateText.textContent=mode==='day'?tr(Number(selected.slice(5,7))+'월 '+Number(selected.slice(8,10))+'일 '+kday+'요일',fmt(selected)):mode==='week'?(a.slice(0,4)!==today.slice(0,4)?a.slice(0,4)+'. ':'')+md(a)+' – '+md(b):tr(selected.slice(0,4)+'년 '+Number(selected.slice(5,7))+'월',selected.slice(0,7));
+ picker.value=selected;const current=on&&selected===today;const currentLabels={day:tr('오늘','Today'),week:tr('이번 주','This week'),month:tr('이번 달','This month'),all:''},returnLabels={day:tr('오늘로 돌아가기','Back to today'),week:tr('이번 주로 돌아가기','Back to this week'),month:tr('이번 달로 돌아가기','Back to this month'),all:''};jumpInk.textContent=(current?currentLabels:returnLabels)[mode];jump.classList.toggle('is-current',current);jump.disabled=current;jump.setAttribute('aria-label',jumpInk.textContent);
 }
 function composeTarget(){return mode==='all'?nowLocal():selected}
 function openCompose(){if(composing)return;scrollBefore=window.scrollY;listScroll=scrollBefore;const d=composeTarget();composing=true;capture.classList.add('lite-composing');document.body.classList.add('lite-writing');composeBar.hidden=false;if(date!==d)changeDate(d);else render();composeDate.textContent=fmt(d);window.scrollTo(0,0);$('qc-text').focus()}
@@ -192,8 +182,7 @@ function drawNotes(){
  showPeriod();results.replaceChildren();
  const all=collectRecords(),[lo,hi]=bounds(),q=query.trim().toLocaleLowerCase();
  drawCalendar(new Set(all.map(x=>x.date)));
- addHeadline.hidden=mode==='all'||!!db.days[selected]?.headline?.trim()||!!(q||importance.checked||typeFilter.value||scheduleFilter.value);
- addHeadline.textContent=tr(selected===nowLocal()?'＋ 오늘의 한 줄':'＋ 이날의 한 줄','＋ One-line note');
+ const headlineText=db.days[selected]?.headline?.trim()||'';addHeadline.hidden=mode==='all'||!!(q||importance.checked||typeFilter.value||scheduleFilter.value);addHeadline.replaceChildren();const headlineLabel=node('span','lite-headline-label',tr(selected===nowLocal()?'오늘의 한 줄':'이날의 한 줄','One-line note'));headlineLabel.append(node('span','lite-headline-action',headlineText?'›':'＋'));addHeadline.append(headlineLabel,node('span','lite-headline-copy',headlineText||tr('마음에 남은 한 줄을 적어 보세요.','Write a line to remember.')));addHeadline.classList.toggle('is-empty',!headlineText);
  const activeSchedule=scheduleFilter.value;
  const schedules=new Map(all.filter(x=>x.scheduleId).map(x=>[x.scheduleId,x.schedule||tr('이전 일정','Previous event')]));
  scheduleFilter.replaceChildren(new Option(tr('모든 일정','All events'),''),new Option(tr('연결된 일정 있음','Linked to an event'),'linked'),new Option(tr('일정 연결 없음','No linked event'),'unlinked'),...[...schedules].sort((a,b)=>a[1].localeCompare(b[1])).map(([id,label])=>new Option(label,id)));
@@ -207,18 +196,18 @@ function drawNotes(){
   if(!q)return true;
   const tags=x.tags.flatMap(id=>[id,KONA_NOTE_TAGS.find(([key])=>key===id)?.[1]]);
   return [x.title,x.body,...tags].join(' ').toLocaleLowerCase().includes(q);
- }).sort((a,b)=>b.date.localeCompare(a.date)||b.time.localeCompare(a.time));
+ }).sort((a,b)=>b.date.localeCompare(a.date)||b.time.localeCompare(a.time)).filter(x=>addHeadline.hidden||x.type!=='headline'||x.date!==selected);
  const target=composeTarget(),draft=db.days[target]?.qcDraft;
  const pending=Boolean(draft&&(draft.text?.trim()||draft.title?.trim()||draft.tags?.length));fab.classList.toggle('has-draft',pending);
  fab.setAttribute('aria-label',pending?tr('작성 중인 메모 이어 쓰기','Continue draft'):tr('새 메모','New note'));
- if(!rows.length){
-  results.append(node('p','lite-empty',filtered?tr('검색 결과가 없어요.','No matching records.'):tr('아직 남긴 기록이 없어요.','No records yet.')));
+ resultTitle.textContent=mode==='all'?tr('모든 기록','All records'):tr('남긴 기록','Records');resultCount.textContent=tr(rows.length+'개',String(rows.length));fabText.textContent=pending?tr('이어 쓰기','Continue draft'):tr('새 메모','New note');if(!rows.length){
+  const empty=node('div','lite-record-empty');const mark=node('span','lite-empty-icon');mark.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>';empty.append(mark,node('strong','',filtered?tr('검색 결과가 없어요.','No matching records.'):tr('아직 남긴 기록이 없어요.','No records yet.')));if(!filtered)empty.append(node('p','',tr('마음에 남은 순간을 기록해 보세요.','Capture a moment to remember.')));results.append(empty);
   return;
  }
  let last='';
  for(const r of rows.slice(0,limit)){
   if(last!==r.date){last=r.date;if(mode!=='day')results.append(node('h3','lite-date',r.date===nowLocal()?tr('오늘','Today'):r.date===dayAdd(nowLocal(),-1)?tr('어제','Yesterday'):fmt(r.date)))}
-  const b=button('',()=>openListDetail(r),'lite-note-row'),copy=node('span','lite-note-copy');
+  const b=button('',()=>openListDetail(r),'lite-note-row'),copy=node('span','lite-note-copy');const meta=node('span','lite-note-meta');if(r.time)meta.append(node('span','lite-note-time',r.time));meta.append(node('span','lite-note-kind',typeLabels[r.type]));if(r.important){const star=node('span','lite-note-star','★');star.setAttribute('aria-label',tr('중요','Important'));meta.append(star)}copy.append(meta);
   b.dataset.liteRecordKey=r.key;b.classList.toggle('review-is-important',!!r.important);
   const bodyLine=r.body.trim().split(/\r?\n/),first=r.title||bodyLine.shift()||typeLabels[r.type];
   const needsBody=r.title?r.body:bodyLine.join('\n').trim();
@@ -228,8 +217,7 @@ function drawNotes(){
   konaApplyNoteTagIcon(title,r.tags);copy.append(title);
   if(needsBody)copy.append(node('span','lite-note-body',needsBody));
   if(r.schedule)copy.append(node('span','lite-note-kind',r.schedule));
-  if(['prayer','response'].includes(r.type))copy.append(node('span','lite-note-kind',typeLabels[r.type]));
-  b.append(copy,node('span','lite-note-time',r.time));results.append(b);
+  b.append(copy);results.append(b);
  }
  if(rows.length>limit)results.append(button(tr('더 보기','More'),()=>{limit+=40;drawNotes()},'lite-more'));
 }
@@ -239,11 +227,11 @@ const morningPrompt=$('morningPrayerPrompt');
 const morningBack=button(tr('‹ 기도','‹ Prayer'),()=>{
  morningCheckinPrayerLaunchDate='';render();
 },'lite-compose-back lite-morning-back');
-focus.prepend(morningPrompt,morningBack);
+const prayerHeading=node('h2','lite-prayer-heading',tr('기도','Prayer'));focus.prepend(prayerHeading,morningPrompt,morningBack);
 function refreshMorning(){
  const setup=document.body.classList.contains('morning-prayer-setup');
  const completed=(db.days[date]?.sessions||[]).some(s=>s.kind==='prayer'&&s.origin==='morning-checkin');
- morningPrompt.hidden=setup||!!sess.started;morningBack.hidden=!setup;
+ morningPrompt.hidden=setup||!!sess.started;morningBack.hidden=!setup;prayerHeading.hidden=setup||!!sess.started;
  morningPrompt.classList.toggle('morning-prayer-completed',completed);
  const flower=morningPrompt.querySelector('img');
  flower.src='./assets/hibiscus-task-'+(completed?'done':'off')+'.png';
